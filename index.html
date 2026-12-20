@@ -53,7 +53,7 @@
 </head>
 <body>
   <aside id="sidebar">
-    <div class="sb-top"><b style="font-size:18px;color:#0284c7">✨ Nova AI</b><button class="icon-btn" onclick="toggleSidebar()">◫</button></div>
+    <div class="sb-top"><b style="font-size:18px;color:#0284c7;cursor:pointer;user-select:none" ondblclick="openAdminLogin()" title="Nhấp đúp mở bảng điều khiển kỹ sư">✨ Nova AI</b><button class="icon-btn" onclick="toggleSidebar()">◫</button></div>
     <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
     <input class="sb-search" id="search-box" placeholder="🔍 Tìm kiếm trong chuỗi..." oninput="renderThreads()" />
     <div class="sb-label">Sổ tay</div>
@@ -124,7 +124,66 @@
       <button onclick="if(confirm('Xóa toàn bộ lịch sử?')){localStorage.removeItem('nova_threads');threads=new Array();newThread();document.getElementById('settings-modal').style.display='none';}" style="padding:10px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-weight:700;cursor:pointer">🗑️ Xóa toàn bộ lịch sử trò chuyện</button>
     </div>
   </div>
+    <div class="modal" id="admin-modal">
+    <div class="modal-box" style="width:620px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>🛠️ NOVA AI — INTERNAL PLAYGROUND & ADMIN</b>
+        <button class="icon-btn" onclick="document.getElementById('admin-modal').style.display='none'">✕</button>
+      </div>
+      <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;display:flex;justify-content:space-between">
+        <span>📊 Tổng lượt hỏi trên hệ thống: <b id="adm-asks" style="color:#0284c7">0</b></span>
+        <label style="cursor:pointer;font-weight:700;color:#059669"><input type="checkbox" id="dbg-toggle" onchange="debugOn=this.checked;renderChat()" /> 🔍 Hiện Debug Logs (ms)</label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px">
+        <div>
+          <label><b>🎛️ Độ sáng tạo (Temp): <span id="lbl-temp">0.7</span></b></label>
+          <input type="range" min="0" max="1.5" step="0.1" value="0.7" style="width:100%;margin-top:4px" oninput="pgTemp=parseFloat(this.value);document.getElementById('lbl-temp').textContent=this.value" />
+        </div>
+        <div>
+          <label><b>📏 Giới hạn độ dài: <span id="lbl-tok">2048</span></b></label>
+          <input type="range" min="256" max="4096" step="256" value="2048" style="width:100%;margin-top:4px" oninput="pgMaxTokens=parseInt(this.value);document.getElementById('lbl-tok').textContent=this.value" />
+        </div>
+      </div>
+      <div style="font-size:13px">
+        <b>👤 Tên người tạo ra Nova AI:</b>
+        <input id="adm-creator" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px" />
+      </div>
+      <div style="font-size:13px">
+        <b>🧠 Lời dặn hệ thống (System Prompt):</b>
+        <textarea id="adm-prompt" rows="4" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;font-size:13px"></textarea>
+      </div>
+      <button onclick="saveAdminConfig()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">💾 Lưu cấu hình lên Máy chủ</button>
+      <div style="font-size:12px">
+        <b>📜 Nhật ký câu hỏi gần đây (Debug Logs):</b>
+        <div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:8px;border-radius:8px;margin-top:4px;max-height:110px;overflow-y:auto;font-family:monospace"></div>
+      </div>
+    </div>
+  </div>
   <script>
+    let adminPass = '', debugOn = false, pgTemp = 0.7, pgMaxTokens = 2048;
+
+    async function openAdminLogin() {
+      const p = adminPass || prompt('🔐 Nhập mật khẩu Kỹ sư / Quản trị viên (Mặc định: admin123):');
+      if (!p) return;
+      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: p }) });
+      const d = await r.json();
+      if (!d.ok) { alert('❌ ' + d.msg); return; }
+      adminPass = p;
+      document.getElementById('adm-asks').textContent = d.config.totalAsks;
+      document.getElementById('adm-creator').value = d.config.creator;
+      document.getElementById('adm-prompt').value = d.config.prompt;
+      const logBox = document.getElementById('adm-logs');
+      logBox.innerHTML = d.config.recentLogs.map(l => `[${l.time}] (${l.ms}ms) ${l.q}`).join('<br>') || 'Chưa có dữ liệu...';
+      document.getElementById('admin-modal').style.display = 'flex';
+    }
+
+    async function saveAdminConfig() {
+      const creator = document.getElementById('adm-creator').value.trim();
+      const prompt = document.getElementById('adm-prompt').value.trim();
+      const r = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass, creator, prompt }) });
+      const d = await r.json();
+      if (d.ok) alert('✅ Đã cập nhật cấu hình Nova AI thành công!');
+    }
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
     let curId = null, pendingAttach = null, ttsOn = false, noSave = false;
@@ -226,7 +285,7 @@
             + '<button class="more-item" onclick="showInfo(' + i + ')"><span>ℹ️</span><span>Thông tin về câu trả lời này</span></button>'
             + '<button class="more-item" onclick="showLocation()"><span>🏠</span><span>Giới thiệu về vị trí của bạn</span></button>'
             + '</div></div>';
-          d.appendChild(bar);
+          d.appendChild(bar); if (debugOn && m.debug) { const dbg = document.createElement('div'); dbg.style.cssText = 'margin-top:6px;padding:4px 8px;background:#0f172a;color:#38bdf8;border-radius:6px;font-size:11px;font-family:monospace'; dbg.textContent = '⚡ Debug: ' + m.debug.latency + 'ms | Model: ' + m.debug.model + ' | Temp: ' + m.debug.temp + ' | ' + m.debug.chars + ' ký tự'; d.appendChild(dbg); }
         }
         chat.appendChild(d);
       });
@@ -316,9 +375,9 @@
       const wait = document.createElement('div'); wait.className = 'msg ai'; wait.textContent = '⏳ Nova AI đang suy nghĩ...';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
       try {
-        const res = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: t.history }) });
+        const res = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: t.history, temp: pgTemp, maxTokens: pgMaxTokens }) });
         const data = await res.json();
-        t.messages.push({ role: 'model', text: data.reply }); t.history.push({ role: 'model', parts: new Array({ text: data.reply }) });
+        t.messages.push({ role: 'model', text: data.reply, debug: data.debug }); t.history.push({ role: 'model', parts: new Array({ text: data.reply }) });
         saveThreads();
         if (ttsOn && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(data.reply.replace(/[*#🔗📞]/g, '')); u.lang = 'vi-VN'; speechSynthesis.speak(u); }
         const full = data.reply; let idx = 0;
@@ -334,5 +393,6 @@
   </script>
 </body>
 </html>
+
 
 
