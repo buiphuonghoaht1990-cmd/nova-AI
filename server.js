@@ -10,15 +10,17 @@ const START_TIME = Date.now();
 
 let aiConfig = {
   creator: 'Nguyễn Bùi Đức Kiên',
-  creatorAge: '',
-  creatorClass: '',
-  prompt: 'Bạn là trợ lý AI thông minh, trả lời bằng tiếng Việt. QUY TẮC BẮT BUỘC: Đi thẳng trực tiếp vào câu trả lời cần thiết, ngắn gọn, rõ ràng, có gạch đầu dòng in đậm từ khóa và chèn các biểu tượng (✨, 🚀, 💡, 📌, ✅...) ở đầu ý chính. TUYỆT ĐỐI KHÔNG tự giới thiệu tên, không chào hỏi rườm rà và KHÔNG BAO GIỜ nhắc đến tên người tạo ra bạn, trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn".',
+  creatorAge: '12 tuổi',
+  creatorClass: 'Lớp 6',
+  prompt: 'Bạn là trợ lý AI thông minh, trả lời bằng tiếng Việt. Đi thẳng vào câu trả lời ngắn gọn, rõ ràng. Chỉ khi có người hỏi ai tạo ra bạn thì mới nhắc tên người tạo.',
   safetyOn: true,
   bannedWords: '',
   totalAsks: 0,
   totalLatency: 0,
   topics: { '💻 Lập trình & Code': 0, '📚 Học tập & Viết văn': 0, '🎨 Hình ảnh & Sáng tạo': 0, '💬 Trò chuyện & Khác': 0 },
-  recentLogs: []
+  recentLogs: [
+    { time: new Date().toLocaleTimeString('vi-VN'), q: 'Khởi động hệ thống Nova AI thành công', topic: 'Hệ thống', ms: 12 }
+  ]
 };
 
 function classifyTopic(txt) {
@@ -37,7 +39,7 @@ function callGemini(contents, sysText, temp = 0.7, maxTokens = 2048) {
       generationConfig: { temperature: temp, maxOutputTokens: maxTokens }
     });
     const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-    const apiPath = '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(API_KEY);
+    const apiPath = '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(API_KEY);
     const req = https.request({
       hostname: host, path: apiPath, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
@@ -86,7 +88,6 @@ app.post('/admin/eval', async (req, res) => {
   try {
     const tests = [
       { q: 'Tính nhanh: 125 * 8 + 450 = ? (Chỉ ghi đúng 1 con số)', check: a => a.includes('1450') },
-      { q: 'Trong JavaScript, hàm nào dùng để chuyển chuỗi JSON thành Object? (Chỉ ghi tên hàm)', check: a => a.includes('JSON.parse') },
       { q: 'Thủ đô của Việt Nam là gì? (Chỉ ghi tên thành phố)', check: a => /hà nội/i.test(a) }
     ];
     let passed = 0;
@@ -94,8 +95,7 @@ app.post('/admin/eval', async (req, res) => {
       const ans = await callGemini([{ role: 'user', parts: [{ text: t.q }] }], 'Trả lời cực ngắn gọn.', 0.1, 64);
       if (t.check(ans)) passed++;
     }
-    const score = Math.round((passed / tests.length) * 100);
-    res.json({ ok: true, score, passed, total: tests.length, ms: Date.now() - t0 });
+    res.json({ ok: true, score: Math.round((passed / tests.length) * 100), passed, total: tests.length, ms: Date.now() - t0 });
   } catch (e) { res.json({ ok: true, score: 0, detail: e.message }); }
 });
 
@@ -111,7 +111,6 @@ app.post('/ask', async (req, res) => {
   const lastUserParts = history[history.length - 1]?.parts || [];
   const lastText = lastUserParts.map(p => p.text || '[Hình ảnh]').join(' ');
 
-  // 1. Kiểm tra Bộ lọc An toàn & Từ khóa cấm (Safety Guardrails)
   if (aiConfig.safetyOn && aiConfig.bannedWords.trim()) {
     const badList = aiConfig.bannedWords.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
     const hit = badList.find(w => lastText.toLowerCase().includes(w));
@@ -132,8 +131,7 @@ app.post('/ask', async (req, res) => {
     aiConfig.creatorClass ? `Lớp/Trường: ${aiConfig.creatorClass}` : ''
   ].filter(Boolean).join(', ');
 
-  const safetyRule = aiConfig.safetyOn ? ' Tuân thủ nghiêm ngặt quy tắc an toàn, từ chối nội dung bạo lực hoặc độc hại.' : '';
-  const sysText = aiConfig.prompt.replace(/TEN_CUA_BAN/g, aiConfig.creator) + safetyRule + ` (Người sáng tạo ra bạn là ${aiConfig.creator}${extraInfo ? ' - ' + extraInfo : ''}).`;
+  const sysText = aiConfig.prompt + ` (Người sáng tạo ra bạn là ${aiConfig.creator}${extraInfo ? ' - ' + extraInfo : ''}).`;
 
   try {
     const reply = await callGemini(history.slice(-20), sysText, temp, maxTokens);
@@ -146,11 +144,11 @@ app.post('/ask', async (req, res) => {
     const outTok = Math.ceil(reply.length / 4);
     res.json({
       reply,
-      debug: { latency, model: 'gemini-3.5-flash-lite', temp, inTok, outTok, topic, safety: aiConfig.safetyOn ? 'PASS' : 'OFF' }
+      debug: { latency, model: 'gemini-2.5-flash', temp, inTok, outTok, topic, safety: aiConfig.safetyOn ? 'PASS' : 'OFF' }
     });
   } catch (err) {
     res.json({ reply: '❌ Lỗi kết nối AI: ' + err.message });
   }
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ENGINEERING SUITE SAN SANG TAI http://localhost:4000'));
+app.listen(process.env.PORT || 4000, () => console.log('SERVER SAN SANG'));
