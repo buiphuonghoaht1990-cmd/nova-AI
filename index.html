@@ -151,8 +151,63 @@
 
     if (threads.length === 0) newThread(); else { curId = threads.at(0).id; renderThreads(); renderChat(); }
   </script>
+<script>
+window.openAdminSecret = async function() {
+  let savedPin = localStorage.getItem('nova_secret_pin');
+  if (!savedPin) {
+    const p1 = prompt('🔐 BẢO MẬT LỚP 2: Tự đặt mật khẩu bí mật của bạn:');
+    if (!p1 || !p1.trim()) return;
+    const p2 = prompt('🔐 Nhập lại mật khẩu vừa đặt:');
+    if (p1 !== p2) { alert('❌ Không khớp!'); return; }
+    localStorage.setItem('nova_secret_pin', p1.trim());
+    savedPin = p1.trim();
+  } else {
+    const pIn = prompt('🔐 Nhập mật khẩu bí mật lớp 2:');
+    if (pIn !== savedPin) { alert('❌ Sai mật khẩu!'); return; }
+  }
+
+  try {
+    const r = await fetch('/admin/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pass: 'ADMIN2014' })
+    });
+    const d = await r.json();
+    if (!d.ok) { alert('❌ Không kết nối được máy chủ Admin!'); return; }
+
+    const logBox = document.getElementById('adm-logs');
+    const lArr = (d.config && Array.isArray(d.config.recentLogs)) ? d.config.recentLogs : new Array();
+    if (logBox) {
+      logBox.innerHTML = lArr.length
+        ? lArr.map(l => '• [' + (l.time || '') + '] (' + (l.ms || 0) + 'ms) ' + (l.q || '')).join('<br>')
+        : '⏳ Chưa có lượt hỏi nào trên máy chủ. Hãy đóng bảng này và nhắn thử 1 câu bất kỳ!';
+    }
+
+    if (document.getElementById('adm-asks')) document.getElementById('adm-asks').textContent = d.config.totalAsks || 0;
+    if (d.cluster) {
+      if (document.getElementById('cl-up')) document.getElementById('cl-up').textContent = (d.cluster.uptimeMin || 0) + 'p';
+      if (document.getElementById('cl-ram')) document.getElementById('cl-ram').textContent = (d.cluster.memMB || 0) + 'MB';
+      if (document.getElementById('cl-ms')) document.getElementById('cl-ms').textContent = (d.cluster.avgMs || 0) + 'ms';
+    }
+    if (d.config.topics && document.getElementById('adm-topics')) {
+      document.getElementById('adm-topics').innerHTML = Object.entries(d.config.topics).map(([k, v]) => '<div style="display:flex;justify-content:space-between"><span>' + k + '</span><b>' + v + ' câu</b></div>').join('');
+    }
+    if (document.getElementById('adm-safety')) document.getElementById('adm-safety').checked = d.config.safetyOn !== false;
+    if (document.getElementById('adm-banned')) document.getElementById('adm-banned').value = d.config.bannedWords || '';
+    if (document.getElementById('adm-creator')) document.getElementById('adm-creator').value = d.config.creator || '';
+    if (document.getElementById('adm-age')) document.getElementById('adm-age').value = d.config.creatorAge || '';
+    if (document.getElementById('adm-class')) document.getElementById('adm-class').value = d.config.creatorClass || '';
+    if (document.getElementById('adm-prompt')) document.getElementById('adm-prompt').value = d.config.prompt || '';
+
+    document.getElementById('admin-modal').style.display = 'flex';
+  } catch (err) {
+    alert('❌ Lỗi kết nối: ' + err.message);
+  }
+};
+</script>
 </body>
 </html>
+
 
 
 
