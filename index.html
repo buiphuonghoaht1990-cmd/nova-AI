@@ -33,6 +33,12 @@
     .bar{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:26px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
     .bar input[type="text"]{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none;color:#0f172a}
     .mic-on{background:#fee2e2 !important;color:#dc2626 !important}
+    #wave-box{display:none;flex:1;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;height:38px}
+    .wave-dots{display:flex;align-items:center;gap:4px;flex:1;justify-content:center;height:100%;overflow:hidden}
+    .wave-dot{width:5px;height:6px;border-radius:99px;background:#cbd5e1;transition:height .08s,background .08s}
+    .wave-dot.active{background:#2563eb}
+    .copy-btn{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 10px;font-size:12px;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer}
+    .copy-btn:hover{background:#e2e8f0;color:#0f172a}
   </style>
 </head>
 <body>
@@ -65,12 +71,16 @@
         <img id="prev-img" src="" />
         <button onclick="clearImg()" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px">✕</button>
       </div>
-      <form class="bar" id="form">
+            <form class="bar" id="form">
         <input type="file" id="file-inp" accept="image/*" style="display:none" onchange="pickImage(this)" />
-        <button type="button" class="icon-btn" onclick="document.getElementById('file-inp').click()" title="Thêm ảnh / tệp">➕</button>
+        <button type="button" class="icon-btn" id="plus-btn" onclick="document.getElementById('file-inp').click()" title="Thêm ảnh / tệp">➕</button>
         <input type="text" id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
+        <div id="wave-box">
+          <div class="wave-dots" id="wave-dots"></div>
+          <button type="button" class="icon-btn" style="background:#e2e8f0;color:#0f172a;font-size:14px" onclick="stopMic()" title="Dừng ghi âm">⏹</button>
+        </div>
         <button type="button" class="icon-btn" id="mic-btn" onclick="toggleMic()" title="Nói bằng giọng nói">🎙️</button>
-        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff" title="Gửi">➤</button>
+        <button type="submit" class="icon-btn" id="send-btn" style="background:#0284c7;color:#fff" title="Gửi">➤</button>
       </form>
     </div>
   </div>
@@ -112,7 +122,21 @@
         const d = document.createElement('div');
         d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
         if (m.img) d.innerHTML += `<img src="${m.img}" />`;
-        d.innerHTML += m.role === 'user' ? m.text.replace(/</g, '&lt;') : formatReply(m.text);
+                if (m.role === 'user') {
+          d.innerHTML += m.text.replace(/</g, '&lt;');
+        } else {
+          d.innerHTML += formatReply(m.text);
+          const cp = document.createElement('button');
+          cp.className = 'copy-btn';
+          cp.innerHTML = '📋 Sao chép';
+          cp.onclick = () => {
+            navigator.clipboard.writeText(m.text);
+            cp.innerHTML = '✅ Đã sao chép';
+            setTimeout(() => cp.innerHTML = '📋 Sao chép', 1500);
+          };
+          d.appendChild(document.createElement('br'));
+          d.appendChild(cp);
+        }
         chat.appendChild(d);
       });
       chat.scrollTop = chat.scrollHeight;
@@ -160,18 +184,66 @@
       document.getElementById('img-preview').style.display = 'none';
     }
 
-    // Nhận diện giọng nói tiếng Việt qua Micro
-    let rec = null;
-    function toggleMic() {
+        let rec = null, audioStream = null, waveTimer = null;
+    const waveDotsEl = document.getElementById('wave-dots');
+    for (let i = 0; i < 36; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'wave-dot';
+      waveDotsEl.appendChild(sp);
+    }
+
+    function setWaveUI(show) {
+      document.getElementById('inp').style.display = show ? 'none' : 'block';
+      document.getElementById('plus-btn').style.display = show ? 'none' : 'flex';
+      document.getElementById('mic-btn').style.display = show ? 'none' : 'flex';
+      document.getElementById('send-btn').style.display = show ? 'none' : 'flex';
+      document.getElementById('wave-box').style.display = show ? 'flex' : 'none';
+    }
+
+    function stopMic() {
+      if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+      if (waveTimer) { clearInterval(waveTimer); waveTimer = null; }
+      if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+      setWaveUI(false);
+    }
+
+    async function toggleMic() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) { alert('Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói.'); return; }
-      const btn = document.getElementById('mic-btn');
-      if (rec) { rec.stop(); rec = null; btn.classList.remove('mic-on'); return; }
+      if (rec) { stopMic(); return; }
+
+      setWaveUI(true);
+      const dots = waveDotsEl.querySelectorAll('.wave-dot');
+
+      // Lấy tín hiệu âm lượng Micro thật để tạo sóng nhấp nhô
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const aCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = aCtx.createMediaStreamSource(audioStream);
+        const analyser = aCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        const dataArr = new Uint8Array(analyser.frequencyBinCount);
+        waveTimer = setInterval(() => {
+          analyser.getByteFrequencyData(dataArr);
+          dots.forEach((dot, idx) => {
+            const val = dataArr[idx % dataArr.length] || 0;
+            const h = Math.max(6, Math.min(28, (val / 255) * 32));
+            dot.style.height = h + 'px';
+            if (val > 25) dot.classList.add('active');
+            else dot.classList.remove('active');
+          });
+        }, 60);
+      } catch (e) {}
+
       rec = new SpeechRec();
       rec.lang = 'vi-VN';
-      btn.classList.add('mic-on');
       rec.onresult = (e) => { inp.value = e.results[0][0].transcript; };
-      rec.onend = () => { btn.classList.remove('mic-on'); rec = null; if (inp.value.trim()) form.requestSubmit(); };
+      rec.onend = () => {
+        const text = inp.value.trim();
+        stopMic();
+        if (text) form.requestSubmit();
+      };
       rec.start();
     }
 
@@ -221,3 +293,4 @@
   </script>
 </body>
 </html>
+
