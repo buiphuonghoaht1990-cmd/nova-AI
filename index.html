@@ -171,22 +171,36 @@
     </div>
   </div>
   <script>
-    let adminPass = '', debugOn = false, pgTemp = 0.7, pgMaxTokens = 2048;
+    let adminPass = 'ADMIN2014', debugOn = false, pgTemp = 0.7, pgMaxTokens = 2048;
 
-    async function openAdminLogin() {
-      const p = adminPass || prompt('🔐 Nhập mật khẩu Kỹ sư / Quản trị viên (Mặc định: admin123):');
-      if (!p) return;
-      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: p }) });
+    async function openAdminSecret() {
+      let savedPin = localStorage.getItem('nova_secret_pin');
+      if (!savedPin) {
+        const newPin = prompt('🔐 BẢO MẬT LỚP 2: Hãy tự đặt mật khẩu bí mật riêng của bạn (Chỉ mình bạn biết):');
+        if (!newPin || !newPin.trim()) return;
+        const confirmPin = prompt('🔐 Nhập lại mật khẩu bí mật vừa đặt để xác nhận:');
+        if (newPin !== confirmPin) { alert('❌ Mật khẩu xác nhận không khớp!'); return; }
+        localStorage.setItem('nova_secret_pin', newPin.trim());
+        savedPin = newPin.trim();
+        alert('✅ Đã khóa bảo mật lớp 2 thành công!');
+      } else {
+        const inputPin = prompt('🔐 Nhập mật khẩu bí mật lớp 2 của bạn:');
+        if (inputPin !== savedPin) { alert('❌ Sai mật khẩu!'); return; }
+      }
+
+      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass }) });
       const d = await r.json();
-      if (!d.ok) { alert('❌ ' + d.msg); return; }
-      adminPass = p;
+      if (!d.ok) { alert('❌ Không kết nối được máy chủ Admin!'); return; }
       document.getElementById('adm-asks').textContent = d.config.totalAsks;
-      document.getElementById('adm-creator').value = d.config.creator || ''; document.getElementById('adm-age').value = d.config.creatorAge || ''; document.getElementById('adm-class').value = d.config.creatorClass || '';
-      document.getElementById('adm-prompt').value = d.config.prompt;
+      document.getElementById('adm-creator').value = d.config.creator || '';
+      document.getElementById('adm-age').value = d.config.creatorAge || '';
+      document.getElementById('adm-class').value = d.config.creatorClass || '';
+      document.getElementById('adm-prompt').value = d.config.prompt || '';
       const logBox = document.getElementById('adm-logs');
       logBox.innerHTML = d.config.recentLogs.map(l => `[${l.time}] (${l.ms}ms) ${l.q}`).join('<br>') || 'Chưa có dữ liệu...';
       document.getElementById('admin-modal').style.display = 'flex';
     }
+    
 
     async function saveAdminConfig() {
             const creator = document.getElementById('adm-creator').value.trim();
@@ -359,8 +373,13 @@
         }
       }
     });
-    form.onsubmit = async (e) => {
+        form.onsubmit = async (e) => {
       e.preventDefault();
+      if (inp.value.trim().toUpperCase().includes('ADMIN2014')) {
+        inp.value = '';
+        openAdminSecret();
+        return;
+      }
       const q = inp.value.trim(); if (!q && !pendingAttach) return;
       if (!curId) newThread();
       const t = threads.find(x => x.id === curId);
@@ -406,6 +425,7 @@
   </script>
 </body>
 </html>
+
 
 
 
