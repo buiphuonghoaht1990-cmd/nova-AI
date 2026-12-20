@@ -1,31 +1,45 @@
 ﻿const express = require('express');
+const https = require('https');
 const path = require('path');
 const app = express();
 app.use(express.json());
 
-const API_KEY = process.env.GEMINI_API_KEY || '';
+const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-app.post('/ask', async (req, res) => {
+app.post('/ask', (req, res) => {
   const prompt = (req.body.prompt || '').trim();
   if (!prompt) return res.json({ reply: 'Bạn hãy nhập câu hỏi nhé!' });
-  try {
-    const url = `https://googleapis.com{API_KEY}`;
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời ngắn gọn, dễ hiểu bằng tiếng Việt.' }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }]
-      })
+  if (!API_KEY) return res.json({ reply: '❌ Chưa cài đặt biến GEMINI_API_KEY trên Render!' });
+
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời ngắn gọn, dễ hiểu bằng tiếng Việt.' }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }]
+  });
+
+  const options = {
+    hostname: 'https://googleapis.com',
+    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+  };
+
+  const apiReq = https.request(options, (apiRes) => {
+    let raw = '';
+    apiRes.on('data', chunk => raw += chunk);
+    apiRes.on('end', () => {
+      try {
+        const data = JSON.parse(raw);
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || ('Lỗi Google API: ' + (data?.error?.message || raw));
+        res.json({ reply });
+      } catch (e) { res.json({ reply: 'Lỗi đọc dữ liệu từ AI.' }); }
     });
-    const data = await r.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || ('Lỗi: ' + JSON.stringify(data.error || 'Chưa cấu hình GEMINI_API_KEY'));
-    res.json({ reply });
-  } catch (err) {
-    res.json({ reply: 'Không thể kết nối máy chủ AI lúc này.' });
-  }
+  });
+
+  apiReq.on('error', (err) => res.json({ reply: 'Lỗi mạng: ' + err.message }));
+  apiReq.write(payload);
+  apiReq.end();
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI DANG CHAY TAI http://localhost:4000'));
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SAN SANG TAI http://localhost:4000'));
