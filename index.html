@@ -162,6 +162,7 @@
         <b>🧠 Lời dặn hệ thống (System Prompt):</b>
         <textarea id="adm-prompt" rows="4" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;font-size:13px"></textarea>
       </div>
+      <button onclick="const p=prompt('Nhập mật khẩu lớp 2 mới:');if(p&&p.trim()){localStorage.setItem('nova_secret_pin',p.trim());alert('✅ Đã đổi mật khẩu lớp 2 thành công!');}" style="padding:8px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">🔑 Đổi mật khẩu bí mật lớp 2</button>
       <button onclick="saveAdminConfig()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">💾 Lưu cấu hình lên Máy chủ</button>
       <div style="font-size:12px">
         <b>📜 Nhật ký câu hỏi gần đây (Debug Logs):</b>
@@ -405,6 +406,7 @@
   </script>
 </body>
 </html>
+
 
 
 
