@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json({ limit: '20mb' }));
 
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const ADMIN_PASS = 'admin123';
+const ADMIN_PASS = 'ADMIN2014';
 
 let aiConfig = {
   creator: 'Nguyễn Bùi Đức Kiên',
@@ -93,4 +93,5 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN & PLAYGROUND SAN SANG TAI http://localhost:4000'));
+
 
