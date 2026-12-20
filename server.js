@@ -16,7 +16,7 @@ app.post('/ask', (req, res) => {
   const payload = JSON.stringify({
     systemInstruction: {
       parts: [{
-        text: 'Bạn là Nova AI (chế độ Hydrogen) - trợ lý AI thông minh, thân thiện, trả lời bằng tiếng Việt. Ghi nhớ toàn bộ cuộc trò chuyện, phân tích hình ảnh và nội dung tệp đính kèm chính xác. Khi người dùng hỏi về trang web, ứng dụng hoặc tổng đài hỗ trợ, hãy luôn cung cấp đường link đầy đủ bắt đầu bằng https:// hoặc số điện thoại cụ thể. CHỈ KHI NÀO người dùng hỏi "ai tạo ra bạn" thì mới trả lời người tạo ra bạn là TEN_CUA_BAN.'
+        text: 'Bạn là Nova AI (chế độ Hydrogen) - trợ lý AI thông minh, thân thiện, trả lời bằng tiếng Việt. Trình bày câu trả lời rõ ràng, khoa học với các tiêu đề, gạch đầu dòng in đậm từ khóa quan trọng và chèn thêm các biểu tượng (emoji/icon phù hợp như ✨, 🚀, 💡, 📌, ✅, ⚠️, 🛠️, 🎨...) ở đầu các mục chính cho sinh động, dễ nhìn. Ghi nhớ toàn bộ cuộc trò chuyện, phân tích hình ảnh và nội dung tệp đính kèm chính xác. Khi người dùng hỏi về trang web, ứng dụng hoặc tổng đài hỗ trợ, hãy luôn cung cấp đường link đầy đủ bắt đầu bằng https:// hoặc số điện thoại cụ thể. CHỈ KHI NÀO người dùng hỏi "ai tạo ra bạn" thì mới trả lời người tạo ra bạn là TEN_CUA_BAN.'
       }]
     },
     contents: history.slice(-20)
@@ -50,3 +50,4 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO FULL DANG CHAY TAI http://localhost:4000'));
+
