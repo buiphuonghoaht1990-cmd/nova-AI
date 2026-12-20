@@ -2,20 +2,24 @@
 const https = require('https');
 const path = require('path');
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 app.post('/ask', (req, res) => {
-  const prompt = (req.body.prompt || '').trim();
-  if (!prompt) return res.json({ reply: 'Bạn hãy nhập câu hỏi nhé!' });
+  const history = Array.isArray(req.body.history) ? req.body.history : [];
+  if (history.length === 0) return res.json({ reply: 'Bạn hãy nhập câu hỏi nhé!' });
   if (!API_KEY) return res.json({ reply: '❌ Chưa cài đặt biến GEMINI_API_KEY trên Render!' });
 
   const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: 'Bạn là Nova AI - trợ lý AI thông minh được sáng tạo và phát triển bởi TEN_CUA_BAN. Khi ai hỏi ai tạo ra bạn, hãy tự hào trả lời người tạo ra bạn là TEN_CUA_BAN. Trả lời thân thiện, ngắn gọn bằng tiếng Việt.' }] },
-    contents: [{ role: 'user', parts: [{ text: prompt }] }]
+    systemInstruction: {
+      parts: [{
+        text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời bằng tiếng Việt. Bạn ghi nhớ toàn bộ nội dung cuộc trò chuyện để làm theo yêu cầu tiếp nối của người dùng. CHỈ KHI NÀO người dùng trực tiếp hỏi "ai tạo ra bạn" hoặc hỏi về nguồn gốc của bạn thì mới trả lời người tạo ra bạn là TEN_CUA_BAN; tuyệt đối không tự ý nhắc đến điều này trong các câu trả lời bình thường.'
+      }]
+    },
+    contents: history.slice(-20)
   });
 
   const host = ['generativelanguage', 'googleapis', 'com'].join('.');
@@ -46,5 +50,3 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SAN SANG TAI http://localhost:4000'));
-
-
