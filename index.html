@@ -277,11 +277,27 @@
         const data = await res.json();
         t.messages.push({ role: 'model', text: data.reply });
         t.history.push({ role: 'model', parts: [{ text: data.reply }] });
-        saveThreads(); renderChat();
+        saveThreads();
+
         if (ttsOn && window.speechSynthesis) {
           const u = new SpeechSynthesisUtterance(data.reply.replace(/[*#🔗📞]/g, ''));
           u.lang = 'vi-VN'; speechSynthesis.speak(u);
         }
+
+        // Hiệu ứng chạy chữ từ từ từng từ một giống AI thật
+        const fullText = data.reply;
+        let idx = 0;
+        const speed = fullText.length > 400 ? 6 : 14;
+        const timer = setInterval(() => {
+          idx += fullText.length > 400 ? 4 : 2;
+          if (idx >= fullText.length) {
+            clearInterval(timer);
+            renderChat();
+          } else {
+            wait.innerHTML = formatReply(fullText.slice(0, idx)) + ' <span style="color:#0284c7">▍</span>';
+            chat.scrollTop = chat.scrollHeight;
+          }
+        }, speed);
       } catch (err) {
         wait.textContent = '❌ Lỗi kết nối mạng!';
         t.history.pop();
@@ -293,5 +309,6 @@
   </script>
 </body>
 </html>
+
 
 
