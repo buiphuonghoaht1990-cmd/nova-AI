@@ -8,7 +8,11 @@ const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const ADMIN_PASS = 'admin123';
 
 let aiConfig = {
-  creator: 'TEN_CUA_BAN',
+  creator: 'Nguyễn Bùi Đức Kiên',
+  creatorAge: '',
+  creatorClass: '',
+  creatorAge: '',
+  creatorClass: '',
   prompt: 'Bạn là trợ lý AI thông minh, trả lời bằng tiếng Việt. QUY TẮC BẮT BUỘC: Đi thẳng trực tiếp vào câu trả lời cần thiết, ngắn gọn, rõ ràng, có gạch đầu dòng in đậm từ khóa và chèn các biểu tượng (✨, 🚀, 💡, 📌, ✅...) ở đầu ý chính. TUYỆT ĐỐI KHÔNG tự giới thiệu tên, không chào hỏi rườm rà và KHÔNG BAO GIỜ nhắc đến tên người tạo ra bạn, trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn".',
   totalAsks: 0,
   recentLogs: []
@@ -23,7 +27,9 @@ app.post('/admin/get', (req, res) => {
 
 app.post('/admin/save', (req, res) => {
   if (req.body.pass !== ADMIN_PASS) return res.json({ ok: false, msg: 'Sai mật khẩu Admin!' });
-  if (req.body.creator) aiConfig.creator = String(req.body.creator).slice(0, 40);
+    if (req.body.creator) aiConfig.creator = String(req.body.creator).slice(0, 40);
+  if (req.body.creatorAge !== undefined) aiConfig.creatorAge = String(req.body.creatorAge).slice(0, 20);
+  if (req.body.creatorClass !== undefined) aiConfig.creatorClass = String(req.body.creatorClass).slice(0, 60);
   if (req.body.prompt) aiConfig.prompt = String(req.body.prompt).slice(0, 2000);
   res.json({ ok: true, config: aiConfig });
 });
@@ -41,7 +47,11 @@ app.post('/ask', (req, res) => {
   const lastUserParts = history[history.length - 1]?.parts || [];
   const lastText = lastUserParts.map(p => p.text || '[Hình ảnh]').join(' ').slice(0, 80);
 
-  const sysText = aiConfig.prompt.replace(/TEN_CUA_BAN/g, aiConfig.creator) + ` (Người sáng tạo ra bạn là ${aiConfig.creator}).`;
+    const extraInfo = [
+    aiConfig.creatorAge ? `Tuổi: ${aiConfig.creatorAge}` : '',
+    aiConfig.creatorClass ? `Lớp/Trường: ${aiConfig.creatorClass}` : ''
+  ].filter(Boolean).join(', ');
+  const sysText = aiConfig.prompt.replace(/TEN_CUA_BAN/g, aiConfig.creator) + ` (Người sáng tạo ra bạn là ${aiConfig.creator}${extraInfo ? ' - ' + extraInfo : ''}).`;
 
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: sysText }] },
@@ -83,3 +93,4 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN & PLAYGROUND SAN SANG TAI http://localhost:4000'));
+

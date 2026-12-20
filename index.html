@@ -144,9 +144,19 @@
           <input type="range" min="256" max="4096" step="256" value="2048" style="width:100%;margin-top:4px" oninput="pgMaxTokens=parseInt(this.value);document.getElementById('lbl-tok').textContent=this.value" />
         </div>
       </div>
-      <div style="font-size:13px">
-        <b>👤 Tên người tạo ra Nova AI:</b>
-        <input id="adm-creator" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px" />
+      <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:13px">
+        <div>
+          <b>👤 Tên người tạo:</b>
+          <input id="adm-creator" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px" />
+        </div>
+        <div>
+          <b>🎂 Tuổi:</b>
+          <input id="adm-age" placeholder="VD: 12 tuổi" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px" />
+        </div>
+        <div>
+          <b>🎓 Lớp / Trường:</b>
+          <input id="adm-class" placeholder="VD: Lớp 6A" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px" />
+        </div>
       </div>
       <div style="font-size:13px">
         <b>🧠 Lời dặn hệ thống (System Prompt):</b>
@@ -170,7 +180,7 @@
       if (!d.ok) { alert('❌ ' + d.msg); return; }
       adminPass = p;
       document.getElementById('adm-asks').textContent = d.config.totalAsks;
-      document.getElementById('adm-creator').value = d.config.creator;
+      document.getElementById('adm-creator').value = d.config.creator || ''; document.getElementById('adm-age').value = d.config.creatorAge || ''; document.getElementById('adm-class').value = d.config.creatorClass || '';
       document.getElementById('adm-prompt').value = d.config.prompt;
       const logBox = document.getElementById('adm-logs');
       logBox.innerHTML = d.config.recentLogs.map(l => `[${l.time}] (${l.ms}ms) ${l.q}`).join('<br>') || 'Chưa có dữ liệu...';
@@ -178,9 +188,11 @@
     }
 
     async function saveAdminConfig() {
-      const creator = document.getElementById('adm-creator').value.trim();
+            const creator = document.getElementById('adm-creator').value.trim();
+      const creatorAge = document.getElementById('adm-age').value.trim();
+      const creatorClass = document.getElementById('adm-class').value.trim();
       const prompt = document.getElementById('adm-prompt').value.trim();
-      const r = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass, creator, prompt }) });
+      const r = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass, creator, creatorAge, creatorClass, prompt }) });
       const d = await r.json();
       if (d.ok) alert('✅ Đã cập nhật cấu hình Nova AI thành công!');
     }
@@ -393,6 +405,7 @@
   </script>
 </body>
 </html>
+
 
 
 
