@@ -14,7 +14,7 @@ app.post('/ask', (req, res) => {
   if (!API_KEY) return res.json({ reply: '❌ Chưa cài đặt biến GEMINI_API_KEY trên Render!' });
 
   const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời ngắn gọn, dễ hiểu bằng tiếng Việt.' }] },
+    systemInstruction: { parts: [{ text: 'Bạn là Nova AI - trợ lý AI thông minh được sáng tạo và phát triển bởi TEN_CUA_BAN. Khi ai hỏi ai tạo ra bạn, hãy tự hào trả lời người tạo ra bạn là TEN_CUA_BAN. Trả lời thân thiện, ngắn gọn bằng tiếng Việt.' }] },
     contents: [{ role: 'user', parts: [{ text: prompt }] }]
   });
 
@@ -46,4 +46,5 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SAN SANG TAI http://localhost:4000'));
+
 
