@@ -312,7 +312,7 @@
             + '<button class="more-item" onclick="showInfo(' + i + ')"><span>ℹ️</span><span>Thông tin về câu trả lời này</span></button>'
             + '<button class="more-item" onclick="showLocation()"><span>🏠</span><span>Giới thiệu về vị trí của bạn</span></button>'
             + '</div></div>';
-          d.appendChild(bar); if (debugOn && m.debug) { const dbg = document.createElement('div'); dbg.style.cssText = 'margin-top:6px;padding:4px 8px;background:#0f172a;color:#38bdf8;border-radius:6px;font-size:11px;font-family:monospace'; dbg.textContent = '⚡ Debug: ' + m.debug.latency + 'ms | Model: ' + m.debug.model + ' | Temp: ' + m.debug.temp + ' | ' + m.debug.chars + ' ký tự'; d.appendChild(dbg); }
+          d.appendChild(bar); if (debugOn && m.debug) { const dbg = document.createElement('div'); dbg.style.cssText = 'margin-top:6px;padding:4px 8px;background:#0f172a;color:#38bdf8;border-radius:6px;font-size:11px;font-family:monospace'; dbg.textContent = '🔍 Trace: ' + m.debug.latency + 'ms | In: ' + (m.debug.inTok||0) + ' tok | Out: ' + (m.debug.outTok||0) + ' tok | Safety: ' + (m.debug.safety||'PASS') + ' | ' + (m.debug.topic||'')' + m.debug.latency + 'ms | Model: ' + m.debug.model + ' | Temp: ' + m.debug.temp + ' | ' + m.debug.chars + ' ký tự'; d.appendChild(dbg); }
         }
         chat.appendChild(d);
       });
