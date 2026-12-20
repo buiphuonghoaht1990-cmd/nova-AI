@@ -18,9 +18,11 @@ app.post('/ask', (req, res) => {
     contents: [{ role: 'user', parts: [{ text: prompt }] }]
   });
 
+  const target = new URL('https://generativelanguage.' + 'https://googleapis.com' + API_KEY);
+
   const options = {
-    hostname: 'https://googleapis.com',
-    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+    hostname: target.hostname,
+    path: target.pathname + target.search,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
   };
