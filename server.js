@@ -2,7 +2,7 @@
 const https = require('https');
 const path = require('path');
 const app = express();
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '15mb' }));
 
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 
@@ -10,13 +10,13 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 app.post('/ask', (req, res) => {
   const history = Array.isArray(req.body.history) ? req.body.history : [];
-  if (history.length === 0) return res.json({ reply: 'Bạn hãy nhập câu hỏi nhé!' });
+  if (history.length === 0) return res.json({ reply: 'Bạn hãy nhập câu hỏi hoặc gửi ảnh nhé!' });
   if (!API_KEY) return res.json({ reply: '❌ Chưa cài đặt biến GEMINI_API_KEY trên Render!' });
 
   const payload = JSON.stringify({
     systemInstruction: {
       parts: [{
-        text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời bằng tiếng Việt. Ghi nhớ toàn bộ cuộc trò chuyện để trả lời tiếp nối. Khi người dùng hỏi về trang web, ứng dụng, tải phần mềm hoặc tổng đài hỗ trợ, hãy luôn cung cấp đường link đầy đủ bắt đầu bằng https:// hoặc số điện thoại cụ thể để người dùng có thể bấm trực tiếp. CHỈ KHI NÀO người dùng hỏi "ai tạo ra bạn" thì mới trả lời người tạo ra bạn là TEN_CUA_BAN.'
+        text: 'Bạn là Nova AI - trợ lý AI thông minh, thân thiện, trả lời bằng tiếng Việt. Ghi nhớ toàn bộ cuộc trò chuyện và phân tích hình ảnh chính xác. Khi người dùng hỏi về trang web, ứng dụng hoặc tổng đài hỗ trợ, hãy luôn cung cấp đường link đầy đủ bắt đầu bằng https:// hoặc số điện thoại cụ thể. CHỈ KHI NÀO người dùng hỏi "ai tạo ra bạn" thì mới trả lời người tạo ra bạn là TEN_CUA_BAN.'
       }]
     },
     contents: history.slice(-20)
@@ -49,4 +49,4 @@ app.post('/ask', (req, res) => {
   apiReq.end();
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SAN SANG TAI http://localhost:4000'));
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO DANG CHAY TAI http://localhost:4000'));
