@@ -19,7 +19,7 @@ app.post('/ask', (req, res) => {
   });
 
   const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-  const apiPath = '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(API_KEY);
+  const apiPath = '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(API_KEY);
 
   const options = {
     hostname: host,
@@ -46,3 +46,4 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SAN SANG TAI http://localhost:4000'));
+
