@@ -125,7 +125,17 @@
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
     let curId = null, pendingAttach = null, ttsOn = false, noSave = false;
 
-    function saveThreads() { if (!noSave) localStorage.setItem('nova_threads', JSON.stringify(threads)); renderThreads(); }
+        function saveThreads() {
+      if (noSave) return;
+      try {
+        const slim = threads.map(t => ({
+          id: t.id, title: t.title, history: [],
+          messages: t.messages.map(m => ({ role: m.role, text: m.text, fileName: m.fileName, genImg: m.genImg }))
+        }));
+        localStorage.setItem('nova_threads', JSON.stringify(slim));
+      } catch (e) {}
+      renderThreads();
+    }
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('closed'); }
     function toggleTTS() { ttsOn = !ttsOn; document.getElementById('tts-btn').textContent = ttsOn ? '🔊' : '🔇'; if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel(); }
     function openNotebook() { const n = prompt('📓 Sổ ghi chú cá nhân:', localStorage.getItem('nova_note') || ''); if (n !== null) localStorage.setItem('nova_note', n); }
@@ -219,12 +229,39 @@
       rec.start();
     }
 
+        inp.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (const it of items) {
+        if (it.type.indexOf('image') === 0) {
+          const blob = it.getAsFile();
+          const r = new FileReader();
+          r.onload = () => {
+            pendingAttach = { type: 'image', dataUrl: r.result, mimeType: blob.type, base64: r.result.split(',').at(1), name: 'anh-dan.png' };
+            document.getElementById('prev-img').src = r.result;
+            document.getElementById('prev-img').style.display = 'block';
+            document.getElementById('prev-file').textContent = 'Ảnh vừa dán';
+            document.getElementById('attach-preview').style.display = 'flex';
+          };
+          r.readAsDataURL(blob);
+        }
+      }
+    });
     form.onsubmit = async (e) => {
       e.preventDefault();
       const q = inp.value.trim(); if (!q && !pendingAttach) return;
       if (!curId) newThread();
       const t = threads.find(x => x.id === curId);
       if (t.messages.length === 0 && q) t.title = q.slice(0, 28);
+            const isDraw = /^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh/i.test(q);
+      if (isDraw && !pendingAttach) {
+        const promptImg = q.replace(/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh( về)?:?\s*/i, '') || q;
+        t.messages.push({ role: 'user', text: q });
+        inp.value = ''; saveThreads(); renderChat();
+        const imgUrl = 'https://pollinations.ai' + encodeURIComponent(promptImg) + '?width=768&height=768&nologo=true&seed=' + Date.now();
+        t.messages.push({ role: 'model', text: 'Đây là hình ảnh **' + promptImg + '** tôi vừa tạo cho bạn:', genImg: imgUrl });
+        saveThreads(); renderChat();
+        return;
+      }
       const parts = new Array(); let imgUrl = null, fName = null;
       if (pendingAttach) {
         if (pendingAttach.type === 'image') { parts.push({ inlineData: { mimeType: pendingAttach.mimeType, data: pendingAttach.base64 } }); imgUrl = pendingAttach.dataUrl; }
@@ -256,3 +293,4 @@
   </script>
 </body>
 </html>
+
