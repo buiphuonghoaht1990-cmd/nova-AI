@@ -114,8 +114,8 @@
     function renderChat() {
       chat.innerHTML = '';
       const t = threads.find(x => x.id === curId);
-      if (!t || t.messages.length === 0) {
-        chat.innerHTML = '<div class="msg ai">Xin chào! Tôi là <b>Nova AI</b>. Bạn có thể bấm <b>➕</b> để gửi ảnh, bấm <b>🎙️</b> để nói chuyện hoặc nhập câu hỏi bên dưới nhé!</div>';
+            if (!t || t.messages.length === 0) {
+        chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>';
         return;
       }
       t.messages.forEach(m => {
@@ -293,4 +293,5 @@
   </script>
 </body>
 </html>
+
 
