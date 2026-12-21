@@ -26,6 +26,21 @@
     .sb-label{font-size:12px;color:#64748b;font-weight:700;margin:14px 0 6px 10px}
     .thread-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#334155;margin-bottom:3px}
     .thread-item:hover,.thread-item.active{background:#e2e8f0;font-weight:700;color:#0f172a}
+    @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+    @keyframes glowSweep{
+      0%{--ang:0deg;opacity:1}
+      85%{--ang:360deg;opacity:1}
+      100%{--ang:360deg;opacity:0}
+    }
+    .welcome-wrap{margin:auto;position:relative;padding:3px;border-radius:18px;display:inline-block}
+    .welcome-wrap::before{
+      content:'';position:absolute;inset:0;border-radius:18px;padding:3px;
+      background:conic-gradient(from var(--ang),transparent 65%,#38bdf8,#818cf8,#0284c7,transparent);
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude;
+      animation:glowSweep 1.6s ease-out forwards;pointer-events:none
+    }
+    .welcome-box{padding:16px 28px;border-radius:15px;background:#fff;color:#0f172a;font-size:24px;font-weight:700;text-align:center}
   </style>
 </head>
 <body>
@@ -100,7 +115,7 @@
       history = t.history || new Array();
       chat.innerHTML = '';
       if (history.length === 0) {
-        chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>';
+        chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
       } else {
         history.forEach(m => {
           const txt = m.parts[0].text;
@@ -117,12 +132,19 @@
       saveThreads();
     }
 
-    function newThread() {
+        function newThread() {
+      const curT = threads.find(x => x.id === curId);
+      if (curT && (!curT.history || curT.history.length === 0)) {
+        chat.innerHTML = '';
+        void chat.offsetWidth;
+        chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
+        return;
+      }
       curId = 't_' + Date.now();
       history = new Array();
       threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', history });
       saveThreads();
-      chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>';
+      chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
     }
 
     function fmt(t) {
@@ -196,5 +218,6 @@
   </script>
 </body>
 </html>
+
 
 
