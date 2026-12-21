@@ -55,6 +55,7 @@
       <div style="font-size:12px"><b>📜 Nhật ký truy vết (Debug Logs):</b><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px 12px;border-radius:8px;margin-top:4px;min-height:68px;max-height:110px;overflow-y:auto;font-family:monospace;font-size:12px;line-height:1.5">⏳ Đang kết nối máy chủ lấy nhật ký truy vết...</div></div>
     </div>
   </div>
+  
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
@@ -97,17 +98,6 @@
     }
     function clearAttach() { pendingAttach = null; document.getElementById('file-inp').value = ''; document.getElementById('attach-preview').style.display = 'none'; }
 
-    inp.addEventListener('paste', (e) => {
-      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-      for (const it of items) {
-        if (it.type.indexOf('image') === 0) {
-          const blob = it.getAsFile(), r = new FileReader();
-          r.onload = () => { pendingAttach = { type: 'image', dataUrl: r.result, mimeType: blob.type, base64: r.result.split(',').at(1), name: 'anh-dan.png' }; document.getElementById('prev-img').src = r.result; document.getElementById('prev-img').style.display = 'block'; document.getElementById('prev-file').textContent = 'Ảnh vừa dán'; document.getElementById('attach-preview').style.display = 'flex'; };
-          r.readAsDataURL(blob);
-        }
-      }
-    });
-
     function formatReply(raw) {
       let s = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -116,12 +106,124 @@
       s = s.replace(/(^|[^\d>])((?:0[35789]\d{8})|(?:1[89]00\d{4,6}))/g, '$1<a href="tel:$2">📞 $2</a>');
       return s;
     }
-
     function copyMsg(i, btn) { const t = threads.find(x => x.id === curId); if (t && t.messages.at(i)) { navigator.clipboard.writeText(t.messages.at(i).text); btn.textContent = '✅'; setTimeout(() => btn.textContent = '📋', 1500); } }
-    function shareMsg(i) { const t = threads.find(x => x.id === curId); if (!t || !t.messages.at(i)) return; const txt = t.messages.at(i).text; if (navigator.share) navigator.share({ title: 'Nova AI', text: txt }); else { navigator.clipboard.writeText(txt); alert('✅ Đã sao chép để chia sẻ!'); } }
+    function shareMsg(i) { const t = threads.find(x => x.id === curId); if (!t || !t.messages.at(i)) return; const txt = t.messages.at(i).text; if (navigator.share) navigator.share({ title: 'Nova AI', text: txt }); else { navigator.clipboard.writeText(txt); alert('✅ Đã sao chép!'); } }
     function toggleMore(e, i) { e.stopPropagation(); const c = document.getElementById('more-' + i), show = c && c.style.display === 'block'; closeMenus(); if (c && !show) c.style.display = 'block'; }
-    function showInfo(i) { closeMenus(); const t = threads.find(x => x.id === curId), len = t && t.messages.at(i) ? t.messages.at(i).text.length : 0; alert('ℹ️ Thông tin câu trả lời:\n• Mô hình: Nova AI (Gemini 3.5 Flash Lite)\n• Độ dài: ' + len + ' ký tự'); }
+    function showInfo(i) { closeMenus(); const t = threads.find(x => x.id === curId), len = t && t.messages.at(i) ? t.messages.at(i).text.length : 0; alert('ℹ️ Mô hình: Nova AI\n• Độ dài: ' + len + ' ký tự'); }
     function showLocation() { closeMenus(); alert('🏠 Vị trí ước tính: Hà Tĩnh, Việt Nam'); }
+
+    function renderChat() {
+      chat.innerHTML = '';
+      const t = threads.find(x => x.id === curId);
+      if (!t || t.messages.length === 0) { chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>'; return; }
+      t.messages.forEach((m, i) => {
+        const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+        if (m.img) d.innerHTML += '<img src="' + m.img + '" />';
+        if (m.genImg) d.innerHTML += '<img src="' + m.genImg + '" style="max-width:340px" /><a href="' + m.genImg + '" target="_blank">⬇️ Tải ảnh về</a><br>';
+        if (m.fileName) d.innerHTML += '<div style="font-size:12px;font-weight:700;margin-bottom:4px">📎 ' + m.fileName + '</div>';
+        if (m.role === 'user') d.innerHTML += m.text.replace(/</g, '&lt;');
+        else {
+          d.innerHTML += formatReply(m.text);
+          const bar = document.createElement('div'); bar.className = 'ai-actions';
+          bar.innerHTML = '<button class="act-btn" onclick="copyMsg(' + i + ',this)">📋</button><button class="act-btn" onclick="shareMsg(' + i + ')">🔗</button><button class="act-btn" onclick="this.textContent=\'👍\'">👍</button><button class="act-btn" onclick="this.textContent=\'👎\'">👎</button><div class="more-wrap"><button class="act-btn" onclick="toggleMore(event,' + i + ')">⋮</button><div class="more-menu" id="more-' + i + '" onclick="event.stopPropagation()"><button class="more-item" onclick="showInfo(' + i + ')"><span>ℹ️</span><span>Thông tin về câu trả lời này</span></button><button class="more-item" onclick="showLocation()"><span>🏠</span><span>Giới thiệu về vị trí của bạn</span></button></div></div>';
+          d.appendChild(bar);
+          if (debugOn && m.debug) {
+            const dbg = document.createElement('div');
+            dbg.style.cssText = 'margin-top:6px;padding:4px 8px;background:#0f172a;color:#38bdf8;border-radius:6px;font-size:11px;font-family:monospace';
+            dbg.textContent = '🔍 Trace: ' + m.debug.latency + 'ms | In: ' + (m.debug.inTok||0) + ' tok | Out: ' + (m.debug.outTok||0) + ' tok | Safety: ' + (m.debug.safety||'PASS');
+            d.appendChild(dbg);
+          }
+        }
+        chat.appendChild(d);
+      });
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function renderThreads() {
+      const q = (document.getElementById('search-box').value || '').toLowerCase();
+      const box = document.getElementById('thread-list'); box.innerHTML = '';
+      threads.filter(t => t.title.toLowerCase().includes(q)).forEach(t => {
+        const div = document.createElement('div'); div.className = 'thread-item' + (t.id === curId ? ' active' : '');
+        div.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t.title + '</span><span onclick="delThread(event,\'' + t.id + '\')" style="color:#94a3b8;padding-left:6px">✕</span>';
+        div.onclick = () => { curId = t.id; renderThreads(); renderChat(); };
+        box.appendChild(div);
+      });
+    }
+
+    function newThread() { curId = 't_' + Date.now(); threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', messages: new Array(), history: new Array() }); saveThreads(); renderChat(); }
+    function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) curId = threads.length ? threads.at(0).id : null; if (!curId) newThread(); else { saveThreads(); renderChat(); } }
+    async function openAdminSecret() {
+      let savedPin = localStorage.getItem('nova_secret_pin');
+      if (!savedPin) {
+        const p1 = prompt('🔐 BẢO MẬT LỚP 2: Tự đặt mật khẩu bí mật của bạn:'); if (!p1 || !p1.trim()) return;
+        const p2 = prompt('🔐 Nhập lại mật khẩu vừa đặt:'); if (p1 !== p2) { alert('❌ Không khớp!'); return; }
+        localStorage.setItem('nova_secret_pin', p1.trim()); savedPin = p1.trim();
+      } else {
+        const pIn = prompt('🔐 Nhập mật khẩu bí mật lớp 2:'); if (pIn !== savedPin) { alert('❌ Sai mật khẩu!'); return; }
+      }
+      document.getElementById('admin-modal').style.display = 'flex';
+      const boxes = document.querySelectorAll('#adm-logs');
+      boxes.forEach(b => b.textContent = '🔄 Đang tải dữ liệu từ máy chủ...');
+      try {
+        const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass }) });
+        const d = await r.json();
+        if (!d.ok) { boxes.forEach(b => b.textContent = '❌ Sai mật khẩu server!'); return; }
+        document.getElementById('adm-asks').textContent = d.config.totalAsks || 0;
+        if (d.cluster) {
+          document.getElementById('cl-up').textContent = (d.cluster.uptimeMin || 0) + 'p';
+          document.getElementById('cl-ram').textContent = (d.cluster.memMB || 0) + 'MB';
+          document.getElementById('cl-ms').textContent = (d.cluster.avgMs || 0) + 'ms';
+        }
+        if (d.config.topics) {
+          document.getElementById('adm-topics').innerHTML = Object.entries(d.config.topics).map(([k, v]) => '<div style="display:flex;justify-content:space-between"><span>' + k + '</span><b>' + v + ' câu</b></div>').join('');
+        }
+        document.getElementById('adm-safety').checked = d.config.safetyOn !== false;
+        document.getElementById('adm-banned').value = d.config.bannedWords || '';
+        document.getElementById('adm-creator').value = d.config.creator || '';
+        document.getElementById('adm-age').value = d.config.creatorAge || '';
+        document.getElementById('adm-class').value = d.config.creatorClass || '';
+        document.getElementById('adm-prompt').value = d.config.prompt || '';
+        const lArr = Array.isArray(d.config.recentLogs) ? d.config.recentLogs : new Array();
+        const html = lArr.length ? lArr.map(l => '• [' + (l.time||'') + '] (' + (l.ms||0) + 'ms) ' + (l.q||'')).join('<br>') : '✅ Sẵn sàng! Hãy nhắn thử 1 câu bất kỳ.';
+        boxes.forEach(b => b.innerHTML = html);
+      } catch (e) { boxes.forEach(b => b.textContent = '❌ Lỗi: ' + e.message); }
+    }
+
+    async function runEvalSuite() {
+      const btn = document.getElementById('eval-btn'), resEl = document.getElementById('eval-res');
+      btn.disabled = true; resEl.textContent = '⏳ Đang chấm điểm...';
+      const r = await fetch('/admin/eval', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass }) });
+      const d = await r.json(); btn.disabled = false;
+      resEl.textContent = d.ok ? ('✅ Điểm: ' + d.score + '/100 (' + d.passed + '/' + d.total + ' đúng • ' + d.ms + 'ms)') : '❌ Lỗi';
+    }
+
+    async function saveAdminConfig() {
+      const body = { pass: adminPass, creator: document.getElementById('adm-creator').value.trim(), creatorAge: document.getElementById('adm-age').value.trim(), creatorClass: document.getElementById('adm-class').value.trim(), safetyOn: document.getElementById('adm-safety').checked, bannedWords: document.getElementById('adm-banned').value.trim(), prompt: document.getElementById('adm-prompt').value.trim() };
+      const r = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json(); if (d.ok) alert('✅ Đã lưu cấu hình thành công!');
+    }
+
+    let rec = null, audioStream = null, waveTimer = null;
+    const waveDotsEl = document.getElementById('wave-dots');
+    for (let i = 0; i < 36; i++) { const sp = document.createElement('span'); sp.className = 'wave-dot'; waveDotsEl.appendChild(sp); }
+    function setWaveUI(s) { ['inp','plus-btn','mic-btn','send-btn'].forEach(id => document.getElementById(id).style.display = s ? 'none' : 'flex'); document.getElementById('wave-box').style.display = s ? 'flex' : 'none'; }
+    function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} rec = null; } if (waveTimer) { clearInterval(waveTimer); waveTimer = null; } if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; } setWaveUI(false); }
+    async function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert('Chưa hỗ trợ giọng nói.'); return; }
+      if (rec) { stopMic(); return; } setWaveUI(true);
+      const dots = waveDotsEl.querySelectorAll('.wave-dot');
+      try { audioStream = await navigator.mediaDevices.getUserMedia({ audio: true }); const aCtx = new (window.AudioContext || window.webkitAudioContext)(), src = aCtx.createMediaStreamSource(audioStream), an = aCtx.createAnalyser(); an.fftSize = 64; src.connect(an); const arr = new Uint8Array(an.frequencyBinCount); waveTimer = setInterval(() => { an.getByteFrequencyData(arr); dots.forEach((d, i) => { const v = arr.at(i % arr.length) || 0; d.style.height = Math.max(6, Math.min(28, v / 8)) + 'px'; d.classList.toggle('active', v > 25); }); }, 60); } catch (e) {}
+      rec = new SR(); rec.lang = 'vi-VN'; rec.onresult = (e) => { inp.value = e.results.item(0).item(0).transcript; }; rec.onend = () => { const txt = inp.value.trim(); stopMic(); if (txt) form.requestSubmit(); }; rec.start();
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (inp.value.trim().toUpperCase().includes('ADMIN2014')) { inp.value = ''; openAdminSecret(); return; }
+      const q = inp.value.trim(); if (!q && !pendingAttach) return;
+      if (!curId) newThread();
+      const t = threads.find(x => x.id === curId);
+      if (t.messages.length === 0 && q) t.title = q.slice(0, 28);
+      const parts = new Array(); let imgUrl = null, fName = null;
       if (pendingAttach) {
         if (pendingAttach.type === 'image') { parts.push({ inlineData: { mimeType: pendingAttach.mimeType, data: pendingAttach.base64 } }); imgUrl = pendingAttach.dataUrl; }
         else { parts.push({ text: '[Tệp ' + pendingAttach.name + ']:\n' + pendingAttach.textContent + '\n\n' }); fName = pendingAttach.name; }
@@ -151,42 +253,5 @@
 
     if (threads.length === 0) newThread(); else { curId = threads.at(0).id; renderThreads(); renderChat(); }
   </script>
-
-
-
-<script>
-setInterval(async () => {
-  const m = document.getElementById('admin-modal');
-  const boxes = document.querySelectorAll('#adm-logs');
-  if (!m || m.style.display !== 'flex' || !boxes.length) return;
-  const needLoad = Array.from(boxes).some(b => b.textContent.includes('Đang kết nối'));
-  if (!needLoad) return;
-  boxes.forEach(b => b.textContent = '🔄 Đang tải nhật ký...');
-  try {
-    const r = await fetch('/admin/get', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pass: 'ADMIN2014' })
-    });
-    const d = await r.json();
-    const html = (d && d.ok && d.config && Array.isArray(d.config.recentLogs))
-      ? d.config.recentLogs.map(x => `• [${x.time}] (${x.ms}ms) ${x.q}`).join('<br>')
-      : '⚠️ Phản hồi từ server: ' + JSON.stringify(d);
-    boxes.forEach(b => b.innerHTML = html);
-  } catch (e) {
-    boxes.forEach(b => b.textContent = '❌ Lỗi: ' + e.message);
-  }
-}, 500);
-</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
