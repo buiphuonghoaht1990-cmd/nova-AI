@@ -153,25 +153,34 @@
   </script>
 
 
+
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  setInterval(async () => {
-    const m = document.getElementById('admin-modal');
-    const b = document.getElementById('adm-logs');
-    if (m && m.style.display === 'flex' && b && b.innerHTML.includes('Đang kết nối')) {
-      try {
-        const r = await fetch('/admin/get', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({pass:'ADMIN2014'}) });
-        const d = await r.json();
-        if (d.ok && d.config && d.config.recentLogs) {
-          b.innerHTML = d.config.recentLogs.map(x => `• [${x.time}] (${x.ms}ms) ${x.q}`).join('<br>');
-        }
-      } catch (e) { b.innerHTML = '❌ Lỗi: ' + e.message; }
+setInterval(async () => {
+  const m = document.getElementById('admin-modal');
+  const b = document.getElementById('adm-logs');
+  if (m && m.style.display === 'flex' && b && b.textContent.includes('Đang kết nối')) {
+    b.textContent = '🔄 Đang tải nhật ký từ Render...';
+    try {
+      const r = await fetch('/admin/get', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pass: 'ADMIN2014' })
+      });
+      const d = await r.json();
+      if (d && d.ok && d.config && Array.isArray(d.config.recentLogs)) {
+        b.innerHTML = d.config.recentLogs.map(x => `• [${x.time}] (${x.ms}ms) ${x.q}`).join('<br>');
+      } else {
+        b.textContent = '⚠️ Phản hồi từ server: ' + JSON.stringify(d);
+      }
+    } catch (e) {
+      b.textContent = '❌ Lỗi fetch: ' + e.message;
     }
-  }, 500);
-});
+  }
+}, 600);
 </script>
 </body>
 </html>
+
 
 
 

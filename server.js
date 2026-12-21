@@ -77,8 +77,8 @@ app.post('/ask', (req, res) => {
   });
 
   const apiReq = https.request({
-    hostname: 'https://googleapis.com',
-    path: '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(API_KEY),
+    hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
+    path: '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(API_KEY),
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
   }, (apiRes) => {
@@ -92,7 +92,7 @@ app.post('/ask', (req, res) => {
         const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || ('Lỗi: ' + (d?.error?.message || raw));
         aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
         if (aiConfig.recentLogs.length > 20) aiConfig.recentLogs.pop();
-        res.json({ reply, debug: { latency: ms, model: 'gemini-2.5-flash', inTok: Math.ceil(payload.length/4), outTok: Math.ceil(reply.length/4), safety: 'PASS' } });
+        res.json({ reply, debug: { latency: ms, model: 'gemini-3.5-flash-lite', inTok: Math.ceil(payload.length/4), outTok: Math.ceil(reply.length/4), safety: 'PASS' } });
       } catch (e) { res.json({ reply: 'Lỗi đọc dữ liệu AI.' }); }
     });
   });
@@ -102,3 +102,4 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('READY 100%'));
+
