@@ -205,8 +205,36 @@ window.openAdminSecret = async function() {
   }
 };
 </script>
+<script>
+setInterval(async () => {
+  const m = document.getElementById('admin-modal');
+  const box = document.getElementById('adm-logs');
+  if (!m || m.style.display !== 'flex' || !box) return;
+  if (box.dataset.loaded === '1') return;
+  box.dataset.loaded = '1';
+  try {
+    const res = await fetch('/admin/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pass: 'ADMIN2014' })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.config) {
+      const arr = Array.isArray(data.config.recentLogs) ? data.config.recentLogs : new Array();
+      box.innerHTML = arr.length
+        ? arr.map(x => '• [' + (x.time || '') + '] (' + (x.ms || 0) + 'ms) ' + (x.q || '')).join('<br>')
+        : '✅ Máy chủ hoạt động tốt. Hãy nhắn 1 câu bất kỳ để xem nhật ký tại đây!';
+    } else {
+      box.innerHTML = '⚠️ Máy chủ báo: ' + (data.msg || 'Chưa cập nhật server.js');
+    }
+  } catch (err) {
+    box.innerHTML = '❌ Lỗi mạng: ' + err.message;
+  }
+}, 500);
+</script>
 </body>
 </html>
+
 
 
 
