@@ -23,13 +23,16 @@
     .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none}
     .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;justify-content:center;align-items:center;padding:16px}
     .modal-box{background:#fff;border-radius:16px;padding:18px;width:680px;max-width:96vw;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+    .sb-label{font-size:12px;color:#64748b;font-weight:700;margin:14px 0 6px 10px}
+    .thread-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#334155;margin-bottom:3px}
+    .thread-item:hover,.thread-item.active{background:#e2e8f0;font-weight:700;color:#0f172a}
   </style>
 </head>
 <body>
   <aside id="sidebar">
     <b style="font-size:18px;color:#0284c7;cursor:pointer;margin-bottom:10px" onclick="newThread()">✨ Nova AI</b>
     <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
-    <div id="thread-list" style="flex:1;overflow-y:auto"></div>
+    <div class="sb-label">Gần đây</div><div id="thread-list" style="flex:1;overflow-y:auto"></div>
   </aside>
 
   <div class="main">
@@ -70,10 +73,55 @@
   </div>
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
-    let history = new Array();
+    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
+    let curId = null, history = new Array();
+
+    function saveThreads() {
+      localStorage.setItem('nova_threads', JSON.stringify(threads));
+      renderThreads();
+    }
+
+    function renderThreads() {
+      const box = document.getElementById('thread-list');
+      box.innerHTML = '';
+      threads.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'thread-item' + (t.id === curId ? ' active' : '');
+        div.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t.title + '</span><span onclick="delThread(event,\'' + t.id + '\')" style="color:#94a3b8;padding-left:6px">✕</span>';
+        div.onclick = () => loadThread(t.id);
+        box.appendChild(div);
+      });
+    }
+
+    function loadThread(id) {
+      curId = id;
+      const t = threads.find(x => x.id === id);
+      if (!t) return;
+      history = t.history || new Array();
+      chat.innerHTML = '';
+      if (history.length === 0) {
+        chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>';
+      } else {
+        history.forEach(m => {
+          const txt = m.parts[0].text;
+          chat.innerHTML += m.role === 'user' ? '<div class="msg user">' + txt.replace(/</g,'&lt;') + '</div>' : '<div class="msg ai">' + fmt(txt) + '</div>';
+        });
+      }
+      renderThreads();
+    }
+
+    function delThread(e, id) {
+      e.stopPropagation();
+      threads = threads.filter(x => x.id !== id);
+      if (curId === id) { if (threads.length) loadThread(threads[0].id); else newThread(); }
+      saveThreads();
+    }
 
     function newThread() {
+      curId = 't_' + Date.now();
       history = new Array();
+      threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', history });
+      saveThreads();
       chat.innerHTML = '<div style="margin:auto;text-align:center;color:#0f172a;font-size:24px;font-weight:700">✨ Xin chào, bạn cần giúp gì?</div>';
     }
 
@@ -125,7 +173,7 @@
       e.preventDefault();
       const q = inp.value.trim(); if (!q) return;
       if (q.toUpperCase().includes('ADMIN2014')) { inp.value = ''; openAdmin(); return; }
-      if (history.length === 0) chat.innerHTML = '';
+      const curT = threads.find(x => x.id === curId); if (history.length === 0) { chat.innerHTML = ''; if (curT) curT.title = q.slice(0, 26); }
       inp.value = '';
       chat.innerHTML += '<div class="msg user">' + q.replace(/</g,'&lt;') + '</div>';
       history.push({ role: 'user', parts: new Array({ text: q }) });
@@ -134,7 +182,7 @@
       try {
         const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history }) });
         const d = await r.json();
-        history.push({ role: 'model', parts: new Array({ text: d.reply }) });
+        history.push({ role: 'model', parts: new Array({ text: d.reply }) }); if (curT) { curT.history = history; saveThreads(); }
         let i = 0;
         const tm = setInterval(() => {
           i += 3;
@@ -148,4 +196,5 @@
   </script>
 </body>
 </html>
+
 
