@@ -152,7 +152,7 @@
 
     function newThread() { curId = 't_' + Date.now(); threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', messages: new Array(), history: new Array() }); saveThreads(); renderChat(); }
     function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) curId = threads.length ? threads.at(0).id : null; if (!curId) newThread(); else { saveThreads(); renderChat(); } }
-    async function openAdminSecret() {
+        async function openAdminSecret() {
       let savedPin = localStorage.getItem('nova_secret_pin');
       if (!savedPin) {
         const p1 = prompt('🔐 BẢO MẬT LỚP 2: Tự đặt mật khẩu bí mật của bạn:'); if (!p1 || !p1.trim()) return;
@@ -165,7 +165,7 @@
       const boxes = document.querySelectorAll('#adm-logs');
       boxes.forEach(b => b.textContent = '🔄 Đang tải dữ liệu từ máy chủ...');
       try {
-        const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass }) });
+        const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: 'ADMIN2014' }) });
         const d = await r.json();
         if (!d.ok) { boxes.forEach(b => b.textContent = '❌ Sai mật khẩu server!'); return; }
         document.getElementById('adm-asks').textContent = d.config.totalAsks || 0;
@@ -192,28 +192,15 @@
     async function runEvalSuite() {
       const btn = document.getElementById('eval-btn'), resEl = document.getElementById('eval-res');
       btn.disabled = true; resEl.textContent = '⏳ Đang chấm điểm...';
-      const r = await fetch('/admin/eval', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: adminPass }) });
+      const r = await fetch('/admin/eval', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: 'ADMIN2014' }) });
       const d = await r.json(); btn.disabled = false;
       resEl.textContent = d.ok ? ('✅ Điểm: ' + d.score + '/100 (' + d.passed + '/' + d.total + ' đúng • ' + d.ms + 'ms)') : '❌ Lỗi';
     }
 
     async function saveAdminConfig() {
-      const body = { pass: adminPass, creator: document.getElementById('adm-creator').value.trim(), creatorAge: document.getElementById('adm-age').value.trim(), creatorClass: document.getElementById('adm-class').value.trim(), safetyOn: document.getElementById('adm-safety').checked, bannedWords: document.getElementById('adm-banned').value.trim(), prompt: document.getElementById('adm-prompt').value.trim() };
+      const body = { pass: 'ADMIN2014', creator: document.getElementById('adm-creator').value.trim(), creatorAge: document.getElementById('adm-age').value.trim(), creatorClass: document.getElementById('adm-class').value.trim(), safetyOn: document.getElementById('adm-safety').checked, bannedWords: document.getElementById('adm-banned').value.trim(), prompt: document.getElementById('adm-prompt').value.trim() };
       const r = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json(); if (d.ok) alert('✅ Đã lưu cấu hình thành công!');
-    }
-
-    let rec = null, audioStream = null, waveTimer = null;
-    const waveDotsEl = document.getElementById('wave-dots');
-    for (let i = 0; i < 36; i++) { const sp = document.createElement('span'); sp.className = 'wave-dot'; waveDotsEl.appendChild(sp); }
-    function setWaveUI(s) { ['inp','plus-btn','mic-btn','send-btn'].forEach(id => document.getElementById(id).style.display = s ? 'none' : 'flex'); document.getElementById('wave-box').style.display = s ? 'flex' : 'none'; }
-    function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} rec = null; } if (waveTimer) { clearInterval(waveTimer); waveTimer = null; } if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; } setWaveUI(false); }
-    async function toggleMic() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert('Chưa hỗ trợ giọng nói.'); return; }
-      if (rec) { stopMic(); return; } setWaveUI(true);
-      const dots = waveDotsEl.querySelectorAll('.wave-dot');
-      try { audioStream = await navigator.mediaDevices.getUserMedia({ audio: true }); const aCtx = new (window.AudioContext || window.webkitAudioContext)(), src = aCtx.createMediaStreamSource(audioStream), an = aCtx.createAnalyser(); an.fftSize = 64; src.connect(an); const arr = new Uint8Array(an.frequencyBinCount); waveTimer = setInterval(() => { an.getByteFrequencyData(arr); dots.forEach((d, i) => { const v = arr.at(i % arr.length) || 0; d.style.height = Math.max(6, Math.min(28, v / 8)) + 'px'; d.classList.toggle('active', v > 25); }); }, 60); } catch (e) {}
-      rec = new SR(); rec.lang = 'vi-VN'; rec.onresult = (e) => { inp.value = e.results.item(0).item(0).transcript; }; rec.onend = () => { const txt = inp.value.trim(); stopMic(); if (txt) form.requestSubmit(); }; rec.start();
     }
 
     form.onsubmit = async (e) => {
@@ -241,7 +228,6 @@
         t.messages.push({ role: 'model', text: data.reply, debug: data.debug });
         t.history.push({ role: 'model', parts: new Array({ text: data.reply }) });
         saveThreads();
-        if (ttsOn && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(data.reply.replace(/[*#🔗📞]/g, '')); u.lang = 'vi-VN'; speechSynthesis.speak(u); }
         const full = data.reply; let idx = 0;
         const tm = setInterval(() => {
           idx += full.length > 400 ? 5 : 2;
