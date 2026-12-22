@@ -272,5 +272,24 @@
 
     newThread();
   </script>
+<script>
+window.pickFile = function(acc) {
+  const m = document.getElementById('plus-menu');
+  if (m) m.style.display = 'none';
+  const f = document.getElementById('f-inp');
+  if (f) { f.accept = acc; f.value = ''; f.click(); }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem('nova_threads') || '[]');
+    if (Array.isArray(raw) && raw.length > 0 && typeof renderThreads === 'function') {
+      threads = raw.filter(t => t && Array.isArray(t.history) && t.history.length > 0);
+      renderThreads();
+    }
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
+
