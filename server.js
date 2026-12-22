@@ -7,6 +7,21 @@ app.use(express.json({ limit: '20mb' }));
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const ADMIN_PASS = 'ADMIN2014';
 const START_TIME = Date.now();
+const activeSessions = new Map();
+const seenVisitors = new Set();
+
+app.post('/ping', (req, res) => {
+  const sid = String(req.body.sid || '');
+  if (sid) {
+    activeSessions.set(sid, Date.now());
+    seenVisitors.add(sid);
+  }
+  const now = Date.now();
+  for (const [k, t] of activeSessions.entries()) {
+    if (now - t > 25000) activeSessions.delete(k);
+  }
+  res.json({ online: Math.max(1, activeSessions.size), total: Math.max(1, seenVisitors.size) });
+});
 
 const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, toàn năng, trả lời bằng tiếng Việt.
 QUY TẮC TRẢ LỜI BẮT BUỘC (ÁP DỤNG CHO MỌI CUỘC TRÒ CHUYỆN):
@@ -75,7 +90,7 @@ app.post('/admin/get', (req, res) => {
   const memMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
   const uptimeMin = Math.floor((Date.now() - START_TIME) / 60000);
   const avgMs = aiConfig.totalAsks ? Math.round(aiConfig.totalLatency / aiConfig.totalAsks) : 0;
-  res.json({ ok: true, config: aiConfig, cluster: { memMB, uptimeMin, avgMs } });
+  res.json({ ok: true, config: aiConfig, cluster: { memMB, uptimeMin, avgMs, online: Math.max(1, activeSessions.size), totalUsers: Math.max(1, seenVisitors.size) } });
 });
 
 app.post('/admin/save', (req, res) => {
@@ -108,7 +123,9 @@ app.post('/ask', async (req, res) => {
     if (hit) return res.json({ reply: `🛡️ Đã chặn từ khóa cấm: ${hit}`, debug: { latency: 5, model: 'Guardrail', inTok: 0, outTok: 10, safety: 'BLOCKED' } });
   }
 
-  aiConfig.totalAsks++;
+    if (!req.body.incognito) {
+    aiConfig.totalAsks++;
+  }
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
   const sysText = aiConfig.prompt + `\n(Thông tin nguồn gốc chỉ dùng khi được hỏi trực tiếp: tên của bạn là Nova AI, người sáng tạo ra bạn là ${aiConfig.creator}${extra ? ' - ' + extra : ''}).`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.75;
@@ -138,5 +155,6 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
 
 

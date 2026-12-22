@@ -60,10 +60,14 @@
   </aside>
 
   <div class="main">
-    <header>
+        <header>
       <div style="display:flex;align-items:center;gap:10px">
         <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
         <b>Nova AI</b>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="users-btn" onclick="alert('👥 THỐNG KÊ NGƯỜI DÙNG NOVA AI:\n• Đang trực tuyến (Online): ' + curOnline + ' người\n• Tổng người đã truy cập: ' + curTotal + ' người')" style="padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer" title="Xem số người sử dụng">👥 <span id="u-online">1</span> đang dùng</button>
+        <button id="incog-btn" onclick="toggleIncognito()" style="padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:13px;font-weight:700;cursor:pointer" title="Bật/Tắt chế độ ẩn danh">🕵️ Ẩn danh: Tắt</button>
       </div>
     </header>
     <div id="chat"></div>
@@ -127,11 +131,45 @@
     </div>
   </div>
 <script>
+        let curOnline = 1, curTotal = 1, isIncognito = false;
+    const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
+    sessionStorage.setItem('nova_sid', mySid);
+
+    async function pingUsers() {
+      try {
+        const r = await fetch('/ping', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ sid: mySid }) });
+        const d = await r.json();
+        if (d.online) {
+          curOnline = d.online; curTotal = d.total;
+          document.getElementById('u-online').textContent = curOnline;
+        }
+      } catch (e) {}
+    }
+    pingUsers();
+    setInterval(pingUsers, 10000);
+
+    function toggleIncognito() {
+      isIncognito = !isIncognito;
+      const btn = document.getElementById('incog-btn');
+      if (isIncognito) {
+        btn.style.background = '#0f172a';
+        btn.style.color = '#38bdf8';
+        btn.textContent = '🕵️ Ẩn danh: BẬT';
+        history = new Array();
+        chat.innerHTML = '<div style="margin:auto;text-align:center;padding:18px;border-radius:16px;background:#0f172a;color:#e2e8f0;max-width:440px"><b style="font-size:18px;color:#38bdf8">🕵️ Chế độ Ẩn danh đang BẬT</b><p style="font-size:13px;margin-top:6px;color:#94a3b8">Cuộc trò chuyện này sẽ không lưu vào lịch sử và không ghi vào nhật ký hệ thống.</p></div>';
+      } else {
+        btn.style.background = '#f8fafc';
+        btn.style.color = '#475569';
+        btn.textContent = '🕵️ Ẩn danh: Tắt';
+        newThread();
+      }
+    }
+
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
     let curId = null, history = new Array();
 
-        function saveThreads() {
+        function saveThreads() { if (isIncognito) return;
       try {
         const slim = threads.map(t => ({
           id: t.id, title: t.title,
@@ -342,7 +380,7 @@
       const wait = document.createElement('div'); wait.className = 'msg ai'; wait.textContent = '⏳ Đang suy nghĩ...';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
       try {
-        const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, maxTokens: pgMaxTokens }) });
+        const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, maxTokens: pgMaxTokens, incognito: isIncognito }) });
         const d = await r.json();
         history.push({ role: 'model', parts: new Array({ text: d.reply }) }); if (curT) { curT.history = history; saveThreads(); }
                 const fullText = String(d.reply || '');
@@ -367,6 +405,7 @@
   </script>
 </body>
 </html>
+
 
 
 
