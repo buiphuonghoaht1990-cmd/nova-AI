@@ -50,6 +50,14 @@
     .pm-item:hover{background:#f1f5f9}
     #att-box{display:none;align-items:center;gap:8px;background:#f8fafc;padding:6px 10px;border-radius:10px;border:1px solid #cbd5e1;width:fit-content;margin-bottom:8px}
     #att-box img{height:50px;border-radius:6px}
+    @keyframes spinRing{to{transform:rotate(360deg)}}
+    @keyframes dotBounce{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1.15);opacity:1}}
+    .think-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#f8fafc;border:1px solid #e2e8f0;box-shadow:0 2px 10px rgba(2,132,199,.08)}
+    .think-ring{width:22px;height:22px;border-radius:50%;border:2.5px solid transparent;border-top-color:#0284c7;border-right-color:#818cf8;border-bottom-color:#38bdf8;animation:spinRing .85s linear infinite}
+    .think-dots{display:inline-flex;gap:5px;align-items:center}
+    .think-dots span{width:7px;height:7px;border-radius:50%;background:#0284c7;animation:dotBounce 1.2s infinite ease-in-out}
+    .think-dots span:nth-child(2){animation-delay:.2s;background:#6366f1}
+    .think-dots span:nth-child(3){animation-delay:.4s;background:#38bdf8}
   </style>
 </head>
 <body>
@@ -392,7 +400,7 @@
       inp.value = '';
       chat.innerHTML += '<div class="msg user">' + q.replace(/</g,'&lt;') + '</div>';
       history.push({ role: 'user', parts: new Array({ text: q }) });
-      const wait = document.createElement('div'); wait.className = 'msg ai'; wait.textContent = '⏳ Đang suy nghĩ...';
+      const wait = document.createElement('div'); wait.className = 'msg ai'; wait.innerHTML = '<div class="think-pill"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div></div>';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
       try {
         const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, maxTokens: pgMaxTokens, incognito: isIncognito }) });
@@ -420,6 +428,7 @@
   </script>
 </body>
 </html>
+
 
 
 
