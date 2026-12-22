@@ -234,7 +234,7 @@
       } else {
         history.forEach(m => {
           const txt = (m.parts || []).map(p => p.text || '').join('\n');
-          chat.innerHTML += m.role === 'user' ? '<div class="msg user">' + txt.replace(/</g,'&lt;') + '</div>' : '<div class="msg ai">' + fmt(txt) + '</div>';
+          chat.innerHTML += m.role === 'user' ? '<div class="msg user">' + txt.replace(/</g,'&lt;') + '</div>' : '<div class="msg ai">' + renderRichText(txt) + '</div>';
         });
       }
       renderThreads();
@@ -262,7 +262,7 @@
       chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
     }
 
-    function fmt(t) {
+    window.oldFmt = function(t) {
       return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
         .replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>')
         .replace(/(^|[^\d])((?:0[35789]\d{8})|(?:1[89]00\d{4,6}))/g,'$1<a href="tel:$2">📞 $2</a>');
@@ -419,7 +419,7 @@
           for (let k = 0; k < step && wIdx < words.length; k++, wIdx++) built += words[wIdx];
           if (wIdx >= words.length) {
             clearInterval(tm);
-            wait.innerHTML = fmt(fullText) + buildTraceBar(d.debug);
+            wait.innerHTML = renderRichText(fullText) + buildTraceBar(d.debug);
             chat.scrollTop = chat.scrollHeight;
           } else {
             wait.textContent = built + ' ▍';
@@ -469,8 +469,47 @@ window.fmt = function(t) {
   return s;
 };
 </script>
+<style>
+  .gray-code{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:14px;margin:12px 0;overflow:hidden;color:#0f172a;font-family:Consolas,monospace;font-size:13.5px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .gray-code pre{padding:14px 16px;overflow-x:auto;margin:0;line-height:1.55;white-space:pre;color:#0f172a;background:#f1f5f9}
+  .gray-foot{background:#e2e8f0;border-top:1px solid #cbd5e1;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-family:Arial,sans-serif;font-size:12.5px;color:#334155}
+  .gray-copy{background:#ffffff;border:1px solid #cbd5e1;cursor:pointer;font-size:13px;color:#0f172a;padding:4px 10px;border-radius:7px;display:inline-flex;align-items:center;gap:4px;font-weight:700}
+  .gray-copy:hover{background:#f8fafc}
+  .inline-code{background:#e2e8f0;color:#0f172a;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:13.5px}
+</style>
+<script>
+window.renderRichText = function(t) {
+  const blocks = new Array();
+  const bt = String.fromCharCode(96, 96, 96);
+  let s = String(t || '');
+  let start = s.indexOf(bt);
+  while (start !== -1) {
+    let end = s.indexOf(bt, start + 3);
+    if (end === -1) break;
+    let rawBlock = s.slice(start + 3, end);
+    let firstNl = rawBlock.indexOf('\n');
+    let codeBody = firstNl !== -1 ? rawBlock.slice(firstNl + 1) : rawBlock;
+    let safeCode = codeBody.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    let boxHtml = '<div class="gray-code"><pre>' + safeCode + '</pre>'
+      + '<div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span>'
+      + '<button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button>'
+      + '</div></div>';
+    blocks.push(boxHtml);
+    s = s.slice(0, start) + '___CODEBOX_' + (blocks.length - 1) + '___' + s.slice(end + 3);
+    start = s.indexOf(bt);
+  }
+  s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  s = s.replace(/`([^`]+)`/g, '<span class="inline-code">$1</span>');
+  s = s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>')
+    .replace(/(^|[^\d])((?:0[35789]\d{8})|(?:1[89]00\d{4,6}))/g,'$1<a href="tel:$2">📞 $2</a>');
+  blocks.forEach((b, idx) => { s = s.replace('___CODEBOX_' + idx + '___', b); });
+  return s;
+};
+</script>
 </body>
 </html>
+
 
 
 
