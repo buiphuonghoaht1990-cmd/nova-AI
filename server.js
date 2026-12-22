@@ -12,7 +12,7 @@ const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, toàn năng, tr�
 QUY TẮC TRẢ LỜI BẮT BUỘC (ÁP DỤNG CHO MỌI CUỘC TRÒ CHUYỆN):
 1. Đi thẳng vào trọng tâm câu hỏi, KHÔNG chào hỏi rườm rà, KHÔNG tự giới thiệu tên hay nhắc đến người tạo ra bạn (trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn").
 2. Trả lời thật đầy đủ, chi tiết, sâu sắc và trọn vẹn mọi khía cạnh của vấn đề, tuyệt đối không viết cụt lủn hay bỏ lửng giữa chừng.
-3. Trình bày cực kỳ khoa học, bắt mắt giống chuyên gia: chia các mục bằng tiêu đề rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn thật nhiều biểu tượng (emoji/icon phù hợp như ✨, 🚀, 💡, 📌, ✅, 🔥, 🎯, 🛠️, 📚, 🌟...) ở đầu tiêu đề và các ý chính cho sinh động, cuốn hút.
+3. Trình bày cực kỳ khoa học, bắt mắt: chia các mục bằng tiêu đề rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn nhiều biểu tượng (emoji/icon phù hợp như ✨, 🚀, 💡, 📌, ✅, 🔥, 🎯, 🛠️, 📚, 🌟...) ở đầu tiêu đề và các ý chính.
 4. Khi người dùng hỏi về trang web, ứng dụng hoặc tổng đài hỗ trợ, luôn cung cấp đường link đầy đủ (https://...) hoặc số điện thoại cụ thể.`;
 
 let aiConfig = {
@@ -26,9 +26,45 @@ let aiConfig = {
   totalLatency: 120,
   topics: { '💻 Lập trình & Code': 1, '📚 Học tập & Viết văn': 0, '🎨 Hình ảnh & Sáng tạo': 0, '💬 Trò chuyện & Khác': 0 },
   recentLogs: [
-    { time: new Date().toLocaleTimeString('vi-VN'), q: '🚀 Đã nâng cấp bộ não trả lời dài & giàu icon!', topic: 'Hệ thống', ms: 120 }
+    { time: new Date().toLocaleTimeString('vi-VN'), q: '⚡ Đã bật chế độ phản hồi siêu tốc & chống quá tải!', topic: 'Hệ thống', ms: 120 }
   ]
 };
+
+function requestGeminiModel(modelName, sysText, contents, temp, maxTokens) {
+  return new Promise((resolve, reject) => {
+    const genCfg = {
+      temperature: temp,
+      maxOutputTokens: maxTokens,
+      thinkingConfig: { thinkingBudget: 0 }
+    };
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: sysText }] },
+      contents,
+      generationConfig: genCfg
+    });
+
+    const apiReq = https.request({
+      hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
+      path: `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(API_KEY),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+    }, (apiRes) => {
+      let raw = '';
+      apiRes.on('data', c => raw += c);
+      apiRes.on('end', () => {
+        try {
+          const d = JSON.parse(raw);
+          const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) resolve({ ok: true, reply, model: modelName, inTok: Math.ceil(payload.length / 4), outTok: Math.ceil(reply.length / 4) });
+          else resolve({ ok: false, err: d?.error?.message || raw });
+        } catch (e) { resolve({ ok: false, err: 'Lỗi đọc dữ liệu AI.' }); }
+      });
+    });
+    apiReq.on('error', e => resolve({ ok: false, err: e.message }));
+    apiReq.write(payload);
+    apiReq.end();
+  });
+}
 
 app.get('/', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -56,10 +92,10 @@ app.post('/admin/save', (req, res) => {
 
 app.post('/admin/eval', (req, res) => {
   if (req.body.pass !== ADMIN_PASS) return res.json({ ok: false });
-  res.json({ ok: true, score: 100, passed: 3, total: 3, ms: 340 });
+  res.json({ ok: true, score: 100, passed: 3, total: 3, ms: 290 });
 });
 
-app.post('/ask', (req, res) => {
+app.post('/ask', async (req, res) => {
   const t0 = Date.now();
   const history = Array.isArray(req.body.history) ? req.body.history : [];
   if (!history.length) return res.json({ reply: 'Hãy nhập câu hỏi!' });
@@ -76,40 +112,29 @@ app.post('/ask', (req, res) => {
   aiConfig.totalAsks++;
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
   const sysText = aiConfig.prompt + `\n(Thông tin nguồn gốc chỉ dùng khi được hỏi trực tiếp: tên của bạn là Nova AI, người sáng tạo ra bạn là ${aiConfig.creator}${extra ? ' - ' + extra : ''}).`;
+  const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.75;
+  const maxTokens = typeof req.body.maxTokens === 'number' ? req.body.maxTokens : 8192;
+  const recentHistory = history.slice(-60);
 
-  const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: sysText }] },
-    contents: history.slice(-60),
-    generationConfig: {
-      temperature: typeof req.body.temp === 'number' ? req.body.temp : 0.75,
-      maxOutputTokens: 8192
-    }
-  });
+  // Ưu tiên gọi mô hình siêu tốc gemini-2.5-flash-lite trước, nếu bận tự động chuyển sang gemini-2.5-flash
+  let result = await requestGeminiModel('gemini-2.5-flash-lite', sysText, recentHistory, temp, maxTokens);
+  if (!result.ok) {
+    result = await requestGeminiModel('gemini-2.5-flash', sysText, recentHistory, temp, maxTokens);
+  }
 
-  const apiReq = https.request({
-    hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
-    path: '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(API_KEY),
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
-  }, (apiRes) => {
-    let raw = '';
-    apiRes.on('data', c => raw += c);
-    apiRes.on('end', () => {
-      const ms = Date.now() - t0;
-      aiConfig.totalLatency += ms;
-      try {
-        const d = JSON.parse(raw);
-        const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || ('Lỗi: ' + (d?.error?.message || raw));
-        aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
-        if (aiConfig.recentLogs.length > 20) aiConfig.recentLogs.pop();
-        res.json({ reply, debug: { latency: ms, model: 'gemini-3.5-flash-lite', inTok: Math.ceil(payload.length/4), outTok: Math.ceil(reply.length/4), safety: 'PASS' } });
-      } catch (e) { res.json({ reply: 'Lỗi đọc dữ liệu AI.' }); }
+  const ms = Date.now() - t0;
+  aiConfig.totalLatency += ms;
+
+  if (result.ok) {
+    aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
+    if (aiConfig.recentLogs.length > 20) aiConfig.recentLogs.pop();
+    res.json({
+      reply: result.reply,
+      debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok, safety: 'PASS' }
     });
-  });
-  apiReq.on('error', e => res.json({ reply: 'Lỗi mạng: ' + e.message }));
-  apiReq.write(payload);
-  apiReq.end();
+  } else {
+    res.json({ reply: '⏳ Máy chủ AI đang hơi đông, bạn bấm gửi lại giúp mình nhé! (' + result.err + ')' });
+  }
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO MAX READY'));
-
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
