@@ -87,29 +87,46 @@
     </div>
   </div>
 
-  <div class="modal" id="admin-modal">
-    <div class="modal-box">
+    <div class="modal" id="admin-modal">
+    <div class="modal-box" style="width:720px;max-height:92vh;overflow-y:auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b>🛠️ TRUNG TÂM KỸ SƯ & QUẢN TRỊ NOVA AI</b>
+        <b>🛠️ NOVA AI — TRUNG TÂM KỸ SƯ & QUẢN TRỊ</b>
         <button class="icon-btn" onclick="document.getElementById('admin-modal').style.display='none'">✕</button>
       </div>
-      <div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font-size:12px">
-        🖥️ Uptime: <b id="cl-up" style="color:#38bdf8">0p</b> | RAM: <b id="cl-ram" style="color:#34d399">0MB</b> | Độ trễ TB: <b id="cl-ms" style="color:#fbbf24">0ms</b> | Tổng hỏi: <b id="adm-asks" style="color:#f472b6">0</b>
+      <div style="background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+        <span>🖥️ Uptime: <b id="cl-up" style="color:#38bdf8">0p</b> | RAM: <b id="cl-ram" style="color:#34d399">0MB</b> | Độ trễ TB: <b id="cl-ms" style="color:#fbbf24">0ms</b> | Tổng hỏi: <b id="adm-asks" style="color:#f472b6">0</b></span>
+        <label style="cursor:pointer;font-weight:700;color:#38bdf8"><input type="checkbox" id="dbg-toggle" checked onchange="debugOn=this.checked" /> 🔍 Hiện Trace dưới câu trả lời</label>
+      </div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;font-size:12px">
+        <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0"><b>📊 Chủ đề hỏi nhiều nhất:</b><div id="adm-topics" style="margin-top:6px;display:flex;flex-direction:column;gap:4px"></div></div>
+        <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;display:flex;flex-direction:column;justify-content:space-between">
+          <div><b>🧪 Đánh giá năng lực (Eval Suite):</b><p style="color:#64748b;margin-top:2px">Chấm điểm Toán, Code & Kiến thức</p></div>
+          <div id="eval-res" style="font-weight:700;color:#0284c7;margin:6px 0">Chưa chạy kiểm tra</div>
+          <button onclick="runEvalSuite()" id="eval-btn" style="padding:7px;background:#0f172a;color:#38bdf8;border:none;border-radius:7px;font-weight:700;cursor:pointer">▶️ Chạy bài kiểm tra tự động</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:12px">
+        <div><label><b>🎛️ Độ sáng tạo (Temp): <span id="lbl-temp">0.75</span></b></label><input type="range" min="0" max="1.5" step="0.05" value="0.75" style="width:100%;margin-top:4px" oninput="pgTemp=parseFloat(this.value);document.getElementById('lbl-temp').textContent=this.value" /></div>
+        <div><label><b>📏 Giới hạn Token: <span id="lbl-tok">8192</span></b></label><input type="range" min="512" max="8192" step="512" value="8192" style="width:100%;margin-top:4px" oninput="pgMaxTokens=parseInt(this.value);document.getElementById('lbl-tok').textContent=this.value" /></div>
+      </div>
+      <div style="background:#fff1f2;padding:10px;border-radius:10px;border:1px solid #fecdd3;font-size:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#be123c">🛡️ Bộ lọc An toàn & Guardrails:</b><label style="cursor:pointer;font-weight:700"><input type="checkbox" id="adm-safety" checked /> Kích hoạt lá chắn an toàn</label></div>
+        <input id="adm-banned" placeholder="Từ khóa cấm cách nhau bởi dấu phẩy..." style="width:100%;padding:7px;border:1px solid #fda4af;border-radius:7px;margin-top:6px;background:#fff" />
       </div>
       <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px">
-        <div><b>👤 Tên người tạo:</b><input id="adm-creator" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
-        <div><b>🎂 Tuổi:</b><input id="adm-age" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
-        <div><b>🎓 Lớp:</b><input id="adm-class" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
+        <div><b>👤 Tên người tạo:</b><input id="adm-creator" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:7px;margin-top:3px" /></div>
+        <div><b>🎂 Tuổi:</b><input id="adm-age" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:7px;margin-top:3px" /></div>
+        <div><b>🎓 Lớp:</b><input id="adm-class" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:7px;margin-top:3px" /></div>
       </div>
-      <div style="font-size:12px"><b>🧠 Lời dặn hệ thống:</b><textarea id="adm-prompt" rows="2" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px"></textarea></div>
-      <button onclick="saveAdmin()" style="padding:9px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">💾 Lưu cấu hình lên Máy chủ</button>
-      <div style="font-size:12px">
-        <b>📜 Nhật ký truy vết (Debug Logs):</b>
-        <div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;margin-top:4px;min-height:70px;max-height:120px;overflow-y:auto;font-family:monospace"></div>
+      <div style="font-size:12px"><b>🧠 Lời dặn hệ thống (System Prompt):</b><textarea id="adm-prompt" rows="2" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:7px;margin-top:3px;font-size:12px"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px">
+        <button onclick="const p=prompt('Nhập mật khẩu lớp 2 mới:');if(p&&p.trim()){localStorage.setItem('nova_pin',p.trim());alert('✅ Đã đổi mật khẩu lớp 2!');}" style="padding:9px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">🔑 Đổi mật khẩu lớp 2</button>
+        <button onclick="saveAdmin()" style="padding:9px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px">💾 Lưu toàn bộ cấu hình lên Máy chủ</button>
       </div>
+      <div style="font-size:12px"><b>📜 Nhật ký truy vết (Debug Logs):</b><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;margin-top:4px;min-height:70px;max-height:110px;overflow-y:auto;font-family:monospace"></div></div>
     </div>
   </div>
-  <script>
+<script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
     let curId = null, history = new Array();
@@ -176,6 +193,30 @@
         .replace(/(^|[^\d])((?:0[35789]\d{8})|(?:1[89]00\d{4,6}))/g,'$1<a href="tel:$2">📞 $2</a>');
     }
 
+        let debugOn = true, pgTemp = 0.75, pgMaxTokens = 8192;
+
+    function buildTraceBar(dbg) {
+      if (!debugOn || !dbg) return '';
+      return '<div style="margin-top:10px;padding:7px 12px;background:#0f172a;color:#e2e8f0;border-radius:10px;font-size:12px;font-family:monospace;display:flex;flex-wrap:wrap;gap:8px;align-items:center">'
+        + '<span>⚡ Độ trễ: <b style="color:#fbbf24">' + (dbg.latency || 0) + 'ms</b></span> | '
+        + '<span>📥 Input: <b style="color:#38bdf8">' + (dbg.inTok || 0) + ' tok</b></span> | '
+        + '<span>📤 Output: <b style="color:#34d399">' + (dbg.outTok || 0) + ' tok</b></span> | '
+        + '<span>🧠 Model: <b style="color:#f472b6">' + (dbg.model || 'gemini-3.5-flash-lite') + '</b></span> | '
+        + '<span>🛡️ Safety: <b style="color:#4ade80">' + (dbg.safety || 'PASS') + '</b></span>'
+        + '</div>';
+    }
+
+    async function runEvalSuite() {
+      const btn = document.getElementById('eval-btn'), resEl = document.getElementById('eval-res');
+      btn.disabled = true; resEl.textContent = '⏳ Đang chấm điểm...';
+      try {
+        const r = await fetch('/admin/eval', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({pass:'ADMIN2014'}) });
+        const d = await r.json();
+        resEl.textContent = d.ok ? ('✅ Điểm: ' + d.score + '/100 (' + d.passed + '/' + d.total + ' đúng • ' + d.ms + 'ms)') : '❌ Lỗi';
+      } catch (e) { resEl.textContent = '❌ Lỗi mạng'; }
+      btn.disabled = false;
+    }
+
     async function openAdmin() {
       let pin = localStorage.getItem('nova_pin');
       if (!pin) {
@@ -197,7 +238,12 @@
         document.getElementById('adm-creator').value = d.config.creator || '';
         document.getElementById('adm-age').value = d.config.creatorAge || '';
         document.getElementById('adm-class').value = d.config.creatorClass || '';
-        document.getElementById('adm-prompt').value = d.config.prompt || '';
+                document.getElementById('adm-prompt').value = d.config.prompt || '';
+        document.getElementById('adm-safety').checked = d.config.safetyOn !== false;
+        document.getElementById('adm-banned').value = d.config.bannedWords || '';
+        if (d.config.topics) {
+          document.getElementById('adm-topics').innerHTML = Object.entries(d.config.topics).map(([k, v]) => '<div style="display:flex;justify-content:space-between"><span>' + k + '</span><b>' + v + ' câu</b></div>').join('');
+        }
         const logs = d.config.recentLogs || new Array();
         box.innerHTML = logs.length ? logs.map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') : '✅ Đã kết nối! Chưa có câu hỏi mới.';
       } catch (e) { box.textContent = '❌ Lỗi: ' + e.message; }
@@ -208,7 +254,9 @@
         pass: 'ADMIN2014',
         creator: document.getElementById('adm-creator').value,
         creatorAge: document.getElementById('adm-age').value,
-        creatorClass: document.getElementById('adm-class').value,
+                creatorClass: document.getElementById('adm-class').value,
+        safetyOn: document.getElementById('adm-safety').checked,
+        bannedWords: document.getElementById('adm-banned').value,
         prompt: document.getElementById('adm-prompt').value
       })});
       alert('✅ Đã lưu cấu hình!');
@@ -242,13 +290,13 @@
       const wait = document.createElement('div'); wait.className = 'msg ai'; wait.textContent = '⏳ Đang suy nghĩ...';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
       try {
-        const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history }) });
+        const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, maxTokens: pgMaxTokens }) });
         const d = await r.json();
         history.push({ role: 'model', parts: new Array({ text: d.reply }) }); if (curT) { curT.history = history; saveThreads(); }
         let i = 0;
         const tm = setInterval(() => {
           i += 3;
-          if (i >= d.reply.length) { clearInterval(tm); wait.innerHTML = fmt(d.reply); }
+          if (i >= d.reply.length) { clearInterval(tm); wait.innerHTML = fmt(d.reply) + buildTraceBar(d.debug); }
           else { wait.innerHTML = fmt(d.reply.slice(0, i)) + ' ▍'; chat.scrollTop = chat.scrollHeight; }
         }, 12);
       } catch (err) { wait.textContent = '❌ Lỗi kết nối!'; }
@@ -258,6 +306,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
