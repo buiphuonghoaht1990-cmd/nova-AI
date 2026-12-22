@@ -70,7 +70,7 @@
         <div class="bar-wrap" onclick="event.stopPropagation()">
       <div id="plus-menu">
         <button type="button" class="pm-item" onclick="pickFile('image/*')">🖼️ Thêm hình ảnh</button>
-        <button type="button" class="pm-item" onclick="pickFile('.txt,.js,.html,.css,.json,.csv,.md')">📎 Thêm tệp</button>
+        <button type="button" class="pm-item" onclick="pickFile('.txt,.js,.html,.css,.json,.csv,.md,.py,.xml,.log,.ts,.sql')">📎 Thêm tệp</button>
         <button type="button" class="pm-item" onclick="document.getElementById('plus-menu').style.display='none';inp.value='Hãy tạo cho tôi một bức ảnh về: ';inp.focus()">🎨 Tạo hình ảnh</button>
       </div>
       <div id="att-box">
@@ -79,7 +79,7 @@
         <button type="button" onclick="clearAtt()" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer">✕</button>
       </div>
       <form class="bar" id="form">
-        <input type="file" id="f-inp" style="display:none" onchange="onFile(this)" />
+        <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)" />
         <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'" title="Thêm ảnh / tệp">+</button>
         <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
         <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center" title="Gửi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
@@ -271,12 +271,24 @@
       alert('✅ Đã lưu cấu hình!');
     }
 
-        let attData = null;
+            let attList = new Array();
     document.addEventListener('click', () => { const m = document.getElementById('plus-menu'); if (m) m.style.display = 'none'; });
     function pickFile(acc) { document.getElementById('plus-menu').style.display = 'none'; const f = document.getElementById('f-inp'); f.accept = acc; f.click(); }
-    function clearAtt() { attData = null; document.getElementById('f-inp').value = ''; document.getElementById('att-box').style.display = 'none'; }
+    function clearAtt() { attList = new Array(); document.getElementById('f-inp').value = ''; renderAttBox(); }
+    function removeAtt(idx) { attList.splice(idx, 1); renderAttBox(); }
+
+    function renderAttBox() {
+      const box = document.getElementById('att-box');
+      if (!attList.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = 'flex';
+      box.style.flexWrap = 'wrap';
+      box.innerHTML = attList.map((it, idx) => it.type === 'img'
+        ? '<div style="position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1"><img src="' + it.url + '" style="height:40px;border-radius:4px" /><span style="font-size:12px;font-weight:700">' + it.name + '</span><button type="button" onclick="removeAtt(' + idx + ')" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">✕</button></div>'
+        : '<div style="display:inline-flex;align-items:center;gap:6px;background:#fff;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1"><span style="font-size:12px;font-weight:700">📎 ' + it.name + ' (' + Math.round(it.text.length/1024) + 'KB)</span><button type="button" onclick="removeAtt(' + idx + ')" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">✕</button></div>'
+      ).join('');
+    }
+
     function compressAndAttach(file) {
-      const box = document.getElementById('att-box'), img = document.getElementById('att-img'), nm = document.getElementById('att-name');
       const r = new FileReader();
       r.onload = () => {
         const im = new Image();
@@ -288,24 +300,29 @@
           cv.width = w; cv.height = h;
           cv.getContext('2d').drawImage(im, 0, 0, w, h);
           const dataUrl = cv.toDataURL('image/jpeg', 0.8);
-          attData = { type: 'img', url: dataUrl, mime: 'image/jpeg', b64: dataUrl.split(',').at(1), name: file.name || 'anh.jpg' };
-          img.src = dataUrl; img.style.display = 'block'; nm.textContent = attData.name; box.style.display = 'flex';
+          attList.push({ type: 'img', url: dataUrl, mime: 'image/jpeg', b64: dataUrl.split(',').at(1), name: file.name || 'anh.jpg' });
+          renderAttBox();
         };
         im.src = r.result;
       };
       r.readAsDataURL(file);
     }
 
-    function onFile(el) {
-      const file = el.files && el.files.item(0); if (!file) return;
-      if (file.type.startsWith('image/')) {
-        compressAndAttach(file);
-      } else {
-        const box = document.getElementById('att-box'), img = document.getElementById('att-img'), nm = document.getElementById('att-name');
-        const r = new FileReader();
-        r.onload = () => { attData = { type: 'file', text: r.result.slice(0, 15000), name: file.name }; img.style.display = 'none'; nm.textContent = '📎 ' + file.name; box.style.display = 'flex'; };
-        r.readAsText(file);
-      }
+    function onFiles(el) {
+      const files = Array.from(el.files || new Array());
+      files.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          compressAndAttach(file);
+        } else {
+          const r = new FileReader();
+          r.onload = () => {
+            attList.push({ type: 'file', text: r.result.slice(0, 200000), name: file.name });
+            renderAttBox();
+          };
+          r.readAsText(file);
+        }
+      });
+      el.value = '';
     }
 
     inp.addEventListener('paste', (e) => {
@@ -316,7 +333,7 @@
     });
     form.onsubmit = async (e) => {
       e.preventDefault();
-      const q = inp.value.trim(); if (!q && !attData) return;
+      const q = inp.value.trim(); if (!q && !attList.length) return;
       if (q.toUpperCase().includes('ADMIN2014')) { inp.value = ''; openAdmin(); return; }
       const curT = threads.find(x => x.id === curId); if (history.length === 0) { chat.innerHTML = ''; if (curT) curT.title = q.slice(0, 26); }
       inp.value = '';
@@ -341,6 +358,7 @@
   </script>
 </body>
 </html>
+
 
 
 

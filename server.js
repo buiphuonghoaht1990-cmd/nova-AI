@@ -79,7 +79,7 @@ app.post('/ask', (req, res) => {
 
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: sysText }] },
-    contents: history.slice(-20),
+    contents: history.slice(-60),
     generationConfig: {
       temperature: typeof req.body.temp === 'number' ? req.body.temp : 0.75,
       maxOutputTokens: 8192
@@ -112,3 +112,4 @@ app.post('/ask', (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO MAX READY'));
+
