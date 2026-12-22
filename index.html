@@ -507,8 +507,46 @@ window.renderRichText = function(t) {
   return s;
 };
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const f = document.getElementById('form');
+  const i = document.getElementById('inp');
+  const c = document.getElementById('chat');
+  if (!f || !i || !c) return;
+
+  f.addEventListener('submit', async (e) => {
+    const q = i.value.trim();
+    if (/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh/i.test(q)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const topic = q.replace(/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh( về)?:?\s*/i, '').trim() || q;
+      i.value = '';
+      c.innerHTML += '<div class="msg user">' + q.replace(/</g,'&lt;') + '</div>';
+      const wait = document.createElement('div');
+      wait.className = 'msg ai';
+      wait.innerHTML = '<div class="think-pill"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div></div>';
+      c.appendChild(wait);
+      c.scrollTop = c.scrollHeight;
+
+      const imgUrl = 'https://image.' + 'pollinations.ai/prompt/' + encodeURIComponent(topic + ', high quality, detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Date.now();
+      const im = new Image();
+      im.onload = () => {
+        wait.innerHTML = '🎨 Đây là bức ảnh <b>' + topic.replace(/</g,'&lt;') + '</b> tôi vừa vẽ cho bạn:<br><br>'
+          + '<img src="' + imgUrl + '" style="max-width:360px;border-radius:14px;border:1px solid #cbd5e1;display:block;margin-bottom:8px" />'
+          + '<a href="' + imgUrl + '" target="_blank" download="nova-ai.jpg">⬇️ Mở & Tải ảnh chất lượng cao</a>';
+        c.scrollTop = c.scrollHeight;
+      };
+      im.onerror = () => {
+        wait.innerHTML = '❌ Máy chủ vẽ ảnh đang bận, bạn thử bấm gửi lại nhé!';
+      };
+      im.src = imgUrl;
+    }
+  }, true);
+});
+</script>
 </body>
 </html>
+
 
 
 
