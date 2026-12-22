@@ -130,7 +130,22 @@ app.post('/ask', async (req, res) => {
   const sysText = aiConfig.prompt + `\n(LƯU Ý PHÂN BIỆT RÕ: Bạn tên là Nova AI do ${aiConfig.creator}${extra ? " - " + extra : ""} tạo ra. Chỉ nhắc tên ${aiConfig.creator} khi người dùng hỏi "ai tạo ra bạn" hoặc "ai tạo ra Nova AI". Nếu người dùng hỏi ai tạo ra Google, Gemini hay sản phẩm khác, hãy trả lời đúng sự thật lịch sử là Google, tuyệt đối không nhận nhầm là ${aiConfig.creator}!).`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.75;
   const maxTokens = typeof req.body.maxTokens === 'number' ? req.body.maxTokens : 8192;
-  const recentHistory = history.slice(-60);
+    let recentHistory = [];
+  for (const item of history.slice(-60)) {
+    if (!item || !item.role || !Array.isArray(item.parts) || !item.parts.length) continue;
+    const role = item.role === 'model' ? 'model' : 'user';
+    if (recentHistory.length === 0 && role === 'model') continue;
+    const prev = recentHistory[recentHistory.length - 1];
+    if (prev && prev.role === role) {
+      prev.parts.push(...item.parts);
+    } else {
+      recentHistory.push({ role, parts: [...item.parts] });
+    }
+  }
+  while (recentHistory.length && recentHistory[recentHistory.length - 1].role !== 'user') {
+    recentHistory.pop();
+  }
+  if (!recentHistory.length) return res.json({ reply: 'Bạn hãy nhập câu hỏi nhé!' });
 
   // Ưu tiên gọi mô hình siêu tốc gemini-2.5-flash-lite trước, nếu bận tự động chuyển sang gemini-2.5-flash
     let result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, maxTokens);
@@ -155,6 +170,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
 
 
 
