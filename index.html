@@ -73,9 +73,8 @@
         <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
         <b>Nova AI</b>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button id="users-btn" onclick="alert('👥 THỐNG KÊ NGƯỜI DÙNG NOVA AI:\n• Đang trực tuyến (Online): ' + curOnline + ' người\n• Tổng người đã truy cập: ' + curTotal + ' người')" style="padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer" title="Xem số người sử dụng">👥 <span id="u-online">1</span> đang dùng</button>
-        <button id="incog-btn" onclick="toggleIncognito()" style="padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:13px;font-weight:700;cursor:pointer" title="Bật/Tắt chế độ ẩn danh">🕵️ Ẩn danh: Tắt</button>
+            <div style="display:flex;align-items:center;gap:8px">
+        <button id="users-btn" onclick="alert('👥 THỐNG KÊ NGƯỜI DÙNG NOVA AI:\n• Đang trực tuyến (Online): ' + curOnline + ' người\n• Tổng người đã truy cập: ' + curTotal + ' người')" style="display:none;padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer" title="Xem số người sử dụng">👥 <span id="u-online">1</span> đang dùng</button>
       </div>
     </header>
     <div id="chat"></div>
@@ -295,7 +294,7 @@
       } else {
         if (prompt('🔐 Nhập mật khẩu lớp 2:') !== pin) { alert('❌ Sai mật khẩu!'); return; }
       }
-      document.getElementById('admin-modal').style.display = 'flex';
+      document.getElementById('admin-modal').style.display = 'flex'; document.getElementById('users-btn').style.display = 'inline-block';
       const box = document.getElementById('adm-logs');
       box.textContent = '🔄 Đang tải nhật ký...';
       try {
@@ -428,6 +427,7 @@
   </script>
 </body>
 </html>
+
 
 
 
