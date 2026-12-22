@@ -148,10 +148,14 @@
     pingUsers();
     setInterval(pingUsers, 10000);
 
+        let savedNormalId = null;
+
     function toggleIncognito() {
       isIncognito = !isIncognito;
       const btn = document.getElementById('incog-btn');
       if (isIncognito) {
+        savedNormalId = curId;
+        curId = null;
         btn.style.background = '#0f172a';
         btn.style.color = '#38bdf8';
         btn.textContent = '🕵️ Ẩn danh: BẬT';
@@ -161,7 +165,13 @@
         btn.style.background = '#f8fafc';
         btn.style.color = '#475569';
         btn.textContent = '🕵️ Ẩn danh: Tắt';
-        newThread();
+        if (savedNormalId && threads.find(x => x.id === savedNormalId)) {
+          loadThread(savedNormalId);
+        } else if (threads.length) {
+          loadThread(threads[0].id);
+        } else {
+          newThread();
+        }
       }
     }
 
@@ -195,17 +205,22 @@
       });
     }
 
-    function loadThread(id) {
+        function loadThread(id) {
+      if (isIncognito) {
+        isIncognito = false;
+        const btn = document.getElementById('incog-btn');
+        if (btn) { btn.style.background = '#f8fafc'; btn.style.color = '#475569'; btn.textContent = '🕵️ Ẩn danh: Tắt'; }
+      }
       curId = id;
       const t = threads.find(x => x.id === id);
       if (!t) return;
-      history = t.history || new Array();
+      history = Array.isArray(t.history) ? [...t.history] : new Array();
       chat.innerHTML = '';
       if (history.length === 0) {
         chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
       } else {
         history.forEach(m => {
-          const txt = m.parts[0].text;
+          const txt = (m.parts || []).map(p => p.text || '').join('\n');
           chat.innerHTML += m.role === 'user' ? '<div class="msg user">' + txt.replace(/</g,'&lt;') + '</div>' : '<div class="msg ai">' + fmt(txt) + '</div>';
         });
       }
@@ -405,6 +420,7 @@
   </script>
 </body>
 </html>
+
 
 
 
