@@ -8,23 +8,30 @@ const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const ADMIN_PASS = 'ADMIN2014';
 const START_TIME = Date.now();
 
+const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, toàn năng, trả lời bằng tiếng Việt.
+QUY TẮC TRẢ LỜI BẮT BUỘC (ÁP DỤNG CHO MỌI CUỘC TRÒ CHUYỆN):
+1. Đi thẳng vào trọng tâm câu hỏi, KHÔNG chào hỏi rườm rà, KHÔNG tự giới thiệu tên hay nhắc đến người tạo ra bạn (trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn").
+2. Trả lời thật đầy đủ, chi tiết, sâu sắc và trọn vẹn mọi khía cạnh của vấn đề, tuyệt đối không viết cụt lủn hay bỏ lửng giữa chừng.
+3. Trình bày cực kỳ khoa học, bắt mắt giống chuyên gia: chia các mục bằng tiêu đề rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn thật nhiều biểu tượng (emoji/icon phù hợp như ✨, 🚀, 💡, 📌, ✅, 🔥, 🎯, 🛠️, 📚, 🌟...) ở đầu tiêu đề và các ý chính cho sinh động, cuốn hút.
+4. Khi người dùng hỏi về trang web, ứng dụng hoặc tổng đài hỗ trợ, luôn cung cấp đường link đầy đủ (https://...) hoặc số điện thoại cụ thể.`;
+
 let aiConfig = {
   creator: 'Nguyễn Bùi Đức Kiên',
   creatorAge: '12 tuổi',
   creatorClass: 'Lớp 6',
-  prompt: 'Bạn là trợ lý AI thông minh, trả lời bằng tiếng Việt. Đi thẳng vào câu trả lời ngắn gọn, rõ ràng.',
+  prompt: RICH_STYLE_PROMPT,
   safetyOn: true,
   bannedWords: '',
   totalAsks: 1,
   totalLatency: 120,
   topics: { '💻 Lập trình & Code': 1, '📚 Học tập & Viết văn': 0, '🎨 Hình ảnh & Sáng tạo': 0, '💬 Trò chuyện & Khác': 0 },
   recentLogs: [
-    { time: new Date().toLocaleTimeString('vi-VN'), q: '✅ Máy chủ Nova AI đã kết nối & sẵn sàng!', topic: 'Hệ thống', ms: 120 }
+    { time: new Date().toLocaleTimeString('vi-VN'), q: '🚀 Đã nâng cấp bộ não trả lời dài & giàu icon!', topic: 'Hệ thống', ms: 120 }
   ]
 };
 
 app.get('/', (req, res) => {
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
@@ -41,7 +48,7 @@ app.post('/admin/save', (req, res) => {
   if (req.body.creator !== undefined) aiConfig.creator = String(req.body.creator).slice(0, 40);
   if (req.body.creatorAge !== undefined) aiConfig.creatorAge = String(req.body.creatorAge).slice(0, 20);
   if (req.body.creatorClass !== undefined) aiConfig.creatorClass = String(req.body.creatorClass).slice(0, 60);
-  if (req.body.prompt !== undefined) aiConfig.prompt = String(req.body.prompt).slice(0, 2000);
+  if (req.body.prompt !== undefined && req.body.prompt.trim()) aiConfig.prompt = String(req.body.prompt).slice(0, 3000);
   if (req.body.safetyOn !== undefined) aiConfig.safetyOn = Boolean(req.body.safetyOn);
   if (req.body.bannedWords !== undefined) aiConfig.bannedWords = String(req.body.bannedWords).slice(0, 500);
   res.json({ ok: true });
@@ -68,12 +75,15 @@ app.post('/ask', (req, res) => {
 
   aiConfig.totalAsks++;
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const sysText = aiConfig.prompt + ` (Người sáng tạo: ${aiConfig.creator}${extra ? ' - ' + extra : ''}).`;
+  const sysText = aiConfig.prompt + `\n(Thông tin nguồn gốc chỉ dùng khi được hỏi trực tiếp: tên của bạn là Nova AI, người sáng tạo ra bạn là ${aiConfig.creator}${extra ? ' - ' + extra : ''}).`;
 
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: sysText }] },
     contents: history.slice(-20),
-    generationConfig: { temperature: req.body.temp || 0.7, maxOutputTokens: req.body.maxTokens || 2048 }
+    generationConfig: {
+      temperature: typeof req.body.temp === 'number' ? req.body.temp : 0.75,
+      maxOutputTokens: 8192
+    }
   });
 
   const apiReq = https.request({
@@ -101,5 +111,4 @@ app.post('/ask', (req, res) => {
   apiReq.end();
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('READY 100%'));
-
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO MAX READY'));
