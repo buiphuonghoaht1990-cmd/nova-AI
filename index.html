@@ -131,8 +131,17 @@
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
     let curId = null, history = new Array();
 
-    function saveThreads() {
-      localStorage.setItem('nova_threads', JSON.stringify(threads));
+        function saveThreads() {
+      try {
+        const slim = threads.map(t => ({
+          id: t.id, title: t.title,
+          history: (t.history || new Array()).map(m => ({
+            role: m.role,
+            parts: (m.parts || new Array()).map(p => p.inlineData ? { text: '[Đã gửi 1 hình ảnh]' } : p)
+          }))
+        }));
+        localStorage.setItem('nova_threads', JSON.stringify(slim));
+      } catch (e) {}
       renderThreads();
     }
 
@@ -266,19 +275,45 @@
     document.addEventListener('click', () => { const m = document.getElementById('plus-menu'); if (m) m.style.display = 'none'; });
     function pickFile(acc) { document.getElementById('plus-menu').style.display = 'none'; const f = document.getElementById('f-inp'); f.accept = acc; f.click(); }
     function clearAtt() { attData = null; document.getElementById('f-inp').value = ''; document.getElementById('att-box').style.display = 'none'; }
+    function compressAndAttach(file) {
+      const box = document.getElementById('att-box'), img = document.getElementById('att-img'), nm = document.getElementById('att-name');
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const maxW = 1024;
+          let w = im.width, h = im.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+          attData = { type: 'img', url: dataUrl, mime: 'image/jpeg', b64: dataUrl.split(',').at(1), name: file.name || 'anh.jpg' };
+          img.src = dataUrl; img.style.display = 'block'; nm.textContent = attData.name; box.style.display = 'flex';
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
     function onFile(el) {
       const file = el.files && el.files.item(0); if (!file) return;
-      const box = document.getElementById('att-box'), img = document.getElementById('att-img'), nm = document.getElementById('att-name');
       if (file.type.startsWith('image/')) {
-        const r = new FileReader();
-        r.onload = () => { attData = { type: 'img', url: r.result, mime: file.type, b64: r.result.split(',').at(1), name: file.name }; img.src = r.result; img.style.display = 'block'; nm.textContent = file.name; box.style.display = 'flex'; };
-        r.readAsDataURL(file);
+        compressAndAttach(file);
       } else {
+        const box = document.getElementById('att-box'), img = document.getElementById('att-img'), nm = document.getElementById('att-name');
         const r = new FileReader();
         r.onload = () => { attData = { type: 'file', text: r.result.slice(0, 15000), name: file.name }; img.style.display = 'none'; nm.textContent = '📎 ' + file.name; box.style.display = 'flex'; };
         r.readAsText(file);
       }
     }
+
+    inp.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (const it of items) {
+        if (it.type.indexOf('image') === 0) compressAndAttach(it.getAsFile());
+      }
+    });
     form.onsubmit = async (e) => {
       e.preventDefault();
       const q = inp.value.trim(); if (!q && !attData) return;
@@ -306,6 +341,7 @@
   </script>
 </body>
 </html>
+
 
 
 
