@@ -117,9 +117,10 @@ app.post('/ask', async (req, res) => {
   const recentHistory = history.slice(-60);
 
   // Ưu tiên gọi mô hình siêu tốc gemini-2.5-flash-lite trước, nếu bận tự động chuyển sang gemini-2.5-flash
-  let result = await requestGeminiModel('gemini-2.5-flash-lite', sysText, recentHistory, temp, maxTokens);
+    let result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, maxTokens);
   if (!result.ok) {
-    result = await requestGeminiModel('gemini-2.5-flash', sysText, recentHistory, temp, maxTokens);
+    await new Promise(r => setTimeout(r, 800));
+    result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, maxTokens);
   }
 
   const ms = Date.now() - t0;
@@ -138,3 +139,4 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
