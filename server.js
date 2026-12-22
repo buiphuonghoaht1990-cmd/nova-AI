@@ -127,7 +127,7 @@ app.post('/ask', async (req, res) => {
     aiConfig.totalAsks++;
   }
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const sysText = aiConfig.prompt + `\n(Thông tin nguồn gốc chỉ dùng khi được hỏi trực tiếp: tên của bạn là Nova AI, người sáng tạo ra bạn là ${aiConfig.creator}${extra ? ' - ' + extra : ''}).`;
+  const sysText = aiConfig.prompt + `\n(LƯU Ý PHÂN BIỆT RÕ: Bạn tên là Nova AI do ${aiConfig.creator}${extra ? " - " + extra : ""} tạo ra. Chỉ nhắc tên ${aiConfig.creator} khi người dùng hỏi "ai tạo ra bạn" hoặc "ai tạo ra Nova AI". Nếu người dùng hỏi ai tạo ra Google, Gemini hay sản phẩm khác, hãy trả lời đúng sự thật lịch sử là Google, tuyệt đối không nhận nhầm là ${aiConfig.creator}!).`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.75;
   const maxTokens = typeof req.body.maxTokens === 'number' ? req.body.maxTokens : 8192;
   const recentHistory = history.slice(-60);
@@ -155,6 +155,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
 
 
 
