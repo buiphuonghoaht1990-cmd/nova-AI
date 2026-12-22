@@ -411,21 +411,9 @@
         const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, topP: window.pgTopP, maxTokens: pgMaxTokens, incognito: isIncognito }) });
         const d = await r.json();
         history.push({ role: 'model', parts: new Array({ text: d.reply }) }); if (curT) { curT.history = history; saveThreads(); }
-                const fullText = String(d.reply || '');
-        const words = fullText.split(/(\s+)/);
-        let wIdx = 0, built = '';
-        const step = words.length > 180 ? 4 : 2;
-        const tm = setInterval(() => {
-          for (let k = 0; k < step && wIdx < words.length; k++, wIdx++) built += words[wIdx];
-          if (wIdx >= words.length) {
-            clearInterval(tm);
-            wait.innerHTML = renderRichText(fullText) + buildTraceBar(d.debug);
-            chat.scrollTop = chat.scrollHeight;
-          } else {
-            wait.textContent = built + ' ▍';
-            chat.scrollTop = chat.scrollHeight;
-          }
-        }, 25);
+                        const fullText = String(d.reply || '');
+        wait.innerHTML = renderRichText(fullText) + buildTraceBar(d.debug);
+        chat.scrollTop = chat.scrollHeight;
       } catch (err) { wait.textContent = '❌ Lỗi kết nối!'; }
     };
 
@@ -546,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
