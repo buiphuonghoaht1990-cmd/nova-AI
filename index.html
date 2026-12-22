@@ -382,7 +382,13 @@
         } else {
           const r = new FileReader();
           r.onload = () => {
-            attList.push({ type: 'file', text: r.result.slice(0, 200000), name: file.name });
+            let txt = String(r.result || '');
+            if (/\.html?$/i.test(file.name)) {
+              const tmp = document.createElement('div');
+              tmp.innerHTML = txt.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+              txt = (tmp.textContent || tmp.innerText || txt).replace(/\s+/g, ' ').trim();
+            }
+            attList.push({ type: 'file', text: txt.slice(0, 120000), name: file.name });
             renderAttBox();
           };
           r.readAsText(file);
@@ -409,8 +415,12 @@
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
       try {
         const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ history, temp: pgTemp, topP: window.pgTopP, maxTokens: pgMaxTokens, incognito: isIncognito }) });
-        const d = await r.json();
-        history.push({ role: 'model', parts: new Array({ text: d.reply }) }); if (curT) { curT.history = history; saveThreads(); }
+                const d = await r.json();
+        if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) {
+          history.pop();
+        } else {
+          history.push({ role: 'model', parts: new Array({ text: d.reply }) });
+        } if (curT) { curT.history = history; saveThreads(); }
                         const fullText = String(d.reply || '');
         wait.innerHTML = renderRichText(fullText) + buildTraceBar(d.debug);
         chat.scrollTop = chat.scrollHeight;
@@ -534,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
