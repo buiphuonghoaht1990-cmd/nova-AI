@@ -427,6 +427,7 @@
       } catch (err) { wait.textContent = '❌ Lỗi kết nối!'; }
     };
 
+        threads = threads.filter(t => t && Array.isArray(t.history) && t.history.length > 0);
     newThread();
   </script>
 <style>
@@ -544,6 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
