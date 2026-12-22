@@ -100,12 +100,23 @@ app.post('/admin/save', (req, res) => {
   if (req.body.creatorClass !== undefined) aiConfig.creatorClass = String(req.body.creatorClass).slice(0, 60);
   if (req.body.prompt !== undefined && req.body.prompt.trim()) aiConfig.prompt = String(req.body.prompt).slice(0, 3000);
   if (req.body.safetyOn !== undefined) aiConfig.safetyOn = Boolean(req.body.safetyOn);
+    if (req.body.safetyOn !== undefined) aiConfig.safetyOn = Boolean(req.body.safetyOn);
   if (req.body.bannedWords !== undefined) aiConfig.bannedWords = String(req.body.bannedWords).slice(0, 500);
+  if (req.body.clearLogs) { aiConfig.recentLogs = []; aiConfig.totalAsks = 0; aiConfig.totalLatency = 0; }
   res.json({ ok: true });
 });
 
-app.post('/admin/eval', (req, res) => {
+app.post('/admin/eval', async (req, res) => {
   if (req.body.pass !== ADMIN_PASS) return res.json({ ok: false });
+  if (!API_KEY) return res.json({ ok: true, score: 0, passed: 0, total: 2, ms: 0 });
+  const t0 = Date.now();
+  const r1 = await requestGeminiModel('gemini-3.5-flash-lite', 'Chỉ trả lời 1 con số.', [{ role: 'user', parts: [{ text: '25 * 4 + 15 = ?' }] }], 0.1, 32);
+  const r2 = await requestGeminiModel('gemini-3.5-flash-lite', 'Chỉ trả lời 2 chữ.', [{ role: 'user', parts: [{ text: 'Thủ đô Việt Nam?' }] }], 0.1, 32);
+  let passed = 0;
+  if (r1.ok && r1.reply.includes('115')) passed++;
+  if (r2.ok && /hà nội/i.test(r2.reply)) passed++;
+  res.json({ ok: true, score: Math.round((passed / 2) * 100), passed, total: 2, ms: Date.now() - t0 });
+});
   res.json({ ok: true, score: 100, passed: 3, total: 3, ms: 290 });
 });
 
@@ -170,6 +181,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
 
 
 
