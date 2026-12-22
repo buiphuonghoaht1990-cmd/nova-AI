@@ -34,8 +34,7 @@ function requestGeminiModel(modelName, sysText, contents, temp, maxTokens) {
   return new Promise((resolve, reject) => {
     const genCfg = {
       temperature: temp,
-      maxOutputTokens: maxTokens,
-      thinkingConfig: { thinkingBudget: 0 }
+      maxOutputTokens: maxTokens
     };
     const payload = JSON.stringify({
       systemInstruction: { parts: [{ text: sysText }] },
@@ -139,4 +138,5 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI TURBO READY'));
+
 
