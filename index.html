@@ -272,7 +272,7 @@
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
 
       try {
-        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:deepMode }) });
+        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:deepMode, isAdmin:window.isAdminUnlocked }) });
         const d = await r.json();
         if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); }
         else { history.push({ role:'model', parts:new Array({ text:d.reply }) }); const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); } }
@@ -283,7 +283,144 @@
 
     newThread();
   </script>
+
+<style>
+  .adm-tabs{display:flex;gap:6px;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+  .adm-tab{padding:6px 12px;border-radius:8px;border:none;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+  .adm-tab.active{background:#0284c7;color:#fff}
+  .adm-pane{display:none;flex-direction:column;gap:10px}
+  .adm-pane.active{display:flex}
+  .preset-chip{padding:4px 9px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;color:#0f172a}
+  .preset-chip:hover{background:#e0f2fe;border-color:#7dd3fc}
+</style>
+<script>
+window.isAdminUnlocked = false;
+document.addEventListener('DOMContentLoaded', () => {
+  const modalBox = document.querySelector('#admin-modal .modal-box');
+  if (!modalBox) return;
+  modalBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>🛠️ NOVA AI — TRẠM KỸ SƯ & QUẢN TRỊ PRO v2.0</b>
+      <button class="icon-btn" onclick="document.getElementById('admin-modal').style.display='none'">✕</button>
+    </div>
+    <div class="adm-tabs">
+      <button type="button" class="adm-tab active" onclick="switchAdmTab(0,this)">📊 Giám sát & Logs</button>
+      <button type="button" class="adm-tab" onclick="switchAdmTab(1,this)">🎛️ Lõi AI & Nhân cách</button>
+      <button type="button" class="adm-tab" onclick="switchAdmTab(2,this)">🧪 Kiểm thử & Bảo trì</button>
+    </div>
+    <div class="adm-pane active" id="adm-pane-0">
+      <div style="background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+        <span>🖥️ Uptime: <b id="cl-up" style="color:#38bdf8">0p</b> | RAM: <b id="cl-ram" style="color:#34d399">0MB</b> | Trễ TB: <b id="cl-ms" style="color:#fbbf24">0ms</b> | Hỏi: <b id="adm-asks" style="color:#f472b6">0</b></span>
+        <span style="color:#38bdf8;font-weight:700">👥 Online: <b id="adm-on-cnt">1</b> | Tổng: <b id="adm-tot-cnt">1</b></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+        <label style="cursor:pointer;font-weight:700;color:#0284c7"><input type="checkbox" checked onchange="debugOn=this.checked" /> 🔍 Hiện Trace (ms & Token)</label>
+        <div style="display:flex;gap:6px">
+          <button type="button" onclick="exportLogsTxt()" style="padding:5px 10px;background:#e0f2fe;color:#0369a1;border:none;border-radius:6px;font-weight:700;cursor:pointer">📥 Tải Logs (.txt)</button>
+          <button type="button" onclick="flushLogs()" style="padding:5px 10px;background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;font-weight:700;cursor:pointer">🧹 Xóa Logs</button>
+        </div>
+      </div>
+      <div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:130px;max-height:180px;overflow-y:auto;font-family:monospace;font-size:12px;line-height:1.5"></div>
+    </div>
+    <div class="adm-pane" id="adm-pane-1">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:12px">
+        <div><b>🌡️ Temperature: <span id="t-val">0.75</span></b><input type="range" min="0" max="1.5" step="0.05" value="0.75" style="width:100%" oninput="pgTemp=parseFloat(this.value);document.getElementById('t-val').textContent=this.value" /></div>
+        <div><b>🎯 Top-P: <span id="p-val">0.95</span></b><input type="range" min="0.1" max="1" step="0.05" value="0.95" style="width:100%" oninput="pgTopP=parseFloat(this.value);document.getElementById('p-val').textContent=this.value" /></div>
+        <div><b>📏 Max Tokens: <span id="k-val">8192</span></b><input type="range" min="512" max="8192" step="512" value="8192" style="width:100%" oninput="pgMaxTokens=parseInt(this.value);document.getElementById('k-val').textContent=this.value" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px">
+        <div><b>👤 Tên người tạo:</b><input id="adm-creator" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
+        <div><b>🎂 Tuổi:</b><input id="adm-age" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
+        <div><b>🎓 Lớp:</b><input id="adm-class" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div>
+      </div>
+      <div style="font-size:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <b>🧠 Lời dặn hệ thống:</b>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="preset-chip" onclick="setPreset('default')">✨ Chuẩn</button>
+            <button type="button" class="preset-chip" onclick="setPreset('tutor')">📚 Gia sư</button>
+            <button type="button" class="preset-chip" onclick="setPreset('coder')">💻 Lập trình</button>
+            <button type="button" class="preset-chip" onclick="setPreset('fun')">😄 Hài hước</button>
+          </div>
+        </div>
+        <textarea id="adm-prompt" rows="3" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px"></textarea>
+      </div>
+    </div>
+    <div class="adm-pane" id="adm-pane-2">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0"><b>🧪 Benchmark Eval (4 môn):</b><div id="eval-out" style="color:#0284c7;font-weight:700;margin:5px 0">Toán • Địa lý • Chính tả • Code</div><button type="button" onclick="runEval()" style="width:100%;padding:7px;background:#0f172a;color:#38bdf8;border:none;border-radius:6px;font-weight:700;cursor:pointer">▶️ Chạy Test 4 Môn Thực Tế</button></div>
+        <div style="background:#fff1f2;padding:10px;border-radius:10px;border:1px solid #fecdd3"><div style="display:flex;justify-content:space-between"><b style="color:#be123c">🛡️ Guardrails (Chặn từ):</b><input type="checkbox" id="guard-chk" checked /></div><input id="guard-words" placeholder="Từ khóa cấm..." style="width:100%;padding:6px;border:1px solid #fda4af;border-radius:6px;margin-top:6px;font-size:11px;background:#fff" /></div>
+      </div>
+      <div style="background:#fffbeb;padding:10px;border-radius:10px;border:1px solid #fde68a;font-size:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b45309">🚧 Chế độ Bảo trì Hệ thống:</b><input type="checkbox" id="maint-chk" /></div>
+        <input id="maint-msg" placeholder="Thông báo khi bảo trì..." style="width:100%;padding:6px;border:1px solid #fcd34d;border-radius:6px;margin-top:6px;font-size:11px;background:#fff" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <button type="button" onclick="const p=prompt('Đặt MK lớp 2 mới:');if(p&&p.trim()){localStorage.setItem('nova_pin',p.trim());alert('✅ Đã đổi!');}" style="padding:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;cursor:pointer">🔑 Đổi Mật Khẩu Lớp 2</button>
+        <button type="button" onclick="pingLatencyTest()" style="padding:8px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;border-radius:8px;font-weight:700;cursor:pointer">⚡ Đo Tốc Độ Máy Chủ</button>
+      </div>
+    </div>
+    <button type="button" onclick="saveAdminPro()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px">💾 Lưu Toàn Bộ Cấu Hình Kỹ Sư Lên Máy Chủ</button>
+  `;
+});
+window.switchAdmTab = function(idx, btn) {
+  document.querySelectorAll('.adm-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active'); document.getElementById('adm-pane-' + idx).classList.add('active');
+};
+window.setPreset = function(type) {
+  const map = {
+    default: 'Bạn là trợ lý AI thông minh, trả lời bằng tiếng Việt. Đi thẳng vào trọng tâm, trình bày khoa học, in đậm từ khóa và chèn nhiều icon sinh động (✨, 🚀, 💡, 📌, ✅).',
+    tutor: 'Bạn là Gia sư Toán - Văn - Tiếng Việt xuất sắc. Giải bài tập từng bước cực kỳ chi tiết, dễ hiểu, kiểm tra kỹ chính tả và công thức trước khi chốt đáp án.',
+    coder: 'Bạn là Kỹ sư phần mềm cao cấp. Viết code sạch, tối ưu, đặt toàn bộ code trong khối ``` và giải thích ngắn gọn cách hoạt động.',
+    fun: 'Bạn là trợ lý AI hài hước, thông minh, hay dùng ví dụ dí dỏm và nhiều emoji vui nhộn nhưng vẫn đảm bảo thông tin chính xác 100%.'
+  };
+  document.getElementById('adm-prompt').value = map[type] || map.default;
+};
+window.exportLogsTxt = function() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('adm-logs').innerText], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'nova-ai-logs-' + Date.now() + '.txt'; a.click();
+};
+window.pingLatencyTest = async function() {
+  const t0 = performance.now();
+  await fetch('/ping', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({sid: 'test'}) });
+  alert('⚡ Độ trễ mạng tới máy chủ Render: ' + Math.round(performance.now() - t0) + ' ms');
+};
+window.openAdmin = async function() {
+  let pin = localStorage.getItem('nova_pin');
+  if (!pin) { const p1 = prompt('🔐 BẢO MẬT LỚP 2: Đặt mật khẩu bí mật:'); if (!p1) return; localStorage.setItem('nova_pin', p1.trim()); }
+  else if (prompt('🔐 Nhập mật khẩu lớp 2:') !== pin) { alert('❌ Sai mật khẩu!'); return; }
+  window.isAdminUnlocked = true;
+  document.getElementById('admin-modal').style.display = 'flex';
+  document.getElementById('users-btn').style.display = 'inline-block';
+  const r = await fetch('/admin/get', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:'ADMIN2014'}) });
+  const d = await r.json(); if (!d.ok) return;
+  document.getElementById('adm-asks').textContent = d.config.totalAsks || 0;
+  document.getElementById('cl-up').textContent = (d.cluster.uptimeMin||0) + 'p';
+  document.getElementById('cl-ram').textContent = (d.cluster.memMB||0) + 'MB';
+  document.getElementById('cl-ms').textContent = (d.cluster.avgMs||0) + 'ms';
+  document.getElementById('adm-on-cnt').textContent = d.cluster.online || 1;
+  document.getElementById('adm-tot-cnt').textContent = d.cluster.totalUsers || 1;
+  document.getElementById('adm-creator').value = d.config.creator || '';
+  document.getElementById('adm-age').value = d.config.creatorAge || '';
+  document.getElementById('adm-class').value = d.config.creatorClass || '';
+  document.getElementById('adm-prompt').value = d.config.prompt || '';
+  document.getElementById('guard-chk').checked = d.config.safetyOn !== false;
+  document.getElementById('guard-words').value = d.config.bannedWords || '';
+  document.getElementById('maint-chk').checked = Boolean(d.config.maintenanceMode);
+  document.getElementById('maint-msg').value = d.config.maintenanceMsg || '';
+  document.getElementById('adm-logs').innerHTML = (d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!';
+};
+window.saveAdminPro = async function() {
+  await fetch('/admin/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+    pass:'ADMIN2014', creator:document.getElementById('adm-creator').value, creatorAge:document.getElementById('adm-age').value, creatorClass:document.getElementById('adm-class').value,
+    safetyOn:document.getElementById('guard-chk').checked, bannedWords:document.getElementById('guard-words').value,
+    maintenanceMode:document.getElementById('maint-chk').checked, maintenanceMsg:document.getElementById('maint-msg').value, prompt:document.getElementById('adm-prompt').value
+  })});
+  alert('✅ Đã lưu toàn bộ cấu hình Trạm Kỹ Sư Pro!');
+};
+</script>
 </body>
 </html>
-
 
