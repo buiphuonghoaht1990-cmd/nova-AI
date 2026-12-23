@@ -35,7 +35,7 @@ let aiConfig = {
 
 function requestGeminiModel(modelName, sysText, contents, temp, topP, maxTokens) {
   return new Promise((resolve) => {
-    const payload = JSON.stringify({
+        const payload = JSON.stringify({
       systemInstruction: { parts: [{ text: sysText }] },
       contents,
       safetySettings: [
@@ -181,5 +181,6 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+
 
 

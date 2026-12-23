@@ -295,11 +295,11 @@
             currentStr += tokens[idx];
           }
           const nearBottom = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 140;
-          if (idx >= tokens.length) {
+                    if (idx >= tokens.length) {
             clearInterval(timer);
             wait.innerHTML = fmt(fullText) + buildTrace(d.debug);
           } else {
-            wait.innerHTML = fmt(currentStr) + ' <span style="color:#0284c7">▍</span>';
+            wait.textContent = currentStr.replace(/<thought>[\s\S]*?(<\/thought>|$)/gi, '') + ' ▍';
           }
           if (nearBottom) chat.scrollTop = chat.scrollHeight;
         }, 15);
@@ -448,6 +448,7 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 
 
