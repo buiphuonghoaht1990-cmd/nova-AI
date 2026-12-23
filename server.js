@@ -34,10 +34,16 @@ let aiConfig = {
 
 function requestGeminiModel(modelName, sysText, contents, temp, topP, maxTokens) {
   return new Promise((resolve) => {
-    const payload = JSON.stringify({
+        const payload = JSON.stringify({
       systemInstruction: { parts: [{ text: sysText }] },
       contents,
-      generationConfig: { temperature: temp, topP: topP, maxOutputTokens: maxTokens }
+      safetySettings: [
+        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+      ],
+      generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
     });
 
     const apiReq = https.request({
@@ -51,8 +57,9 @@ function requestGeminiModel(modelName, sysText, contents, temp, topP, maxTokens)
       apiRes.on('end', () => {
         try {
           const d = JSON.parse(raw);
-          const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) resolve({ ok: true, reply, model: modelName, inTok: Math.ceil(payload.length / 4), outTok: Math.ceil(reply.length / 4) });
+                    const cand = d?.candidates?.[0];
+          const reply = cand?.content?.parts?.[0]?.text;
+          if (reply) resolve({ ok: true, reply, finish: cand?.finishReason || 'STOP', model: modelName, inTok: Math.ceil(payload.length / 4), outTok: Math.ceil(reply.length / 4) });
           else resolve({ ok: false, err: d?.error?.message || raw });
         } catch (e) { resolve({ ok: false, err: 'Lỗi đọc dữ liệu AI.' }); }
       });
@@ -174,3 +181,4 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO MAX READY'));
+
