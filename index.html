@@ -56,6 +56,8 @@
     .thought-box{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#4c1d95}
     .thought-box summary{cursor:pointer;font-weight:700;outline:none;user-select:none}
     .thought-content{margin-top:8px;padding-top:8px;border-top:1px dashed #c4b5fd;color:#5b21b6;line-height:1.55;white-space:pre-wrap}
+    @keyframes fadeInMsg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .msg.ai{animation:fadeInMsg .25s ease-out}
   </style>
 </head>
 <body>
@@ -286,23 +288,9 @@
         const d = await r.json();
         if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); }
         else { history.push({ role:'model', parts:new Array({ text:d.reply }) }); const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); } }
-                const fullText = String(d.reply || '');
-        const tokens = fullText.split(/(\s+)/);
-        let idx = 0, currentStr = '';
-        const step = tokens.length > 150 ? 6 : 3;
-        const timer = setInterval(() => {
-          for (let k = 0; k < step && idx < tokens.length; k++, idx++) {
-            currentStr += tokens[idx];
-          }
-          const nearBottom = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 140;
-                    if (idx >= tokens.length) {
-            clearInterval(timer);
-            wait.innerHTML = fmt(fullText) + buildTrace(d.debug);
-          } else {
-            wait.textContent = currentStr.replace(/<thought>[\s\S]*?(<\/thought>|$)/gi, '') + ' ▍';
-          }
-          if (nearBottom) chat.scrollTop = chat.scrollHeight;
-        }, 15);
+                        const fullText = String(d.reply || '');
+        wait.innerHTML = fmt(fullText) + buildTrace(d.debug);
+        chat.scrollTop = chat.scrollHeight;
       } catch (err) { history.pop(); wait.textContent = '❌ Lỗi kết nối mạng!'; }
     };
 
@@ -448,6 +436,7 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 
 
