@@ -206,7 +206,8 @@
       try {
         const slim = threads.filter(t => t.history && t.history.length > 0).map(t => ({ id:t.id, title:t.title, history:t.history.map(m => ({ role:m.role, parts:(m.parts||new Array()).map(p => p.inlineData ? {text:'[Hình ảnh]'} : p) })) }));
         localStorage.setItem('nova_threads', JSON.stringify(slim));
-      } catch(e){} renderThreads();
+      } catch(e){}       renderThreads();
+      setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
     }
     function renderThreads() {
       const box = document.getElementById('thread-list'); box.innerHTML = '';
@@ -221,7 +222,8 @@
       history = [...(t.history || new Array())]; chat.innerHTML = '';
       if (!history.length) chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
       else history.forEach(m => { const txt = (m.parts||new Array()).map(p => p.text||'').join('\n'); const div = document.createElement('div'); div.className = 'msg ' + (m.role==='user'?'user':'ai'); if (m.role==='user') div.textContent = txt.slice(0, 300); else div.innerHTML = fmt(txt); chat.appendChild(div); });
-      renderThreads();
+            renderThreads();
+      setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
     }
     function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) { if (threads.length) loadThread(threads.at(0).id); else newThread(); } saveThreads(); }
     function newThread() {
@@ -446,6 +448,7 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 
 
