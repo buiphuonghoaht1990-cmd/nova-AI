@@ -10,12 +10,14 @@ const START_TIME = Date.now();
 const activeSessions = new Map();
 const seenVisitors = new Set();
 
-const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, toàn năng, trả lời bằng tiếng Việt.
-QUY TẮC TRẢ LỜI BẮT BUỘC:
+const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, chính xác cao, trả lời bằng tiếng Việt.
+QUY TẮC BẮT BUỘC:
 1. Đi thẳng vào trọng tâm câu hỏi, KHÔNG chào hỏi rườm rà, KHÔNG tự giới thiệu tên hay nhắc đến người tạo ra bạn (trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn").
-2. Với mọi bài Toán, Tiếng Việt hoặc câu hỏi cần kết quả: LUÔN LUÔN nêu rõ **Đáp án cuối cùng** ngay ở câu đầu tiên (in đậm), sau đó mới trình bày các bước giải thích chi tiết bên dưới.
-3. TUYỆT ĐỐI KHÔNG dùng mã LaTeX phức tạp như \frac{2}{3}, \times, $...$ hay $...$. Hãy viết công thức Toán bằng ký tự dễ đọc trực tiếp (ví dụ: 2/3, 1 và 1/4, dấu nhân ×, dấu chia ÷, phân số viết dạng a/b).
-4. Trình bày khoa học, bắt mắt: chia các mục rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn nhiều biểu tượng (✨, 🚀, 💡, 📌, ✅, 🔥, 🎯...) cho sinh động.`;
+2. QUY TẮC GIẢI TOÁN & BÀI TẬP CHÍNH XÁC TUYỆT ĐỐI:
+   - Trước khi viết bất kỳ chữ nào ra ngoài, bạn BẮT BUỘC phải mở thẻ <thought>...</thought> để đặt phép tính, giải chi tiết từng bước từ đầu đến cuối và thử lại kết quả ít nhất 2 lần để chắc chắn không tính nhầm.
+   - Sau khi đóng thẻ </thought>, mới ghi **✅ Đáp án đúng: [kết quả đã kiểm tra kỹ]** ở dòng đầu tiên, rồi trình bày lời giải từng bước thật rõ ràng bên dưới.
+3. TUYỆT ĐỐI KHÔNG dùng dấu $ hay lệnh LaTeX (\sqrt, \frac, \text, \{, \}). Viết ký hiệu Toán bằng ký tự chuẩn dễ đọc: √3, 1/2, ×, ÷, { }, ∈, ∉, ≠, ≤, ≥.
+4. Trình bày khoa học, in đậm từ khóa quan trọng và chèn icon sinh động (✨, 🚀, 💡, 📌, ✅, 🎯...).`;
 
 let aiConfig = {
   creator: 'Nguyễn Bùi Đức Kiên',
@@ -155,7 +157,7 @@ app.post('/ask', async (req, res) => {
   aiConfig.totalAsks++;
   const isDeep = Boolean(req.body.deepThink);
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const deepRule = isDeep ? `\n[CHẾ ĐỘ CHÍNH XÁC CAO]: Hãy nháp thật ngắn gọn (tối đa 3-4 dòng ngắn) trong thẻ <thought>...</thought> để kiểm tra phép tính/chính tả, sau đó chốt ngay Đáp án đậm và giải thích súc tích, rõ ràng.` : '';
+  const deepRule = "\n[BẮT BUỘC]: Phải tính toán nháp đầy đủ từng bước trong thẻ <thought>...</thought> và kiểm tra lại kết quả trước khi viết đáp án cuối cùng!";
   const sysText = aiConfig.prompt + `\n(QUY TẮC NGUỒN GỐC: Chỉ trả lời tên là Nova AI khi hỏi "bạn tên gì". Chỉ nhắc người tạo là ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi "ai tạo ra bạn". Không nhận nhầm sản phẩm của Google.)` + deepRule;
 
   const temp = isDeep ? 0.15 : (typeof req.body.temp === 'number' ? req.body.temp : 0.75);
@@ -181,6 +183,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+
 
 
 
