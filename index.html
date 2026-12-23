@@ -184,7 +184,15 @@
         blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button></div></div>');
         s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
-            s = s.replace(/\$\$/g, '').replace(/\$/g, '').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·');
+                  s = s.replace(/\uFFFD+/g, ' - ')
+           .replace(/\$\$/g, '').replace(/\$/g, '')
+           .replace(/\\sqrt\{([^{}]+)\}/g, '√$1')
+           .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+           .replace(/\\text\{([^{}]+)\}/g, '$1')
+           .replace(/\\\{/g, '{').replace(/\\\}/g, '}')
+           .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·')
+           .replace(/\\in\b/g, '∈').replace(/\\notin\b/g, '∉')
+           .replace(/\\leq\b/g, '≤').replace(/\\geq\b/g, '≥').replace(/\\neq\b/g, '≠');
       s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       s = s.replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
       blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return thoughtHtml + s;
@@ -438,6 +446,7 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 
 
