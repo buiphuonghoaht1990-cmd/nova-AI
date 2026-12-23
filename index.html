@@ -85,7 +85,6 @@
       <form class="bar" id="form">
         <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)" />
                 <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
-        <button type="button" id="deep-btn" class="deep-btn" onclick="deepMode=!deepMode;this.classList.toggle('on',deepMode);this.innerHTML=deepMode?'🧠 Suy luận: BẬT':'🧠 Suy luận'" title="Bật suy luận từng bước để giải Toán/Văn chính xác">🧠 Suy luận</button>
         <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
         <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
       </form>
@@ -128,7 +127,7 @@
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]').filter(t => t && Array.isArray(t.history) && t.history.length > 0);
-    let deepMode = false, curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1;
+    let deepMode = true, curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1;
 
     const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
     sessionStorage.setItem('nova_sid', mySid);
@@ -423,4 +422,5 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
