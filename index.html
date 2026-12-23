@@ -184,6 +184,7 @@
         blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button></div></div>');
         s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
+            s = s.replace(/\$\$/g, '').replace(/\$/g, '').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·');
       s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       s = s.replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
       blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return thoughtHtml + s;
@@ -275,8 +276,23 @@
         const d = await r.json();
         if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); }
         else { history.push({ role:'model', parts:new Array({ text:d.reply }) }); const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); } }
-        wait.innerHTML = fmt(d.reply) + buildTrace(d.debug);
-        chat.scrollTop = chat.scrollHeight;
+                const fullText = String(d.reply || '');
+        const tokens = fullText.split(/(\s+)/);
+        let idx = 0, currentStr = '';
+        const step = tokens.length > 250 ? 4 : 2;
+        const timer = setInterval(() => {
+          for (let k = 0; k < step && idx < tokens.length; k++, idx++) {
+            currentStr += tokens[idx];
+          }
+          const nearBottom = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 140;
+          if (idx >= tokens.length) {
+            clearInterval(timer);
+            wait.innerHTML = fmt(fullText) + buildTrace(d.debug);
+          } else {
+            wait.innerHTML = fmt(currentStr) + ' <span style="color:#0284c7">▍</span>';
+          }
+          if (nearBottom) chat.scrollTop = chat.scrollHeight;
+        }, 28);
       } catch (err) { history.pop(); wait.textContent = '❌ Lỗi kết nối mạng!'; }
     };
 
@@ -422,5 +438,6 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 

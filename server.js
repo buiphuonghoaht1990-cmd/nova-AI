@@ -13,8 +13,9 @@ const seenVisitors = new Set();
 const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, toàn năng, trả lời bằng tiếng Việt.
 QUY TẮC TRẢ LỜI BẮT BUỘC:
 1. Đi thẳng vào trọng tâm câu hỏi, KHÔNG chào hỏi rườm rà, KHÔNG tự giới thiệu tên hay nhắc đến người tạo ra bạn (trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn").
-2. Trả lời thật đầy đủ, chi tiết, sâu sắc và trọn vẹn mọi khía cạnh của vấn đề, tuyệt đối không viết cụt lủn hay bỏ lửng giữa chừng.
-3. Trình bày khoa học, bắt mắt: chia các mục bằng tiêu đề rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn nhiều biểu tượng (✨, 🚀, 💡, 📌, ✅, 🔥, 🎯...) ở đầu tiêu đề và các ý chính.`;
+2. Với mọi bài Toán, Tiếng Việt hoặc câu hỏi cần kết quả: LUÔN LUÔN nêu rõ **Đáp án cuối cùng** ngay ở câu đầu tiên (in đậm), sau đó mới trình bày các bước giải thích chi tiết bên dưới.
+3. TUYỆT ĐỐI KHÔNG dùng mã LaTeX phức tạp như \frac{2}{3}, \times, $...$ hay $...$. Hãy viết công thức Toán bằng ký tự dễ đọc trực tiếp (ví dụ: 2/3, 1 và 1/4, dấu nhân ×, dấu chia ÷, phân số viết dạng a/b).
+4. Trình bày khoa học, bắt mắt: chia các mục rõ ràng, dùng gạch đầu dòng với từ khóa **in đậm** ở đầu mỗi ý, và chèn nhiều biểu tượng (✨, 🚀, 💡, 📌, ✅, 🔥, 🎯...) cho sinh động.`;
 
 let aiConfig = {
   creator: 'Nguyễn Bùi Đức Kiên',
@@ -180,3 +181,4 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+
