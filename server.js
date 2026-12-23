@@ -155,14 +155,24 @@ app.post('/ask', async (req, res) => {
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
   const sysText = aiConfig.prompt + `\n(QUY TẮC NGUỒN GỐC NGHIÊM NGẶT:\n- Nếu người dùng chỉ hỏi "bạn tên gì", chỉ trả lời "Tôi tên là Nova AI", TUYỆT ĐỐI KHÔNG nhắc tên người tạo ra bạn.\n- CHỈ KHI NÀO người dùng hỏi rõ "ai tạo ra bạn", "cha đẻ của bạn là ai" hoặc "ai tạo ra Nova AI" thì mới trả lời người tạo ra bạn là ${aiConfig.creator}${extra ? " (" + extra + ")" : ""}.\n- Nếu người dùng hỏi ai tạo ra Google, Gemini hay sản phẩm khác, hãy trả lời đúng sự thật lịch sử, không nhận nhầm là ${aiConfig.creator}.)`;
 
-  const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.75;
+  const isDeep = Boolean(req.body.deepThink);
+  const temp = isDeep ? 0.15 : (typeof req.body.temp === 'number' ? req.body.temp : 0.75);
   const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const maxTokens = typeof req.body.maxTokens === 'number' ? req.body.maxTokens : 8192;
 
-  let result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, topP, maxTokens);
+  const deepInstruction = isDeep
+    ? `\n\n[CHẾ ĐỘ SUY LUẬN SÂU ĐANG BẬT - BẮT BUỘC TUÂN THỦ]:
+Trước khi đưa ra câu trả lời chính thức, bạn PHẢI thực hiện quá trình nháp, suy luận logic từng bước và tự kiểm tra lại toàn bộ đáp án (đặc biệt là tính toán Toán học, chính tả, từ ghép/từ láy tiếng Việt, hình ảnh nối cột) bên trong cặp thẻ <thought>...</thought>.
+- Hãy kiểm tra kỹ từng cặp từ xem có tồn tại trong từ điển tiếng Việt chuẩn không (ví dụ: "long lanh" đúng, "làm nghề" đúng, "niên thiếu" đúng, tuyệt đối không ghép từ vô nghĩa như "lành lanh").
+- Sau khi đóng thẻ </thought>, mới viết câu trả lời chính thức thật rõ ràng, chính xác 100%, dễ hiểu.`
+    : '';
+
+  const finalSysText = sysText + deepInstruction;
+
+  let result = await requestGeminiModel('gemini-3.5-flash-lite', finalSysText, recentHistory, temp, topP, maxTokens);
   if (!result.ok) {
     await new Promise(r => setTimeout(r, 800));
-    result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, topP, maxTokens);
+    result = await requestGeminiModel('gemini-3.5-flash-lite', finalSysText, recentHistory, temp, topP, maxTokens);
   }
 
   const ms = Date.now() - t0;
@@ -173,7 +183,7 @@ app.post('/ask', async (req, res) => {
     if (aiConfig.recentLogs.length > 20) aiConfig.recentLogs.pop();
     res.json({
       reply: result.reply,
-      debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok, safety: 'PASS' }
+      debug: { latency: ms, model: result.model + (isDeep ? ' (Deep Think)' : ''), inTok: result.inTok, outTok: result.outTok, safety: 'PASS' }
     });
   } else {
     res.json({ reply: '⏳ Máy chủ AI đang hơi đông, bạn bấm gửi lại giúp mình nhé! (' + result.err + ')' });
@@ -181,4 +191,5 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI PRO MAX READY'));
+
 

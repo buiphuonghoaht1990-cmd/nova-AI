@@ -51,6 +51,11 @@
     #att-box{display:none;align-items:center;gap:8px;background:#f8fafc;padding:6px 10px;border-radius:10px;border:1px solid #cbd5e1;width:fit-content;margin-bottom:8px;flex-wrap:wrap}
     .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;justify-content:center;align-items:center;padding:16px}
     .modal-box{background:#fff;border-radius:16px;padding:18px;width:720px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+    .deep-btn{height:36px;padding:0 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;transition:.15s}
+    .deep-btn.on{background:#ede9fe;color:#6d28d9;border-color:#c4b5fd;box-shadow:0 0 0 2px rgba(139,92,246,.15)}
+    .thought-box{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#4c1d95}
+    .thought-box summary{cursor:pointer;font-weight:700;outline:none;user-select:none}
+    .thought-content{margin-top:8px;padding-top:8px;border-top:1px dashed #c4b5fd;color:#5b21b6;line-height:1.55;white-space:pre-wrap}
   </style>
 </head>
 <body>
@@ -79,7 +84,8 @@
       <div id="att-box"></div>
       <form class="bar" id="form">
         <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)" />
-        <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
+                <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
+        <button type="button" id="deep-btn" class="deep-btn" onclick="deepMode=!deepMode;this.classList.toggle('on',deepMode);this.innerHTML=deepMode?'🧠 Suy luận: BẬT':'🧠 Suy luận'" title="Bật suy luận từng bước để giải Toán/Văn chính xác">🧠 Suy luận</button>
         <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
         <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
       </form>
@@ -122,7 +128,7 @@
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]').filter(t => t && Array.isArray(t.history) && t.history.length > 0);
-    let curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1;
+    let deepMode = false, curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1;
 
     const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
     sessionStorage.setItem('nova_sid', mySid);
@@ -161,9 +167,17 @@
     function onFiles(el) { Array.from(el.files || new Array()).forEach(handleSingleFile); el.value = ''; }
     inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); } });
 
-        function fmt(t) {
+            function fmt(t) {
+      let rawText = String(t || '');
+      let thoughtHtml = '';
+      const thMatch = rawText.match(/<thought>([\s\S]*?)<\/thought>/i);
+      if (thMatch) {
+        const safeTh = thMatch[1].trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        thoughtHtml = '<details class="thought-box"><summary>💭 Xem quá trình suy luận từng bước của Nova AI</summary><div class="thought-content">' + safeTh + '</div></details>';
+        rawText = rawText.replace(thMatch[0], '').trim();
+      }
       const blocks = new Array(), bt = String.fromCharCode(96,96,96);
-      let s = String(t || '').replace(/\r\n/g, '\n'), st = s.indexOf(bt);
+      let s = rawText.replace(/\r\n/g, '\n'), st = s.indexOf(bt);
       while (st !== -1) {
         let en = s.indexOf(bt, st + 3); if (en === -1) break;
         let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
@@ -173,8 +187,7 @@
       }
       s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       s = s.replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
-      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
-      return s;
+      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return thoughtHtml + s;
     }
 
     function buildTrace(dbg) {
@@ -259,7 +272,7 @@
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
 
       try {
-        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens }) });
+        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:deepMode }) });
         const d = await r.json();
         if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); }
         else { history.push({ role:'model', parts:new Array({ text:d.reply }) }); const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); } }
@@ -272,4 +285,5 @@
   </script>
 </body>
 </html>
+
 
