@@ -155,12 +155,12 @@ app.post('/ask', async (req, res) => {
   aiConfig.totalAsks++;
   const isDeep = Boolean(req.body.deepThink);
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const deepRule = isDeep ? `\n[CHẾ ĐỘ SUY LUẬN SÂU]: Hãy nháp kỹ từng bước và kiểm tra chéo đáp án trong thẻ <thought>...</thought> trước khi trả lời chính thức.` : '';
+  const deepRule = isDeep ? `\n[CHẾ ĐỘ CHÍNH XÁC CAO]: Hãy nháp thật ngắn gọn (tối đa 3-4 dòng ngắn) trong thẻ <thought>...</thought> để kiểm tra phép tính/chính tả, sau đó chốt ngay Đáp án đậm và giải thích súc tích, rõ ràng.` : '';
   const sysText = aiConfig.prompt + `\n(QUY TẮC NGUỒN GỐC: Chỉ trả lời tên là Nova AI khi hỏi "bạn tên gì". Chỉ nhắc người tạo là ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi "ai tạo ra bạn". Không nhận nhầm sản phẩm của Google.)` + deepRule;
 
   const temp = isDeep ? 0.15 : (typeof req.body.temp === 'number' ? req.body.temp : 0.75);
   const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
-  const maxTokens = typeof req.body.maxTokens === 'number' ? req.body.maxTokens : 8192;
+  const maxTokens = typeof req.body.maxTokens === "number" ? req.body.maxTokens : 2048;
 
   let result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, topP, maxTokens);
   if (!result.ok) {
@@ -181,4 +181,5 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+
 

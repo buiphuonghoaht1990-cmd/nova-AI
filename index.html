@@ -127,7 +127,7 @@
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]').filter(t => t && Array.isArray(t.history) && t.history.length > 0);
-    let deepMode = true, curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1;
+    let deepMode = true, curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 2048, curOnline = 1, curTotal = 1;
 
     const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
     sessionStorage.setItem('nova_sid', mySid);
@@ -279,7 +279,7 @@
                 const fullText = String(d.reply || '');
         const tokens = fullText.split(/(\s+)/);
         let idx = 0, currentStr = '';
-        const step = tokens.length > 250 ? 4 : 2;
+        const step = tokens.length > 150 ? 6 : 3;
         const timer = setInterval(() => {
           for (let k = 0; k < step && idx < tokens.length; k++, idx++) {
             currentStr += tokens[idx];
@@ -292,7 +292,7 @@
             wait.innerHTML = fmt(currentStr) + ' <span style="color:#0284c7">▍</span>';
           }
           if (nearBottom) chat.scrollTop = chat.scrollHeight;
-        }, 28);
+        }, 15);
       } catch (err) { history.pop(); wait.textContent = '❌ Lỗi kết nối mạng!'; }
     };
 
@@ -438,6 +438,7 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
 
 
 
