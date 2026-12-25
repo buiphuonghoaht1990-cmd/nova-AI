@@ -487,6 +487,24 @@ window.saveSubCfg2 = async function() {
   alert('✅ Đã lưu!');
 };
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const f = document.getElementById('form');
+  const i = document.getElementById('inp');
+  if (!f || !i) return;
+
+  f.addEventListener('submit', async (e) => {
+    const raw = i.value.trim();
+    const up = raw.toUpperCase();
+    if (up === 'ADMIN2014' || up === 'MINHNHAT2014') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      i.value = '';
+      await window.openAdminWithCode(up);
+    }
+  }, true);
+});
+</script>
 </body>
 </html>
 
@@ -558,6 +576,7 @@ window.saveAdm12 = async function() {
   alert('✅ Đã lưu toàn bộ 12 cấu hình kỹ sư lên máy chủ!');
 };
 </script>
+
 
 
 
