@@ -146,6 +146,7 @@ app.post('/ask', async (req, res) => {
     res.json({ reply: result.reply, debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok } });
   } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
 });
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI 12-TOOLS PRO READY'));
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SUB-ADMIN FIXED 21:35:15'));
+
 
 
