@@ -505,6 +505,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }, true);
 });
 </script>
+<script>
+window.openAdminWithCode = async function(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (code === 'ADMIN2014') {
+    let mainPin = localStorage.getItem('nova_main_pin_v2');
+    if (!mainPin) {
+      const p1 = prompt('👑 ADMIN CHÍNH — Hãy đặt Mật khẩu lớp 2 mới của riêng bạn:');
+      if (!p1 || !p1.trim()) return;
+      mainPin = p1.trim();
+      localStorage.setItem('nova_main_pin_v2', mainPin);
+    } else {
+      const check = prompt('👑 ADMIN CHÍNH — Nhập mật khẩu lớp 2 của bạn:');
+      if (check !== mainPin) { alert('❌ Sai mật khẩu Admin Chính!'); return; }
+    }
+    await window.launchAdminPanel('ADMIN2014');
+  } else if (code === 'MINHNHAT2014') {
+    const subPin = prompt('🛡️ ADMIN PHỤ — Nhập mật khẩu lớp 2 (minhnhat):');
+    if (subPin !== 'minhnhat') { alert('❌ Sai mật khẩu Admin Phụ!'); return; }
+    await window.launchAdminPanel('minhnhat2014');
+  }
+};
+</script>
 </body>
 </html>
 
@@ -576,6 +598,7 @@ window.saveAdm12 = async function() {
   alert('✅ Đã lưu toàn bộ 12 cấu hình kỹ sư lên máy chủ!');
 };
 </script>
+
 
 
 
