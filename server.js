@@ -183,7 +183,8 @@ app.post('/ask', async (req, res) => {
   }
 });
 
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI READY 20:16:08'));
+
 
 
 
