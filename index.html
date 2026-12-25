@@ -198,7 +198,7 @@
       clearAtt();
 
       const wait = document.createElement('div'); wait.className = 'msg ai';
-      wait.innerHTML = '<div class="think-pill"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div></div>';
+      wait.innerHTML = '' + window.getSeasonLoaderHtml('') + '';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
 
       try {
@@ -221,7 +221,7 @@
         let doneHtml = '';
         for (const seg of segments) {
           if (seg.startsWith(bt)) {
-            wait.innerHTML = doneHtml + '<div class="think-pill" style="margin:8px 0"><div class="think-ring"></div><span style="font-size:13px;color:#475569;font-weight:700">Đang viết mã...</span></div>';
+            wait.innerHTML = doneHtml + '' + window.getSeasonLoaderHtml('Đang viết mã...') + '';
             if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
             await new Promise(r => setTimeout(r, 650));
             doneHtml += fmt(seg);
@@ -248,6 +248,31 @@
 
     newThread();
   </script>
+<style>
+  @keyframes itemJump{0%,80%,100%{transform:translateY(0) scale(.85);opacity:.65}40%{transform:translateY(-6px) scale(1.2);opacity:1}}
+  .season-icons{display:inline-flex;gap:5px;align-items:center;font-size:16px}
+  .season-icons span{display:inline-block;animation:itemJump 1.1s infinite ease-in-out}
+  .season-icons span:nth-child(2){animation-delay:.18s}
+  .season-icons span:nth-child(3){animation-delay:.36s}
+  .think-spring{background:#fffbeb;border-color:#fde68a}
+  .think-spring .think-ring{border-top-color:#ef4444;border-right-color:#f59e0b;border-bottom-color:#dc2626}
+  .think-winter{background:#f0f9ff;border-color:#bae6fd}
+  .think-winter .think-ring{border-top-color:#0284c7;border-right-color:#38bdf8;border-bottom-color:#7dd3fc}
+</style>
+<script>
+window.getSeasonLoaderHtml = function(label) {
+  const m = new Date().getMonth() + 1;
+  const textTag = label ? '<span style="font-size:13px;color:#475569;font-weight:700">' + label + '</span>' : '';
+  if (m >= 1 && m <= 3) {
+    return '<div class="think-pill think-spring" style="margin:6px 0"><div class="think-ring"></div><div class="season-icons"><span>🧧</span><span>🧧</span><span>🧧</span></div>' + textTag + '</div>';
+  }
+  if (m >= 10 && m <= 12) {
+    return '<div class="think-pill think-winter" style="margin:6px 0"><div class="think-ring"></div><div class="season-icons"><span>❄️</span><span>❄️</span><span>❄️</span></div>' + textTag + '</div>';
+  }
+  return '<div class="think-pill" style="margin:6px 0"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div>' + textTag + '</div>';
+};
+</script>
 </body>
 </html>
+
 
