@@ -276,3 +276,70 @@ window.getSeasonLoaderHtml = function(label) {
 </html>
 
 
+<script>
+window.openAdmin = async function() {
+  let pin = localStorage.getItem('nova_pin');
+  if (!pin) { const p1 = prompt('🔐 BẢO MẬT LỚP 2: Đặt mật khẩu bí mật:'); if (!p1) return; localStorage.setItem('nova_pin', p1.trim()); }
+  else if (prompt('🔐 Nhập mật khẩu lớp 2:') !== pin) { alert('❌ Sai mật khẩu!'); return; }
+  isAdminUnlocked = true; document.getElementById('admin-modal').style.display = 'flex'; document.getElementById('users-btn').style.display = 'inline-block';
+  const r = await fetch('/admin/get', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:'ADMIN2014'}) });
+  const d = await r.json(); if (!d.ok) return;
+  document.getElementById('adm-box-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>🛠️ NOVA AI — TRẠM KỸ SƯ CHUYÊN SÂU (12 CÔNG CỤ)</b><button class="icon-btn" onclick="document.getElementById('admin-modal').style.display='none'">✕</button></div>
+    <div class="adm-tabs">
+      <button type="button" class="adm-tab active" onclick="swTab(0,this)">1. 📊 Giám sát & Logs</button>
+      <button type="button" class="adm-tab" onclick="swTab(1,this)">2. 🧠 Lõi AI & Model</button>
+      <button type="button" class="adm-tab" onclick="swTab(2,this)">3. 🛡️ An toàn & Hệ thống</button>
+    </div>
+    <div class="adm-pane active" id="pane-0">
+      <div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+        <span>🖥️ Uptime: <b style="color:#38bdf8">${d.cluster.uptimeMin||0}p</b> | RAM: <b style="color:#34d399">${d.cluster.memMB||0}MB</b> | Trễ TB: <b style="color:#fbbf24">${d.cluster.avgMs||0}ms</b> | Hỏi: <b style="color:#f472b6">${d.config.totalAsks||0}</b></span>
+        <span>👥 Online: <b style="color:#38bdf8">${d.cluster.online||1}</b> | Tổng: <b>${d.cluster.totalUsers||1}</b> | 🔑 Keys: <b style="color:#4ade80">${d.cluster.keysCount||1}</b></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-size:12px">
+        <label style="cursor:pointer;font-weight:700;color:#0284c7"><input type="checkbox" ${debugOn?'checked':''} onchange="debugOn=this.checked" /> 🔍 Hiện thanh Trace</label>
+        <div style="display:flex;gap:6px">
+          <button type="button" onclick="const t0=performance.now();fetch('/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(()=>alert('⚡ Ping Render: '+Math.round(performance.now()-t0)+' ms'))" style="padding:5px 9px;background:#fef3c7;color:#92400e;border:none;border-radius:6px;font-weight:700;cursor:pointer">⚡ Đo Ping</button>
+          <button type="button" onclick="const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('adm-logs').innerText],{type:'text/plain'}));a.download='nova-logs.txt';a.click()" style="padding:5px 9px;background:#e0f2fe;color:#0369a1;border:none;border-radius:6px;font-weight:700;cursor:pointer">📥 Tải Logs</button>
+          <button type="button" onclick="fetch('/admin/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:'ADMIN2014',clearLogs:true})});document.getElementById('adm-logs').innerHTML='✅ Đã xóa!'" style="padding:5px 9px;background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;font-weight:700;cursor:pointer">🧹 Xóa Logs</button>
+        </div>
+      </div>
+      <div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:120px;max-height:160px;overflow-y:auto;font-family:monospace;font-size:12px">${(d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!'}</div>
+    </div>
+    <div class="adm-pane" id="pane-1">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;background:#f8fafc;padding:9px;border-radius:10px;border:1px solid #e2e8f0;font-size:12px">
+        <div><b>🤖 Chọn Model:</b><select id="adm-model" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;margin-top:3px"><option value="auto" ${d.config.preferredModel==='auto'?'selected':''}>⚡ Auto-Fallback (4 tầng)</option><option value="gemini-3.5-flash-lite" ${d.config.preferredModel==='gemini-3.5-flash-lite'?'selected':''}>Gemini 3.5 Flash Lite</option><option value="gemini-2.5-flash-lite" ${d.config.preferredModel==='gemini-2.5-flash-lite'?'selected':''}>Gemini 2.5 Flash Lite</option><option value="gemini-2.0-flash" ${d.config.preferredModel==='gemini-2.0-flash'?'selected':''}>Gemini 2.0 Flash</option></select></div>
+        <div><b>🌡️ Temp: <span id="t-v">${pgTemp}</span></b><input type="range" min="0" max="1.5" step="0.05" value="${pgTemp}" style="width:100%;margin-top:6px" oninput="pgTemp=parseFloat(this.value);document.getElementById('t-v').textContent=this.value"></div>
+        <div><b>🎯 Top-P: <span id="p-v">${pgTopP}</span></b><input type="range" min="0.1" max="1" step="0.05" value="${pgTopP}" style="width:100%;margin-top:6px" oninput="pgTopP=parseFloat(this.value);document.getElementById('p-v').textContent=this.value"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px">
+        <div><b>👤 Người tạo:</b><input id="adm-creator" value="${d.config.creator||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+        <div><b>🎂 Tuổi:</b><input id="adm-age" value="${d.config.creatorAge||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+        <div><b>🎓 Lớp:</b><input id="adm-class" value="${d.config.creatorClass||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+      </div>
+      <div style="font-size:12px"><b>🧠 Nhân cách AI:</b><textarea id="adm-prompt" rows="3" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">${d.config.prompt||''}</textarea></div>
+    </div>
+    <div class="adm-pane" id="pane-2">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div style="background:#f8fafc;padding:9px;border-radius:10px;border:1px solid #e2e8f0"><b>🧪 Benchmark Eval (4 môn):</b><div id="eval-res" style="color:#0284c7;font-weight:700;margin:4px 0">Toán • Địa • Chính tả • Code</div><button type="button" onclick="const o=document.getElementById('eval-res');o.textContent='⏳ Đang chấm...';fetch('/admin/eval',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:'ADMIN2014'})}).then(r=>r.json()).then(x=>o.textContent=x.ok?('✅ '+x.score+'/100 ('+x.ms+'ms)'):'❌ Lỗi')" style="width:100%;padding:6px;background:#0f172a;color:#38bdf8;border:none;border-radius:6px;font-weight:700;cursor:pointer">▶️ Chạy Test Năng Lực</button></div>
+        <div style="background:#fff1f2;padding:9px;border-radius:10px;border:1px solid #fecdd3"><div style="display:flex;justify-content:space-between"><b style="color:#be123c">🛡️ Guardrails (Chặn từ):</b><input type="checkbox" id="guard-chk" ${d.config.safetyOn!==false?'checked':''} /></div><input id="guard-words" value="${d.config.bannedWords||''}" placeholder="Từ khóa cấm..." style="width:100%;padding:5px;border:1px solid #fda4af;border-radius:6px;margin-top:6px;font-size:11px;background:#fff"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div style="background:#fffbeb;padding:9px;border-radius:10px;border:1px solid #fde68a"><div style="display:flex;justify-content:space-between"><b style="color:#b45309">🚧 Chế độ Bảo trì:</b><input type="checkbox" id="maint-chk" ${d.config.maintenanceMode?'checked':''} /></div><input id="maint-msg" value="${d.config.maintenanceMsg||''}" style="width:100%;padding:5px;border:1px solid #fcd34d;border-radius:6px;margin-top:6px;font-size:11px;background:#fff"></div>
+        <div style="background:#f0f9ff;padding:9px;border-radius:10px;border:1px solid #bae6fd"><b>📢 Thông báo toàn web:</b><input id="bcast-msg" value="${d.config.broadcastMsg||''}" placeholder="Nhập thông báo chạy đầu trang..." style="width:100%;padding:5px;border:1px solid #7dd3fc;border-radius:6px;margin-top:6px;font-size:11px;background:#fff"></div>
+      </div>
+      <button type="button" onclick="const p=prompt('Đặt MK lớp 2 mới:');if(p&&p.trim()){localStorage.setItem('nova_pin',p.trim());alert('✅ Đã đổi mật khẩu lớp 2!');}" style="padding:7px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">🔑 Đổi Mật Khẩu Bảo Mật Lớp 2</button>
+    </div>
+    <button type="button" onclick="saveAdm12()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px">💾 Lưu Toàn Bộ 12 Cấu Hình Kỹ Sư Lên Máy Chủ</button>
+  `;
+};
+window.swTab = function(i, btn) { document.querySelectorAll('.adm-tab').forEach(b => b.classList.remove('active')); document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById('pane-' + i).classList.add('active'); };
+window.saveAdm12 = async function() {
+  await fetch('/admin/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+    pass:'ADMIN2014', preferredModel:document.getElementById('adm-model').value, creator:document.getElementById('adm-creator').value, creatorAge:document.getElementById('adm-age').value, creatorClass:document.getElementById('adm-class').value,
+    prompt:document.getElementById('adm-prompt').value, safetyOn:document.getElementById('guard-chk').checked, bannedWords:document.getElementById('guard-words').value,
+    maintenanceMode:document.getElementById('maint-chk').checked, maintenanceMsg:document.getElementById('maint-msg').value, broadcastMsg:document.getElementById('bcast-msg').value
+  })});
+  alert('✅ Đã lưu toàn bộ 12 cấu hình kỹ sư lên máy chủ!');
+};
+</script>
