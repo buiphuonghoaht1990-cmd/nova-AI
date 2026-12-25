@@ -125,7 +125,7 @@ app.post('/ask', async (req, res) => {
   aiConfig.totalAsks++;
   const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn.)`;
+  const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, và ngày ra đời đầu tiên của Nova AI là ngày 21/12/2026.)`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45, topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const needSearch = /(tin tức|mới nhất|hôm nay|thời tiết|giá vàng|tỷ giá|2026|2027)/i.test(lastText);
   const defaultModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.0-flash'];
@@ -147,3 +147,4 @@ app.post('/ask', async (req, res) => {
   } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI 12-TOOLS PRO READY'));
+
