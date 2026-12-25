@@ -37,9 +37,10 @@ let aiConfig = {
 
 function requestGeminiModel(modelName, sysText, contents, temp, topP, maxTokens) {
   return new Promise((resolve) => {
-        const payload = JSON.stringify({
+            const payload = JSON.stringify({
       systemInstruction: { parts: [{ text: sysText }] },
       contents,
+      tools: [{ googleSearch: {} }],
       safetySettings: [
         { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
         { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
@@ -158,7 +159,8 @@ app.post('/ask', async (req, res) => {
   const isDeep = Boolean(req.body.deepThink);
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
   const deepRule = "\n[BẮT BUỘC]: Phải tính toán nháp đầy đủ từng bước trong thẻ <thought>...</thought> và kiểm tra lại kết quả trước khi viết đáp án cuối cùng!";
-  const sysText = aiConfig.prompt + `\n(QUY TẮC NGUỒN GỐC: Chỉ trả lời tên là Nova AI khi hỏi "bạn tên gì". Chỉ nhắc người tạo là ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi "ai tạo ra bạn". Không nhận nhầm sản phẩm của Google.)` + deepRule;
+    const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const sysText = aiConfig.prompt + `\n(THỜI GIAN THỰC TẾ HIỆN TẠI Ở VIỆT NAM: ${vnNow}. Luôn dựa vào mốc thời gian chính xác này để biết hôm nay là ngày mấy, thứ mấy, mùa nào trong năm. Đồng thời hãy dùng công cụ Google Search để tra cứu các thông tin mới nhất khi cần.)` + `\n(QUY TẮC NGUỒN GỐC: Chỉ trả lời tên là Nova AI khi hỏi "bạn tên gì". Chỉ nhắc người tạo là ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi "ai tạo ra bạn". Không nhận nhầm sản phẩm của Google.)` + deepRule;
 
   const temp = isDeep ? 0.15 : (typeof req.body.temp === 'number' ? req.body.temp : 0.75);
   const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
@@ -184,6 +186,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI READY 20:16:08'));
+
 
 
 
