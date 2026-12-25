@@ -168,31 +168,7 @@
     function onFiles(el) { Array.from(el.files || new Array()).forEach(handleSingleFile); el.value = ''; }
     inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); } });
 
-                function fmt(t) {
-      let rawText = String(t || '');
-      rawText = rawText.replace(/<thought>[\s\S]*?<\/thought>/gi, '').replace(/<thought>[\s\S]*$/gi, '').trim();
-      const blocks = new Array(), bt = String.fromCharCode(96,96,96);
-      let s = rawText.replace(/\r\n/g, '\n'), st = s.indexOf(bt);
-      while (st !== -1) {
-        let en = s.indexOf(bt, st + 3); if (en === -1) break;
-        let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
-        let safe = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button></div></div>');
-        s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
-      }
-                  s = s.replace(/\uFFFD+/g, ' - ')
-           .replace(/\$\$/g, '').replace(/\$/g, '')
-           .replace(/\\sqrt\{([^{}]+)\}/g, '√$1')
-           .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
-           .replace(/\\text\{([^{}]+)\}/g, '$1')
-           .replace(/\\\{/g, '{').replace(/\\\}/g, '}')
-           .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·')
-           .replace(/\\in\b/g, '∈').replace(/\\notin\b/g, '∉')
-           .replace(/\\leq\b/g, '≤').replace(/\\geq\b/g, '≥').replace(/\\neq\b/g, '≠');
-      s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      s = s.replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
-      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return thoughtHtml + s;
-    }
+                
 
     function buildTrace(dbg) {
       if (!debugOn || !dbg) return '';
@@ -282,33 +258,9 @@
         const d = await r.json();
         if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); }
         else { history.push({ role:'model', parts:new Array({ text:d.reply }) }); const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); } }
-                                const cleanReply = String(d.reply || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').replace(/<thought>[\s\S]*$/gi, '').trim();
-        const words = cleanReply.split(/(\s+)/);
-        let idx = 0, current = '';
-        const step = words.length > 220 ? 4 : 2;
-        let userScrolledUp = false;
-        const onUserWheel = () => {
-          userScrolledUp = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) > 80;
-        };
-        chat.addEventListener('wheel', onUserWheel, { passive: true });
-        chat.addEventListener('touchmove', onUserWheel, { passive: true });
-
-        const timer = setInterval(() => {
-          for (let k = 0; k < step && idx < words.length; k++, idx++) {
-            current += words[idx];
-          }
-          if (idx >= words.length) {
-            clearInterval(timer);
-            chat.removeEventListener('wheel', onUserWheel);
-            chat.removeEventListener('touchmove', onUserWheel);
-            wait.innerHTML = fmt(cleanReply) + buildTrace(d.debug);
-          } else {
-            wait.textContent = current + ' ▍';
-          }
-          if (!userScrolledUp) {
-            chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-          }
-        }, 24);
+                        const fullText = String(d.reply || '');
+        wait.innerHTML = fmt(fullText) + buildTrace(d.debug);
+        chat.scrollTop = chat.scrollHeight;
       } catch (err) { history.pop(); wait.textContent = '❌ Lỗi kết nối mạng!'; }
     };
 
