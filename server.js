@@ -22,9 +22,18 @@ let aiConfig = {
   prompt: RICH_STYLE_PROMPT, preferredModel: 'auto', broadcastMsg: '',
   safetyOn: true, bannedWords: '', maintenanceMode: false,
   maintenanceMsg: '🚧 Nova AI đang được kỹ sư nâng cấp hệ thống. Bạn vui lòng quay lại sau ít phút nhé!',
+  subAdminPass: 'minhnhat2014', subAdminName: 'Minh Nhật (Admin Phụ)', subAdminEnabled: true,
+  adminChat: [{ role: 'main', sender: '👑 Admin Chính', text: 'Chào mừng Minh Nhật đến với kênh liên lạc nội bộ!', time: new Date().toLocaleTimeString('vi-VN') }],
   totalAsks: 1, totalLatency: 120,
-  recentLogs: [{ time: new Date().toLocaleTimeString('vi-VN'), q: '⚡ Trạm Kỹ Sư 12 Công Cụ Pro v3.0 đã sẵn sàng!', ms: 120 }]
+  recentLogs: [{ time: new Date().toLocaleTimeString('vi-VN'), q: '⚡ Hệ thống Nova AI & Admin Phụ đã sẵn sàng!', ms: 120 }]
 };
+
+function checkRole(pass) {
+  const p = String(pass || '').trim().toLowerCase();
+  if (p === 'admin2014') return 'main';
+  if (aiConfig.subAdminEnabled && p === String(aiConfig.subAdminPass || 'minhnhat2014').trim().toLowerCase()) return 'sub';
+  return null;
+}
 function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens, useSearch) {
   return new Promise((resolve) => {
     const bodyObj = {
@@ -64,14 +73,25 @@ app.post('/ping', (req, res) => {
   res.json({ online: Math.max(1, activeSessions.size), total: Math.max(1, seenVisitors.size), broadcast: aiConfig.broadcastMsg });
 });
 app.post('/admin/get', (req, res) => {
-  if (req.body.pass !== ADMIN_PASS) return res.json({ ok: false });
+  const role = checkRole(req.body.pass);
+  if (!role) return res.json({ ok: false });
   const memMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
   const uptimeMin = Math.floor((Date.now() - START_TIME) / 60000);
   const avgMs = aiConfig.totalAsks ? Math.round(aiConfig.totalLatency / aiConfig.totalAsks) : 0;
-  res.json({ ok: true, config: aiConfig, cluster: { memMB, uptimeMin, avgMs, keysCount: API_KEYS.length, online: Math.max(1, activeSessions.size), totalUsers: Math.max(1, seenVisitors.size) } });
+  res.json({ ok: true, role, config: aiConfig, cluster: { memMB, uptimeMin, avgMs, keysCount: API_KEYS.length, online: Math.max(1, activeSessions.size), totalUsers: Math.max(1, seenVisitors.size) } });
+});
+app.post('/admin/chat', (req, res) => {
+  const role = checkRole(req.body.pass);
+  if (!role) return res.json({ ok: false });
+  if (req.body.clear && role === 'main') aiConfig.adminChat = [];
+  else if (req.body.text && String(req.body.text).trim()) {
+    aiConfig.adminChat.push({ role, sender: role === 'main' ? '👑 Admin Chính' : ('🛡️ ' + (aiConfig.subAdminName || 'Admin Phụ')), text: String(req.body.text).trim().slice(0, 500), time: new Date().toLocaleTimeString('vi-VN') });
+    if (aiConfig.adminChat.length > 60) aiConfig.adminChat.shift();
+  }
+  res.json({ ok: true, messages: aiConfig.adminChat });
 });
 app.post('/admin/save', (req, res) => {
-  if (req.body.pass !== ADMIN_PASS) return res.json({ ok: false });
+  if (checkRole(req.body.pass) !== 'main') return res.json({ ok: false });
   if (req.body.creator !== undefined) aiConfig.creator = String(req.body.creator).slice(0, 40);
   if (req.body.creatorAge !== undefined) aiConfig.creatorAge = String(req.body.creatorAge).slice(0, 20);
   if (req.body.creatorClass !== undefined) aiConfig.creatorClass = String(req.body.creatorClass).slice(0, 60);
@@ -82,25 +102,11 @@ app.post('/admin/save', (req, res) => {
   if (req.body.bannedWords !== undefined) aiConfig.bannedWords = String(req.body.bannedWords).slice(0, 500);
   if (req.body.maintenanceMode !== undefined) aiConfig.maintenanceMode = Boolean(req.body.maintenanceMode);
   if (req.body.maintenanceMsg !== undefined) aiConfig.maintenanceMsg = String(req.body.maintenanceMsg).slice(0, 300);
+  if (req.body.subAdminEnabled !== undefined) aiConfig.subAdminEnabled = Boolean(req.body.subAdminEnabled);
+  if (req.body.subAdminName !== undefined) aiConfig.subAdminName = String(req.body.subAdminName).trim().slice(0, 30) || 'Admin Phụ';
+  if (req.body.subAdminPass !== undefined && String(req.body.subAdminPass).trim()) aiConfig.subAdminPass = String(req.body.subAdminPass).trim().slice(0, 40);
   if (req.body.clearLogs) { aiConfig.recentLogs = []; aiConfig.totalAsks = 0; aiConfig.totalLatency = 0; }
   res.json({ ok: true });
-});
-
-app.post('/admin/eval', async (req, res) => {
-  if (req.body.pass !== ADMIN_PASS || !API_KEYS.length) return res.json({ ok: false });
-  const t0 = Date.now();
-  const tests = [
-    { q: 'Tính: 25 * 4 + 15 = ? (Chỉ ghi số)', ok: a => a.includes('115') },
-    { q: 'Thủ đô Việt Nam? (Chỉ ghi 2 chữ)', ok: a => /hà nội/i.test(a) },
-    { q: 'Từ nào đúng: "long lanh" hay "lành lanh"?', ok: a => /long lanh/i.test(a) },
-    { q: 'Từ khóa khai báo hằng số trong JS?', ok: a => /const/i.test(a) }
-  ];
-  let passed = 0;
-  for (const t of tests) {
-    const r = await callGemini(API_KEYS[0], 'gemini-3.5-flash-lite', 'Trả lời cực ngắn.', [{ role: 'user', parts: [{ text: t.q }] }], 0.1, 0.9, 32, false);
-    if (r.ok && t.ok(r.reply)) passed++;
-  }
-  res.json({ ok: true, score: Math.round((passed / tests.length) * 100), passed, total: tests.length, ms: Date.now() - t0 });
 });
 
 app.post('/ask', async (req, res) => {
@@ -125,7 +131,7 @@ app.post('/ask', async (req, res) => {
   aiConfig.totalAsks++;
   const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-  const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, và ngày ra đời đầu tiên của Nova AI là ngày 21/12/2026.)`;
+  const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, ngày thành lập đầu tiên là 21/12/2026.)`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45, topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const needSearch = /(tin tức|mới nhất|hôm nay|thời tiết|giá vàng|tỷ giá|2026|2027)/i.test(lastText);
   const defaultModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.0-flash'];
@@ -146,7 +152,4 @@ app.post('/ask', async (req, res) => {
     res.json({ reply: result.reply, debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok } });
   } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
 });
-app.listen(process.env.PORT || 4000, () => console.log('NOVA AI SUB-ADMIN FIXED 21:35:15'));
-
-
-
+app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER READY'));
