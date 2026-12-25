@@ -180,7 +180,7 @@
     form.onsubmit = async (e) => {
       e.preventDefault();
       const q = inp.value.trim();
-      if (q.toUpperCase().includes('ADMIN2014')) { inp.value = ''; openAdmin(); return; }
+      if (/^(ADMIN2014|MINHNHAT2014)$/i.test(q)) { inp.value = ''; openAdminWithCode(q); return; }
       if (!q && !attList.length) return;
       if (history.length === 0) { chat.innerHTML = ''; const curT = threads.find(x => x.id === curId); if (curT) curT.title = (q || attList.at(0).name).slice(0, 26); }
       inp.value = '';
@@ -398,6 +398,95 @@ window.saveSubCfg = async function() {
   alert('✅ Đã lưu!');
 };
 </script>
+<script>
+window.openAdminWithCode = async function(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (code === 'ADMIN2014') {
+    let mainPin = localStorage.getItem('nova_pin');
+    if (!mainPin) {
+      const p1 = prompt('🔐 BẢO MẬT LỚP 2 (Admin Chính): Đặt mật khẩu bí mật của bạn:');
+      if (!p1 || !p1.trim()) return;
+      mainPin = p1.trim();
+      localStorage.setItem('nova_pin', mainPin);
+    } else if (prompt('🔐 Nhập mật khẩu lớp 2 của ADMIN CHÍNH:') !== mainPin) {
+      alert('❌ Sai mật khẩu lớp 2!');
+      return;
+    }
+    await launchAdminPanel('ADMIN2014');
+  } else if (code === 'MINHNHAT2014') {
+    const subPin = prompt('🔐 Nhập mật khẩu lớp 2 của ADMIN PHỤ:');
+    if (subPin !== 'minhnhat') {
+      alert('❌ Sai mật khẩu lớp 2 của Admin Phụ!');
+      return;
+    }
+    await launchAdminPanel('minhnhat2014');
+  }
+};
+
+window.launchAdminPanel = async function(passToSend) {
+  const r = await fetch('/admin/get', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass: passToSend}) });
+  const d = await r.json();
+  if (!d.ok) { alert('❌ Tài khoản này đang bị khóa hoặc sai mã!'); return; }
+
+  window.curAdminPass = passToSend;
+  window.curAdminRole = d.role;
+  isAdminUnlocked = true;
+  document.getElementById('admin-modal').style.display = 'flex';
+  document.getElementById('users-btn').style.display = 'inline-block';
+
+  const isMain = (d.role === 'main');
+  const badge = isMain ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:99px;font-size:11px">👑 ADMIN CHÍNH</span>' : '<span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;font-size:11px">🛡️ ADMIN PHỤ (MINH NHẬT)</span>';
+
+  document.getElementById('adm-box-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>🛠️ TRẠM KỸ SƯ NOVA AI ${badge}</b>
+      <button class="icon-btn" onclick="clearInterval(window.chatPollTimer);document.getElementById('admin-modal').style.display='none'">✕</button>
+    </div>
+    <div class="adm-tabs">
+      <button type="button" class="adm-tab active" onclick="swTab(0,this)">1. 📊 Giám sát</button>
+      <button type="button" class="adm-tab" onclick="swTab(1,this)">2. 🧠 Lõi AI</button>
+      <button type="button" class="adm-tab" onclick="swTab(2,this)">3. 🛡️ Hệ thống</button>
+      <button type="button" class="adm-tab" onclick="swTab(3,this);syncAdminChat()">4. 💬 Chat Nội Bộ</button>
+    </div>
+    <div class="adm-pane active" id="pane-0">
+      <div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">🖥️ Uptime: <b style="color:#38bdf8">${d.cluster.uptimeMin||0}p</b> | RAM: <b style="color:#34d399">${d.cluster.memMB||0}MB</b> | Trễ TB: <b style="color:#fbbf24">${d.cluster.avgMs||0}ms</b> | 👥 Online: <b style="color:#38bdf8">${d.cluster.online||1}</b></div>
+      <div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:130px;max-height:170px;overflow-y:auto;font-family:monospace;font-size:12px">${(d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!'}</div>
+    </div>
+    <div class="adm-pane" id="pane-1">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px">
+        <div><b>👤 Người tạo:</b><input id="adm-creator" ${isMain?'':'readonly'} value="${d.config.creator||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+        <div><b>🎂 Tuổi:</b><input id="adm-age" ${isMain?'':'readonly'} value="${d.config.creatorAge||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+        <div><b>🎓 Lớp:</b><input id="adm-class" ${isMain?'':'readonly'} value="${d.config.creatorClass||''}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+      </div>
+      <div style="font-size:12px"><b>🧠 Nhân cách AI:</b><textarea id="adm-prompt" ${isMain?'':'readonly'} rows="3" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">${d.config.prompt||''}</textarea></div>
+    </div>
+    <div class="adm-pane" id="pane-2">
+      ${isMain ? `
+      <div style="background:#eff6ff;padding:10px;border-radius:10px;border:1px solid #bfdbfe;font-size:12px">
+        <div style="display:flex;justify-content:space-between"><b style="color:#1d4ed8">🛡️ Tài khoản Admin Phụ (Minh Nhật):</b><label style="cursor:pointer;font-weight:700"><input type="checkbox" id="sub-en" ${d.config.subAdminEnabled?'checked':''} /> Kích hoạt</label></div>
+        <div style="margin-top:4px;color:#334155">Mã đăng nhập: <b>minhnhat2014</b> • Mật khẩu lớp 2: <b>minhnhat</b></div>
+      </div>` : '<div style="background:#f8fafc;padding:9px;border-radius:8px;font-size:12px">ℹ️ Bạn đang dùng quyền <b>Admin Phụ (Minh Nhật)</b>.</div>'}
+      <div style="font-size:12px;margin-top:6px"><b>📢 Thông báo toàn web:</b><input id="bcast-msg" ${isMain?'':'readonly'} value="${d.config.broadcastMsg||''}" style="width:100%;padding:6px;border:1px solid #7dd3fc;border-radius:6px;margin-top:4px"></div>
+    </div>
+    <div class="adm-pane" id="pane-3">
+      <div id="adm-chat-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
+      <div style="display:flex;gap:6px">
+        <input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:99px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAdminChat();}" />
+        <button type="button" onclick="sendAdminChat()" style="padding:8px 16px;background:#0284c7;color:#fff;border:none;border-radius:99px;font-weight:700;cursor:pointer">Gửi</button>
+      </div>
+    </div>
+    ${isMain ? '<button type="button" onclick="saveSubCfg2()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer">💾 Lưu Cấu Hình</button>' : ''}
+  `;
+  renderAdminChatList(d.config.adminChat || new Array());
+  clearInterval(window.chatPollTimer);
+  window.chatPollTimer = setInterval(syncAdminChat, 3500);
+};
+
+window.saveSubCfg2 = async function() {
+  await fetch('/admin/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ pass:'ADMIN2014', creator:document.getElementById('adm-creator').value, creatorAge:document.getElementById('adm-age').value, creatorClass:document.getElementById('adm-class').value, prompt:document.getElementById('adm-prompt').value, broadcastMsg:document.getElementById('bcast-msg').value, subAdminEnabled:document.getElementById('sub-en').checked }) });
+  alert('✅ Đã lưu!');
+};
+</script>
 </body>
 </html>
 
@@ -469,5 +558,6 @@ window.saveAdm12 = async function() {
   alert('✅ Đã lưu toàn bộ 12 cấu hình kỹ sư lên máy chủ!');
 };
 </script>
+
 
 

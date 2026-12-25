@@ -148,3 +148,4 @@ app.post('/ask', async (req, res) => {
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI 12-TOOLS PRO READY'));
 
+
