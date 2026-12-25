@@ -166,9 +166,9 @@
       }
     }
     function onFiles(el) { Array.from(el.files || new Array()).forEach(handleSingleFile); el.value = ''; }
-    inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); } });
+    inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); }
 
-                
+
 
     function buildTrace(dbg) {
       if (!debugOn || !dbg) return '';
@@ -406,6 +406,9 @@ window.saveAdminPro = async function() {
 </script>
 </body>
 </html>
+
+
+
 
 
 

@@ -169,11 +169,7 @@ app.post('/ask', async (req, res) => {
     await new Promise(r => setTimeout(r, 800));
     result = await requestGeminiModel('gemini-3.5-flash-lite', sysText, recentHistory, temp, topP, maxTokens);
   }
-  if (result.ok && result.reply && result.reply.length > 20 && !/[.!?:)"'\]\d\w\u00C0-\u1EF9]$/.test(result.reply.trim())) {
-    const contHist = [...recentHistory, { role: 'model', parts: [{ text: result.reply }] }, { role: 'user', parts: [{ text: 'Hãy viết tiếp ngay từ chỗ đang dở ở trên cho đến hết câu trả lời.' }] }];
-    const part2 = await requestGeminiModel('gemini-3.5-flash-lite', sysText, contHist, temp, topP, maxTokens);
-    if (part2.ok && part2.reply) result.reply += ' ' + part2.reply.trim();
-  }
+  
 
   const ms = Date.now() - t0;
   aiConfig.totalLatency += ms;
@@ -188,6 +184,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI ADMIN PRO V2 READY'));
+
 
 
 
