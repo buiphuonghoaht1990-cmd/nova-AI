@@ -1,40 +1,233 @@
-﻿
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%230284c7%22/><path d=%22M50 18 L58 42 L82 50 L58 58 L50 82 L42 58 L18 50 L42 42 Z%22 fill=%22%23ffffff%22/></svg>" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+    body{background:#fff;color:#111827;display:flex;height:100vh;overflow:hidden}
+    #sidebar{width:260px;background:#f8fafc;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;padding:12px;flex-shrink:0}
+    #sidebar.closed{width:0;padding:0;overflow:hidden;border:none}
+    .sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:14px;text-align:left}
+    .sb-btn:hover{background:#e2e8f0}
+    .sb-label{font-size:12px;color:#64748b;font-weight:700;margin:14px 0 6px 10px}
+    .thread-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#334155;margin-bottom:3px}
+    .thread-item:hover,.thread-item.active{background:#e2e8f0;font-weight:700;color:#0f172a}
+    .main{flex:1;display:flex;flex-direction:column;height:100vh;min-width:0}
+    header{padding:12px 18px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center}
+    .icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f1f5f9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:820px;width:100%;margin:0 auto}
+    .msg{padding:12px 16px;border-radius:16px;max-width:84%;line-height:1.6;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+    .user{background:#e0f2fe;color:#0f172a;border:1px solid #bae6fd;align-self:flex-end}
+    .ai{background:#fff;align-self:flex-start;width:100%}
+    .ai a{display:inline-block;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:6px;text-decoration:none;font-weight:700}
+    .gray-code{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:14px;margin:12px 0;overflow:hidden;color:#0f172a;font-family:Consolas,monospace;font-size:13.5px}
+    .gray-code pre{padding:14px 16px;overflow-x:auto;margin:0;line-height:1.55;white-space:pre;color:#0f172a;background:#f1f5f9}
+    .gray-foot{background:#e2e8f0;border-top:1px solid #cbd5e1;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-family:Arial,sans-serif;font-size:12.5px;color:#334155}
+    .gray-copy{background:#fff;border:1px solid #cbd5e1;cursor:pointer;font-size:13px;color:#0f172a;padding:4px 10px;border-radius:7px;font-weight:700}
+    .inline-code{background:#e2e8f0;color:#0f172a;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:13.5px}
+    @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+    @keyframes glowSweep{0%{--ang:0deg;opacity:1}85%{--ang:360deg;opacity:1}100%{--ang:360deg;opacity:0}}
+    .welcome-wrap{margin:auto;position:relative;padding:3px;border-radius:18px;display:inline-block}
+    .welcome-wrap::before{content:'';position:absolute;inset:0;border-radius:18px;padding:3px;background:conic-gradient(from var(--ang),transparent 65%,#38bdf8,#818cf8,#0284c7,transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:glowSweep 1.6s ease-out forwards;pointer-events:none}
+    .welcome-box{padding:16px 28px;border-radius:15px;background:#fff;color:#0f172a;font-size:24px;font-weight:700;text-align:center}
+    @keyframes spinRing{to{transform:rotate(360deg)}}
+    @keyframes dotBounce{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1.15);opacity:1}}
+    .think-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#f8fafc;border:1px solid #e2e8f0}
+    .think-ring{width:22px;height:22px;border-radius:50%;border:2.5px solid transparent;border-top-color:#0284c7;border-right-color:#818cf8;border-bottom-color:#38bdf8;animation:spinRing .85s linear infinite}
+    .think-dots{display:inline-flex;gap:5px;align-items:center}
+    .think-dots span{width:7px;height:7px;border-radius:50%;background:#0284c7;animation:dotBounce 1.2s infinite ease-in-out}
+    .think-dots span:nth-child(2){animation-delay:.2s;background:#6366f1}
+    .think-dots span:nth-child(3){animation-delay:.4s;background:#38bdf8}
+    .bar-wrap{position:relative;max-width:820px;width:95%;margin:10px auto 16px}
+    .bar{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:26px;padding:6px 10px;width:100%}
+    .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none}
+    .plus-pill{height:36px;padding:0 14px;border-radius:99px;border:none;background:#f1f5f9;color:#0f172a;font-size:20px;cursor:pointer}
+    #plus-menu{display:none;position:absolute;bottom:56px;left:0;width:220px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.12);padding:8px;z-index:30}
+    .pm-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:14px;text-align:left}
+    .pm-item:hover{background:#f1f5f9}
+    #att-box{display:none;align-items:center;gap:8px;background:#f8fafc;padding:6px 10px;border-radius:10px;border:1px solid #cbd5e1;width:fit-content;margin-bottom:8px;flex-wrap:wrap}
+    .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;justify-content:center;align-items:center;padding:16px}
+    .modal-box{background:#fff;border-radius:16px;padding:18px;width:720px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+    .adm-tabs{display:flex;gap:6px;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+    .adm-tab{padding:6px 12px;border-radius:8px;border:none;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+    .adm-tab.active{background:#0284c7;color:#fff}
+    .adm-pane{display:none;flex-direction:column;gap:10px}
+    .adm-pane.active{display:flex}
+    .preset-chip{padding:4px 9px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <b style="font-size:18px;color:#0284c7;cursor:pointer;margin-bottom:10px" onclick="newThread()">✨ Nova AI</b>
+    <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
+    <div class="sb-label">Gần đây</div>
+    <div id="thread-list" style="flex:1;overflow-y:auto"></div>
+  </aside>
+  <div class="main">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
+        <b>Nova AI</b>
+      </div>
+      <button id="users-btn" onclick="alert('👥 Online: ' + curOnline + ' | Tổng: ' + curTotal)" style="display:none;padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;font-weight:700;cursor:pointer">👥 <span id="u-online">1</span> đang dùng</button>
+    </header>
+    <div id="chat"></div>
+    <div class="bar-wrap" onclick="event.stopPropagation()">
+      <div id="plus-menu">
+        <button type="button" class="pm-item" onclick="pickFile('image/*')">🖼️ Thêm hình ảnh</button>
+        <button type="button" class="pm-item" onclick="pickFile('.txt,.js,.html,.css,.json,.csv,.md,.py,.xml,.log')">📎 Thêm tệp</button>
+        <button type="button" class="pm-item" onclick="document.getElementById('plus-menu').style.display='none';inp.value='Hãy tạo cho tôi một bức ảnh về: ';inp.focus()">🎨 Tạo hình ảnh</button>
+      </div>
+      <div id="att-box"></div>
+      <form class="bar" id="form">
+        <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)" />
+        <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
+        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
+        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+      </form>
+    </div>
+  </div>
+  <div class="modal" id="admin-modal"><div class="modal-box" id="adm-box-body"></div></div>
+  <script>
+    const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
+    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]').filter(t => t && Array.isArray(t.history) && t.history.length > 0);
+    let curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.75, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1, isAdminUnlocked = false;
 
+    const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
+    sessionStorage.setItem('nova_sid', mySid);
+    setInterval(async () => { try { const r = await fetch('/ping', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sid:mySid}) }); const d = await r.json(); if (d.online) { curOnline = d.online; curTotal = d.total; document.getElementById('u-online').textContent = curOnline; } } catch(e){} }, 10000);
+
+    document.addEventListener('click', () => { const m = document.getElementById('plus-menu'); if (m) m.style.display = 'none'; });
+    function pickFile(acc) { document.getElementById('plus-menu').style.display = 'none'; const f = document.getElementById('f-inp'); f.accept = acc; f.value = ''; f.click(); }
+    function clearAtt() { attList = new Array(); document.getElementById('f-inp').value = ''; renderAttBox(); }
+    function removeAtt(i) { attList.splice(i, 1); renderAttBox(); }
+    function renderAttBox() {
+      const b = document.getElementById('att-box');
+      if (!attList.length) { b.style.display = 'none'; b.innerHTML = ''; return; }
+      b.style.display = 'flex';
+      b.innerHTML = attList.map((it, i) => '<div style="display:inline-flex;align-items:center;gap:6px;background:#fff;padding:5px 9px;border-radius:8px;border:1px solid #cbd5e1"><span style="font-size:12px;font-weight:700">' + (it.type==='img'?'🖼️ ':'📎 ') + it.name + '</span><button type="button" onclick="removeAtt(' + i + ')" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">✕</button></div>').join('');
+    }
+    function handleSingleFile(file) {
+      const r = new FileReader();
+      if (file.type.startsWith('image/')) {
+        r.onload = () => { const im = new Image(); im.onload = () => { let w = im.width, h = im.height; if (w > 1024) { h = Math.round(h*(1024/w)); w = 1024; } const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im,0,0,w,h); const u = cv.toDataURL('image/jpeg', 0.8); attList.push({ type:'img', url:u, mime:'image/jpeg', b64:u.split(',').at(1), name:file.name || 'anh.jpg' }); renderAttBox(); }; im.src = r.result; };
+        r.readAsDataURL(file);
+      } else {
+        r.onload = () => { let txt = String(r.result || ''); if (/\.html?$/i.test(file.name)) { const d = document.createElement('div'); d.innerHTML = txt.replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,''); txt = (d.textContent || txt).replace(/\s+/g,' ').trim(); } attList.push({ type:'file', text:txt.slice(0, 120000), name:file.name }); renderAttBox(); };
+        r.readAsText(file);
+      }
+    }
+    function onFiles(el) { Array.from(el.files || new Array()).forEach(handleSingleFile); el.value = ''; }
+    inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); } });
     function fmt(t) {
       let rawText = String(t || '').replace(/<thought>[\s\(\S\)]*?<\/thought>/gi, '').replace(/<thought>[\s\(\S\)]*\$/gi, '').trim();
       const bt = String.fromCharCode(96, 96, 96);
       const matches = rawText.match(/```/g);
       if (matches && matches.length % 2 === 1) rawText += '\n' + bt;
-
       const blocks = new Array();
-      let s = rawText.replace(/\r\n/g, '\n');
-      let st = s.indexOf(bt);
+      let s = rawText.replace(/\r\n/g, '\n'), st = s.indexOf(bt);
       while (st !== -1) {
-        let en = s.indexOf(bt, st + 3);
-        if (en === -1) break;
-        let raw = s.slice(st + 3, en);
-        let nl = raw.indexOf('\n');
-        let code = nl !== -1 ? raw.slice(nl + 1) : raw;
+        let en = s.indexOf(bt, st + 3); if (en === -1) break;
+        let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
         let safe = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button></div></div>');
-        s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3);
-        st = s.indexOf(bt);
+        s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
-      s = s.replace(/\uFFFD+/g, ' - ').replace(/\$\$/g, '').replace(/\$/g, '')
-           .replace(/\\sqrt\{([^{}]+)\}/g, '√$1').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
-           .replace(/\\text\{([^{}]+)\}/g, '$1').replace(/\\\{/g, '{').replace(/\\\}/g, '}')
-           .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·')
-           .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-           .replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>')
-           .replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>')
-           .replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">')
-           .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
-           .replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
-      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
-      return s;
+      s = s.replace(/\uFFFD+/g, ' - ').replace(/\$\$/g, '').replace(/\$/g, '').replace(/\\sqrt\{([^{}]+)\}/g, '√$1').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\text\{([^{}]+)\}/g, '$1').replace(/\\\{/g, '{').replace(/\\\}/g, '}').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
+      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return s;
     }
 
-    
+    function buildTrace(dbg) {
+      if (!debugOn || !dbg) return '';
+      return '<div style="margin-top:10px;padding:7px 12px;background:#0f172a;color:#e2e8f0;border-radius:10px;font-size:12px;font-family:monospace">⚡ Độ trễ: <b style="color:#fbbf24">' + (dbg.latency||0) + 'ms</b> | 📥 Input: <b style="color:#38bdf8">' + (dbg.inTok||0) + ' tok</b> | 📤 Output: <b style="color:#34d399">' + (dbg.outTok||0) + ' tok</b> | 🧠 Model: <b style="color:#f472b6">' + (dbg.model||'') + '</b></div>';
+    }
+
+    function saveThreads() {
+      try { const slim = threads.filter(t => t.history && t.history.length > 0).map(t => ({ id:t.id, title:t.title, history:t.history.map(m => ({ role:m.role, parts:(m.parts||new Array()).map(p => p.inlineData ? {text:'[Hình ảnh]'} : p) })) })); localStorage.setItem('nova_threads', JSON.stringify(slim)); } catch(e){} renderThreads();
+    }
+    function renderThreads() {
+      const box = document.getElementById('thread-list'); box.innerHTML = '';
+      threads.forEach(t => { const d = document.createElement('div'); d.className = 'thread-item' + (t.id === curId ? ' active' : ''); d.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t.title + '</span><span onclick="delThread(event,\'' + t.id + '\')" style="color:#94a3b8;padding-left:6px">✕</span>'; d.onclick = () => loadThread(t.id); box.appendChild(d); });
+    }
+    function loadThread(id) {
+      curId = id; const t = threads.find(x => x.id === id); if (!t) return;
+      history = [...(t.history || new Array())]; chat.innerHTML = '';
+      if (!history.length) chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
+      else history.forEach(m => { const txt = (m.parts||new Array()).map(p => p.text||'').join('\n'); const div = document.createElement('div'); div.className = 'msg ' + (m.role==='user'?'user':'ai'); if (m.role==='user') div.textContent = txt.slice(0, 300); else div.innerHTML = fmt(txt); chat.appendChild(div); });
+      renderThreads(); setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
+    }
+    function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) { if (threads.length) loadThread(threads.at(0).id); else newThread(); } saveThreads(); }
+    function newThread() {
+      const curT = threads.find(x => x.id === curId);
+      if (curT && (!curT.history || !curT.history.length)) { chat.innerHTML = ''; void chat.offsetWidth; chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>'; return; }
+      curId = 't_' + Date.now(); history = new Array(); threads.unshift({ id:curId, title:'Cuộc trò chuyện mới', history }); renderThreads();
+      chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
+    }
+    async function openAdmin() {
+      let pin = localStorage.getItem('nova_pin');
+      if (!pin) { const p1 = prompt('🔐 BẢO MẬT LỚP 2: Đặt mật khẩu bí mật:'); if (!p1) return; localStorage.setItem('nova_pin', p1.trim()); }
+      else if (prompt('🔐 Nhập mật khẩu lớp 2:') !== pin) { alert('❌ Sai mật khẩu!'); return; }
+      isAdminUnlocked = true; document.getElementById('admin-modal').style.display = 'flex'; document.getElementById('users-btn').style.display = 'inline-block';
+      const r = await fetch('/admin/get', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:'ADMIN2014'}) });
+      const d = await r.json(); if (!d.ok) return;
+      document.getElementById('adm-box-body').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🛠️ NOVA AI — TRẠM KỸ SƯ PRO v2.0</b><button class="icon-btn" onclick="document.getElementById(\'admin-modal\').style.display=\'none\'">✕</button></div><div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">🖥️ Uptime: <b style="color:#38bdf8">' + (d.cluster.uptimeMin||0) + 'p</b> | RAM: <b style="color:#34d399">' + (d.cluster.memMB||0) + 'MB</b> | Trễ TB: <b style="color:#fbbf24">' + (d.cluster.avgMs||0) + 'ms</b> | Hỏi: <b style="color:#f472b6">' + (d.config.totalAsks||0) + '</b> | 👥 Online: <b style="color:#38bdf8">' + (d.cluster.online||1) + '</b></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px"><div><b>🌡️ Temp: ' + pgTemp + '</b><input type="range" min="0" max="1.5" step="0.05" value="' + pgTemp + '" style="width:100%" oninput="pgTemp=parseFloat(this.value)" /></div><div><b>🎯 Top-P: ' + pgTopP + '</b><input type="range" min="0.1" max="1" step="0.05" value="' + pgTopP + '" style="width:100%" oninput="pgTopP=parseFloat(this.value)" /></div><div><b>📏 MaxTok: ' + pgMaxTokens + '</b><input type="range" min="512" max="8192" step="512" value="' + pgMaxTokens + '" style="width:100%" oninput="pgMaxTokens=parseInt(this.value)" /></div></div><div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px"><div><b>👤 Người tạo:</b><input id="adm-creator" value="' + (d.config.creator||'') + '" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div><div><b>🎂 Tuổi:</b><input id="adm-age" value="' + (d.config.creatorAge||'') + '" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div><div><b>🎓 Lớp:</b><input id="adm-class" value="' + (d.config.creatorClass||'') + '" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px" /></div></div><div style="font-size:12px"><b>🧠 Lời dặn hệ thống:</b><textarea id="adm-prompt" rows="2" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px">' + (d.config.prompt||'') + '</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px"><button type="button" onclick="const p=prompt(\'Đặt MK lớp 2 mới:\');if(p&&p.trim()){localStorage.setItem(\'nova_pin\',p.trim());alert(\'✅ Đã đổi!\');}" style="padding:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">🔑 Đổi MK Lớp 2</button><button type="button" onclick="fetch(\'/admin/save\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({pass:\'ADMIN2014\',clearLogs:true})});document.getElementById(\'adm-logs\').innerHTML=\'✅ Đã xóa!\'" style="padding:8px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">🧹 Xóa Logs</button><button type="button" onclick="saveAdm()" style="padding:8px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">💾 Lưu cấu hình</button></div><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:80px;max-height:130px;overflow-y:auto;font-family:monospace;font-size:12px">' + ((d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!') + '</div>';
+    }
+    async function saveAdm() { await fetch('/admin/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ pass:'ADMIN2014', creator:document.getElementById('adm-creator').value, creatorAge:document.getElementById('adm-age').value, creatorClass:document.getElementById('adm-class').value, prompt:document.getElementById('adm-prompt').value }) }); alert('✅ Đã lưu!'); }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const q = inp.value.trim();
+      if (q.toUpperCase().includes('ADMIN2014')) { inp.value = ''; openAdmin(); return; }
+      if (!q && !attList.length) return;
+      if (history.length === 0) { chat.innerHTML = ''; const curT = threads.find(x => x.id === curId); if (curT) curT.title = (q || attList.at(0).name).slice(0, 26); }
+      inp.value = '';
+
+      const uDiv = document.createElement('div'); uDiv.className = 'msg user';
+      const parts = new Array();
+      attList.forEach(it => {
+        if (it.type === 'img') { parts.push({ inlineData:{ mimeType:it.mime, data:it.b64 } }); uDiv.innerHTML += '<img src="' + it.url + '" style="max-width:220px;border-radius:10px;display:block;margin-bottom:6px" />'; }
+        else { parts.push({ text:'=== TỆP: ' + it.name + ' ===\n' + it.text + '\n=== HẾT TỆP ===\n\n' }); uDiv.innerHTML += '<div style="font-size:12px;font-weight:700;margin-bottom:4px">📎 ' + it.name + '</div>'; }
+      });
+      uDiv.appendChild(document.createTextNode(q || ('Đã gửi ' + attList.length + ' tệp đính kèm')));
+      chat.appendChild(uDiv);
+      parts.push({ text: q || 'Hãy phân tích đầy đủ nội dung đính kèm trên.' });
+      history.push({ role:'user', parts });
+      clearAtt();
+
+      const wait = document.createElement('div'); wait.className = 'msg ai';
+      wait.innerHTML = '<div class="think-pill"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div></div>';
+      chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:true, isAdmin:isAdminUnlocked }) });
+        const d = await r.json();
+        if (String(d.reply || '').startsWith('⏳ Máy chủ AI')) { history.pop(); wait.innerHTML = fmt(d.reply); return; }
+        history.push({ role:'model', parts:new Array({ text:d.reply }) });
+        const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); }
+
+        const cleanReply = String(d.reply || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').replace(/<thought>[\s\S]*$/gi, '').trim();
+        const words = cleanReply.split(/(\s+)/);
+        let idx = 0, current = '', userScrolledUp = false;
+        const step = words.length > 220 ? 4 : 2;
+        const onWheel = () => { userScrolledUp = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) > 80; };
+        chat.addEventListener('wheel', onWheel, { passive: true });
+        const timer = setInterval(() => {
+          for (let k = 0; k < step && idx < words.length; k++, idx++) current += words[idx];
+          if (idx >= words.length) {
+            clearInterval(timer); chat.removeEventListener('wheel', onWheel);
+            wait.innerHTML = fmt(cleanReply) + buildTrace(d.debug);
+          } else {
+            wait.textContent = current + ' ▍';
+          }
+          if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+        }, 22);
+      } catch (err) { history.pop(); wait.textContent = '❌ Lỗi kết nối mạng!'; }
+    };
+
+    newThread();
   </script>
 </body>
 </html>
