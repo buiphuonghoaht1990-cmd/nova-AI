@@ -51,7 +51,7 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
     const apiReq = https.request({
       hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
       path: `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey),
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+      method: 'POST', timeout: 15000, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
     }, (apiRes) => {
       let raw = ''; apiRes.on('data', c => raw += c);
       apiRes.on('end', () => {
@@ -62,7 +62,7 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
         } catch (e) { resolve({ ok: false, err: 'Lỗi đọc dữ liệu AI.' }); }
       });
     });
-    apiReq.on('error', e => resolve({ ok: false, err: e.message })); apiReq.write(payload); apiReq.end();
+    apiReq.on('timeout', () => { apiReq.destroy(); resolve({ ok: false, err: 'Timeout' }); }); apiReq.on('error', e => resolve({ ok: false, err: e.message })); apiReq.write(payload); apiReq.end();
   });
 }
 
@@ -134,7 +134,7 @@ app.post('/ask', async (req, res) => {
   const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, ngày thành lập đầu tiên là 21/12/2026.)`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45, topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const needSearch = /(tin tức|mới nhất|hôm nay|thời tiết|giá vàng|tỷ giá|2026|2027)/i.test(lastText);
-  const defaultModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.0-flash'];
+  const defaultModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
   const models = aiConfig.preferredModel !== 'auto' ? [aiConfig.preferredModel, ...defaultModels.filter(x => x !== aiConfig.preferredModel)] : defaultModels;
   let result = { ok: false };
   for (const key of API_KEYS) {
@@ -177,3 +177,4 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
