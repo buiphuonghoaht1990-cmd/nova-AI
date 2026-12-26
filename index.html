@@ -527,6 +527,51 @@ window.openAdminWithCode = async function(rawCode) {
   }
 };
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const f = document.getElementById('form');
+  const i = document.getElementById('inp');
+  const c = document.getElementById('chat');
+  if (!f || !i || !c) return;
+
+  f.addEventListener('submit', async (e) => {
+    const q = i.value.trim();
+    if (/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh/i.test(q)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const topic = q.replace(/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh( về)?:?\s*/i, '').trim() || q;
+      i.value = '';
+      if (typeof history !== 'undefined' && history.length === 0) c.innerHTML = '';
+
+      const uDiv = document.createElement('div');
+      uDiv.className = 'msg user';
+      uDiv.textContent = q;
+      c.appendChild(uDiv);
+
+      const wait = document.createElement('div');
+      wait.className = 'msg ai';
+      wait.innerHTML = (typeof window.getSeasonLoaderHtml === 'function')
+        ? window.getSeasonLoaderHtml('Đang vẽ tranh AI...')
+        : '<div class="think-pill"><div class="think-ring"></div><span style="font-size:13px;font-weight:700">Đang vẽ tranh AI...</span></div>';
+      c.appendChild(wait);
+      c.scrollTop = c.scrollHeight;
+
+      const imgUrl = 'https://image.' + 'pollinations.ai/prompt/' + encodeURIComponent(topic + ', cute, high quality, detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Date.now();
+      const im = new Image();
+      im.onload = () => {
+        wait.innerHTML = '🎨 Đây là bức ảnh <b>' + topic.replace(/</g,'&lt;') + '</b> tôi vừa vẽ cho bạn:<br><br>'
+          + '<img src="' + imgUrl + '" style="max-width:340px;border-radius:14px;border:1px solid #cbd5e1;display:block;margin-bottom:8px" />'
+          + '<a href="' + imgUrl + '" target="_blank" download="nova-ai.jpg">⬇️ Mở & Tải ảnh chất lượng cao</a>';
+        c.scrollTop = c.scrollHeight;
+      };
+      im.onerror = () => {
+        wait.textContent = '❌ Máy chủ vẽ ảnh đang bận, bạn thử bấm gửi lại nhé!';
+      };
+      im.src = imgUrl;
+    }
+  }, true);
+});
+</script>
 </body>
 </html>
 
@@ -598,6 +643,7 @@ window.saveAdm12 = async function() {
   alert('✅ Đã lưu toàn bộ 12 cấu hình kỹ sư lên máy chủ!');
 };
 </script>
+
 
 
 
