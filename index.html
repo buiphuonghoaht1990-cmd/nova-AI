@@ -299,7 +299,7 @@
         chat.removeEventListener('wheel', onWheel);
         wait.innerHTML = doneHtml + buildTrace(d.debug);
         if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-      } catch (err) { history.pop(); wait.innerHTML = '⏳ Máy chủ Render đang thức dậy hoặc kết nối gián đoạn. Chi tiết: " + (err && err.message ? err.message : err) + "'; }
+      } catch (err) { history.pop(); wait.innerHTML = '⏳ Lỗi kết nối (' + (err && err.message ? err.message : 'Server') + '). Bạn bấm gửi lại nhé!'; }
     };
 
     newThread();
@@ -308,4 +308,5 @@
 </html>
 
 <!-- v163222 -->
+
 
