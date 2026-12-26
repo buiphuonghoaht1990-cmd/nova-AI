@@ -141,9 +141,27 @@ app.post('/ask', async (req, res) => {
     for (const m of models) {
       result = await callGemini(key, m, sysText, recentHistory, temp, topP, 8192, needSearch);
       if (!result.ok && needSearch) result = await callGemini(key, m, sysText, recentHistory, temp, topP, 8192, false);
-      if (result.ok) break;
+          if (result.ok) {
+      let fullReply = result.reply.trim();
+      if (!/[.!?:)"'\]\}>*`~]$/.test(fullReply) && fullReply.length > 15) {
+        const contHist = [...recentHistory, { role: 'model', parts: [{ text: fullReply }] }, { role: 'user', parts: [{ text: 'Viết tiếp nốt phần câu đang bị ngắt dở ở trên (chỉ viết phần còn thiếu, không lặp lại).' }] }];
+        const res2 = await callGemini(key, m, sysText, contHist, temp, topP, 8192, false);
+        if (res2.ok && res2.reply) fullReply += ' ' + res2.reply.trim();
+      }
+      result.reply = fullReply;
+      break;
     }
-    if (result.ok) break;
+    }
+        if (result.ok) {
+      let fullReply = result.reply.trim();
+      if (!/[.!?:)"'\]\}>*`~]$/.test(fullReply) && fullReply.length > 15) {
+        const contHist = [...recentHistory, { role: 'model', parts: [{ text: fullReply }] }, { role: 'user', parts: [{ text: 'Viết tiếp nốt phần câu đang bị ngắt dở ở trên (chỉ viết phần còn thiếu, không lặp lại).' }] }];
+        const res2 = await callGemini(key, m, sysText, contHist, temp, topP, 8192, false);
+        if (res2.ok && res2.reply) fullReply += ' ' + res2.reply.trim();
+      }
+      result.reply = fullReply;
+      break;
+    }
   }
   const ms = Date.now() - t0; aiConfig.totalLatency += ms;
   if (result.ok) {
@@ -153,6 +171,7 @@ app.post('/ask', async (req, res) => {
   } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER READY'));
+
 
 
 
