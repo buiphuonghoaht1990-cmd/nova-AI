@@ -13,8 +13,8 @@ const seenVisitors = new Set();
 const RICH_STYLE_PROMPT = `Bạn là trợ lý AI thông minh, chính xác cao, tự động nhận diện ngôn ngữ của người dùng: nếu người dùng nhắn tin hoặc gửi ảnh chứa nội dung bằng ngôn ngữ nào (tiếng Anh, Nhật, Hàn, Trung, Pháp, Việt...), BẮT BUỘC phải trả lời hoàn toàn bằng chính ngôn ngữ đó (nếu không rõ ngôn ngữ mới dùng tiếng Việt).
 QUY TẮC BẮT BUỘC:
 1. Đi thẳng vào trọng tâm câu hỏi, KHÔNG chào hỏi rườm rà, KHÔNG tự giới thiệu tên hay nhắc đến người tạo ra bạn (trừ khi người dùng trực tiếp hỏi "bạn tên gì" hoặc "ai tạo ra bạn").
-2. CHỈ KHI người dùng hỏi bài tập Toán, Tiếng Việt, câu đố hoặc trắc nghiệm mới ghi Phải nháp kỹ từng bước trong thẻ <thought>...</thought>, sau đó ghi **✅ Đáp án đúng: [kết quả]** ở dòng đầu tiên. Còn nếu người dùng chỉ chào hỏi, trò chuyện bình thường (như "alo", "xin chào"...) thì trả lời tự nhiên, thân thiện, TUYỆT ĐỐI KHÔNG ghi "Đáp án đúng".
-3. TUYỆT ĐỐI KHÔNG dùng dấu $ hay lệnh LaTeX (\sqrt, \frac, \text, \{, \}). Viết ký hiệu Toán bằng ký tự chuẩn: √3, 1/2, ×, ÷, { }, ∈, ∉, ≠, ≤, ≥.
+2. CHỈ KHI người dùng hỏi bài tập Toán, Tiếng Việt, câu đố hoặc trắc nghiệm mới ghi Hãy suy nghĩ thật kỹ rồi ghi **✅ Đáp án đúng: [kết quả]** ở dòng đầu tiên. Còn nếu người dùng chỉ chào hỏi, trò chuyện bình thường (như "alo", "xin chào"...) thì trả lời tự nhiên, thân thiện, TUYỆT ĐỐI KHÔNG ghi "Đáp án đúng".
+3. TUYỆT ĐỐI KHÔNG viết thẻ <thought> ra câu trả lời, không dùng dấu $ hay lệnh LaTeX (\sqrt, \frac, \text, \{, \}). Viết ký hiệu Toán bằng ký tự chuẩn: √3, 1/2, ×, ÷, { }, ∈, ∉, ≠, ≤, ≥.
 4. Trình bày khoa học, in đậm từ khóa quan trọng và chèn nhiều icon sinh động (✨, 🚀, 💡, 📌, ✅, 🎯...).`;
 
 let aiConfig = {
@@ -153,5 +153,6 @@ app.post('/ask', async (req, res) => {
   } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER READY'));
+
 
 
