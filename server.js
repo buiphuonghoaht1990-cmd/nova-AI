@@ -134,7 +134,7 @@ app.post('/ask', async (req, res) => {
   const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, ngày thành lập đầu tiên là 21/12/2026.)`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45, topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const needSearch = /(tin tức|mới nhất|hôm nay|thời tiết|giá vàng|tỷ giá|2026|2027)/i.test(lastText);
-  const defaultModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const defaultModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   const models = aiConfig.preferredModel !== 'auto' ? [aiConfig.preferredModel, ...defaultModels.filter(x => x !== aiConfig.preferredModel)] : defaultModels;
   let result = { ok: false };
   for (const key of API_KEYS) {
@@ -168,7 +168,7 @@ app.post('/ask', async (req, res) => {
     aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
     if (aiConfig.recentLogs.length > 30) aiConfig.recentLogs.pop();
     res.json({ reply: result.reply, debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok } });
-  } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Bạn hãy chờ 30 giây rồi gửi lại nhé!' });
+  } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Chi tiết từ Google: " + (result.err || "Kiểm tra lại GEMINI_API_KEY") + "' });
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER READY'));
 
@@ -177,4 +177,6 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
+
 
