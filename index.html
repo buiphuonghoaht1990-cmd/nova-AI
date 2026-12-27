@@ -310,10 +310,114 @@
 
     newThread();
   </script>
+<style>
+  #nova-bubble{position:fixed;bottom:24px;right:24px;width:62px;height:62px;border-radius:50%;cursor:grab;z-index:9999;box-shadow:0 8px 24px rgba(2,132,199,.45);border:3px solid #fff;background:#0284c7;transition:transform .18s;user-select:none}
+  #nova-bubble:hover{transform:scale(1.08)}
+  #nova-bubble:active{cursor:grabbing}
+  #nova-bubble img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
+  #nova-bubble .online-dot{position:absolute;bottom:1px;right:1px;width:15px;height:15px;background:#22c55e;border:2.5px solid #fff;border-radius:50%}
+  #nova-mini-win{display:none;position:fixed;bottom:98px;right:24px;width:350px;max-width:92vw;height:460px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(15,23,42,.22);border:1px solid #cbd5e1;z-index:9998;flex-direction:column;overflow:hidden}
+  .nm-hdr{background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+  .nm-body{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#f8fafc;font-size:13.5px}
+  .nm-msg{padding:8px 12px;border-radius:14px;max-width:84%;line-height:1.45;word-wrap:break-word}
+  .nm-u{background:#0284c7;color:#fff;align-self:flex-end}
+  .nm-a{background:#fff;color:#0f172a;border:1px solid #e2e8f0;align-self:flex-start}
+  .nm-bar{display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid #e2e8f0}
+  .nm-bar input{flex:1;border:1px solid #cbd5e1;border-radius:99px;padding:7px 12px;font-size:13px;outline:none}
+  .nm-bar button{background:#0284c7;color:#fff;border:none;border-radius:99px;padding:0 14px;font-weight:700;cursor:pointer}
+</style>
+
+<div id="nova-bubble" title="Bấm để mở bong bóng Nova AI (hoặc kéo thả)">
+  <img id="nova-ava-img" src="https://dicebear.com" alt="Nova AI" />
+  <span class="online-dot"></span>
+</div>
+
+<div id="nova-mini-win">
+  <div class="nm-hdr">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img id="nm-hdr-img" src="https://dicebear.com" style="width:26px;height:26px;border-radius:50%;border:1.5px solid #fff" />
+      <span>Nova AI Mini</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" onclick="changeBubbleAvatar()" title="Đổi ảnh bong bóng" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:12px">🖼️</button>
+      <button type="button" onclick="document.getElementById('nova-mini-win').style.display='none'" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-weight:700">—</button>
+    </div>
+  </div>
+  <div class="nm-body" id="nm-body">
+    <div class="nm-msg nm-a">✨ Xin chào! Bấm biểu tượng 🖼️ ở trên nếu bạn muốn đổi ảnh đại diện cho bong bóng này nhé!</div>
+  </div>
+  <form class="nm-bar" id="nm-form">
+    <input id="nm-inp" placeholder="Nhắn nhanh với Nova AI..." autocomplete="off" />
+    <button type="submit">Gửi</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const bub = document.getElementById('nova-bubble'), win = document.getElementById('nova-mini-win');
+  const savedAva = localStorage.getItem('nova_bubble_ava');
+  if (savedAva) { document.getElementById('nova-ava-img').src = savedAva; document.getElementById('nm-hdr-img').src = savedAva; }
+
+  window.changeBubbleAvatar = function() {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+    f.onchange = () => {
+      if (!f.files || !f.files[0]) return;
+      const r = new FileReader();
+      r.onload = () => {
+        localStorage.setItem('nova_bubble_ava', r.result);
+        document.getElementById('nova-ava-img').src = r.result;
+        document.getElementById('nm-hdr-img').src = r.result;
+      };
+      r.readAsDataURL(f.files[0]);
+    };
+    f.click();
+  };
+
+  let dragging = false, moved = false, ox = 0, oy = 0;
+  bub.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false;
+    ox = e.clientX - bub.getBoundingClientRect().left;
+    oy = e.clientY - bub.getBoundingClientRect().top;
+    bub.setPointerCapture(e.pointerId);
+  });
+  bub.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    moved = true;
+    const x = Math.max(8, Math.min(window.innerWidth - 70, e.clientX - ox));
+    const y = Math.max(8, Math.min(window.innerHeight - 70, e.clientY - oy));
+    bub.style.left = x + 'px'; bub.style.top = y + 'px';
+    bub.style.right = 'auto'; bub.style.bottom = 'auto';
+  });
+  bub.addEventListener('pointerup', () => {
+    dragging = false;
+    if (!moved) win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+  });
+
+  const nmForm = document.getElementById('nm-form'), nmInp = document.getElementById('nm-inp'), nmBody = document.getElementById('nm-body');
+  let miniHist = [];
+  nmForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const q = nmInp.value.trim(); if (!q) return;
+    nmInp.value = '';
+    nmBody.innerHTML += '<div class="nm-msg nm-u">' + q.replace(/</g,'&lt;') + '</div>';
+    miniHist.push({ role: 'user', parts: [{ text: q }] });
+    const w = document.createElement('div'); w.className = 'nm-msg nm-a'; w.textContent = '⏳ Đang trả lời...';
+    nmBody.appendChild(w); nmBody.scrollTop = nmBody.scrollHeight;
+    try {
+      const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: miniHist }) });
+      const d = await r.json();
+      miniHist.push({ role: 'model', parts: [{ text: d.reply }] });
+      w.innerHTML = (typeof fmt === 'function') ? fmt(d.reply) : d.reply;
+      nmBody.scrollTop = nmBody.scrollHeight;
+    } catch (err) { w.textContent = '❌ Lỗi kết nối!'; }
+  };
+})();
+</script>
 </body>
 </html>
 
 <!-- v163222 -->
+
 
 
 
