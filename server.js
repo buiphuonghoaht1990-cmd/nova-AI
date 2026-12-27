@@ -139,7 +139,7 @@ app.post('/ask', async (req, res) => {
   const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, ngày thành lập đầu tiên là 21/12/2026.)`;
   const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45, topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
   const needSearch = /(tin tức|mới nhất|hôm nay|thời tiết|giá vàng|tỷ giá|2026|2027)/i.test(lastText);
-  const defaultModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  const defaultModels = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash'];
   const models = aiConfig.preferredModel !== 'auto' ? [aiConfig.preferredModel, ...defaultModels.filter(x => x !== aiConfig.preferredModel)] : defaultModels;
   let result = { ok: false };
   for (const key of API_KEYS) {
@@ -182,6 +182,7 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
 
 
 
