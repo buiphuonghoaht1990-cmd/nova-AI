@@ -48,26 +48,26 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
     };
     if (useSearch) bodyObj.tools = [{ googleSearch: {} }];
     const payload = JSON.stringify(bodyObj);
-        const isAqKey = apiKey.startsWith('AQ.');
-    const reqHost = ['generativelanguage','googleapis','com'].join('.');
-    const reqPath = isAqKey
-      ? `/v1/publishers/google/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey)
-      : `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey);
     const apiReq = https.request({
-      hostname: reqHost,
-      path: reqPath,
-      method: 'POST', timeout: 15000, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+      hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
+      path: '/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey),
+      method: 'POST',
+      timeout: 15000,
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
     }, (apiRes) => {
       let raw = ''; apiRes.on('data', c => raw += c);
       apiRes.on('end', () => {
         try {
-          const d = JSON.parse(raw); const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const d = JSON.parse(raw);
+          const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (reply) resolve({ ok: true, reply, model: modelName, inTok: Math.ceil(payload.length / 4), outTok: Math.ceil(reply.length / 4) });
-          else resolve({ ok: false, err: d?.error?.message || raw });
-        } catch (e) { resolve({ ok: false, err: 'Lỗi phản hồi: ' + raw.slice(0, 100) }); }
+          else resolve({ ok: false, err: 'HTTP ' + apiRes.statusCode + ': ' + (d?.error?.message || raw.slice(0, 120)) });
+        } catch (e) { resolve({ ok: false, err: 'HTTP ' + apiRes.statusCode + ': ' + raw.slice(0, 120) }); }
       });
     });
-    apiReq.on('timeout', () => { apiReq.destroy(); resolve({ ok: false, err: 'Timeout' }); }); apiReq.on('error', e => resolve({ ok: false, err: e.message })); apiReq.write(payload); apiReq.end();
+    apiReq.on('timeout', () => { apiReq.destroy(); resolve({ ok: false, err: 'Timeout 15s' }); });
+    apiReq.on('error', e => resolve({ ok: false, err: e.message }));
+    apiReq.write(payload); apiReq.end();
   });
 }
 
@@ -182,6 +182,7 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
 
 
 
