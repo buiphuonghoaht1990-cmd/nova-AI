@@ -48,9 +48,14 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
     };
     if (useSearch) bodyObj.tools = [{ googleSearch: {} }];
     const payload = JSON.stringify(bodyObj);
+        const isAqKey = apiKey.startsWith('AQ.');
+    const reqHost = isAqKey ? 'https://googleapis.com' : 'https://googleapis.com';
+    const reqPath = isAqKey
+      ? `/v1/publishers/google/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey)
+      : `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey);
     const apiReq = https.request({
-      hostname: ['generativelanguage', 'googleapis', 'com'].join('.'),
-      path: `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey),
+      hostname: reqHost,
+      path: reqPath,
       method: 'POST', timeout: 15000, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
     }, (apiRes) => {
       let raw = ''; apiRes.on('data', c => raw += c);
@@ -168,7 +173,7 @@ app.post('/ask', async (req, res) => {
     aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
     if (aiConfig.recentLogs.length > 30) aiConfig.recentLogs.pop();
     res.json({ reply: result.reply, debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok } });
-  } else res.json({ reply: '⏳ Hạn mức miễn phí của API Key vừa chạm giới hạn phút này. Chi tiết từ Google: " + (result.err || "Kiểm tra lại GEMINI_API_KEY") + "' });
+  } else res.json({ reply: '❌ Lỗi Google API: ' + (result.err || 'Kiểm tra lại GEMINI_API_KEY') });
 });
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER READY'));
 
@@ -177,6 +182,7 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
 
 
 
