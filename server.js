@@ -49,7 +49,7 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
     if (useSearch) bodyObj.tools = [{ googleSearch: {} }];
     const payload = JSON.stringify(bodyObj);
         const isAqKey = apiKey.startsWith('AQ.');
-    const reqHost = isAqKey ? ['aiplatform','googleapis','com'].join('.') : ['generativelanguage','googleapis','com'].join('.');
+    const reqHost = ['generativelanguage','googleapis','com'].join('.');
     const reqPath = isAqKey
       ? `/v1/publishers/google/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey)
       : `/v1beta/models/${modelName}:generateContent?key=` + encodeURIComponent(apiKey);
@@ -182,6 +182,7 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
 
 
 
