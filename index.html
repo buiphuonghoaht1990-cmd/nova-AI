@@ -259,8 +259,14 @@
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
 
       try {
-        const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:true, isAdmin:isAdminUnlocked }) });
-        const d = await r.json();
+                const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:true, isAdmin:isAdminUnlocked }) });
+        const rawRes = await r.text();
+        if (!rawRes || !rawRes.trim().startsWith('{')) {
+          history.pop();
+          wait.innerHTML = '⏳ Máy chủ Render đang khởi động lại (HTTP ' + r.status + '). Bạn đợi 10 giây rồi bấm gửi lại nhé!';
+          return;
+        }
+        const d = JSON.parse(rawRes);
         if (String(d.reply || '').startsWith('⏳')) { history.pop(); wait.innerHTML = fmt(d.reply); return; }
         history.push({ role:'model', parts:new Array({ text:d.reply }) });
         const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); }
@@ -308,5 +314,6 @@
 </html>
 
 <!-- v163222 -->
+
 
 
