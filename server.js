@@ -64,7 +64,7 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP, maxTokens,
           const d = JSON.parse(raw); const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (reply) resolve({ ok: true, reply, model: modelName, inTok: Math.ceil(payload.length / 4), outTok: Math.ceil(reply.length / 4) });
           else resolve({ ok: false, err: d?.error?.message || raw });
-        } catch (e) { resolve({ ok: false, err: 'Lỗi đọc dữ liệu AI.' }); }
+        } catch (e) { resolve({ ok: false, err: 'Lỗi phản hồi: ' + raw.slice(0, 100) }); }
       });
     });
     apiReq.on('timeout', () => { apiReq.destroy(); resolve({ ok: false, err: 'Timeout' }); }); apiReq.on('error', e => resolve({ ok: false, err: e.message })); apiReq.write(payload); apiReq.end();
@@ -182,6 +182,7 @@ app.listen(process.env.PORT || 4000, () => console.log('NOVA AI FINAL SERVER REA
 
 
 // v163222
+
 
 
 
