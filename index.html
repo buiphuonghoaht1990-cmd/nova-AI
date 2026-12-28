@@ -1,10 +1,10 @@
 ﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8
+  <meta name="viewport" content="width=device-width, initial-scale=1.0
   <title>Nova AI</title>
-  <circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%230284c7%22/><path d=%22M50 18 L58 42 L82 50 L58 58 L50 82 L42 58 L18 50 L42 42 Z%22 fill=%22%23ffffff%22/></svg>" />
+  <circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%230284c7%22/><path d=%22M50 18 L58 42 L82 50 L58 58 L50 82 L42 58 L18 50 L42 42 Z%22 fill=%22%23ffffff%22/></svg>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
     body{background:#fff;color:#111827;display:flex;height:100vh;overflow:hidden}
@@ -66,7 +66,8 @@
     .adm-pane{display:none;flex-direction:column;gap:10px}
     .adm-pane.active{display:flex}
   </style>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fw3.org%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234f46e5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M16%2048V18h7l14%2020V18h7v30h-7L23%2028v20h-7z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M50%204l2.5%206.5L59%2013l-6.5%202.5L50%2022l-2.5-6.5L41%2013l6.5-2.5z%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%229%22%20r%3D%222%22%20fill%3D%22%23fef08a%22%2F%3E%3C%2Fsvg%3E">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAyODRjNyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRmNDZlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTE2IDQ4VjE4aDdsMTQgMjBWMThoN3YzMGgtN0wyMyAyOHYyMGgtN3oiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNNTAgNGwyLjUgNi41TDU5IDEzbC02LjUgMi41TDUwIDIybC0yLjUtNi41TDQxIDEzbDYuNS0yLjV6IiBmaWxsPSIjZmRlMDQ3Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI5IiByPSIyIiBmaWxsPSIjZmVmMDhhIi8+PC9zdmc+">
 </head>
 <body>
   <aside id="sidebar">
@@ -93,9 +94,9 @@
       </div>
       <div id="att-box"></div>
       <form class="bar" id="form">
-        <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)" />
+        <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)
         <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
-        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
+        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off
         <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
       </form>
     </div>
@@ -215,7 +216,7 @@
       document.getElementById('admin-modal').style.display = 'flex'; document.getElementById('users-btn').style.display = 'inline-block';
       const isMain = (d.role === 'main');
       const badge = isMain ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:99px;font-size:11px">👑 ADMIN CHÍNH</span>' : '<span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;font-size:11px">🛡️ ADMIN PHỤ (MINH NHẬT)</span>';
-      document.getElementById('adm-box-body').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🛠️ TRẠM KỸ SƯ NOVA AI ' + badge + '</b><button class="icon-btn" onclick="clearInterval(chatPollTimer);document.getElementById(\'admin-modal\').style.display=\'none\'">✕</button></div><div class="adm-tabs"><button type="button" class="adm-tab active" onclick="swTab(0,this)">1. 📊 Giám sát</button><button type="button" class="adm-tab" onclick="swTab(1,this)">2. 🧠 Lõi AI</button><button type="button" class="adm-tab" onclick="swTab(2,this)">3. 🛡️ Hệ thống</button><button type="button" class="adm-tab" onclick="swTab(3,this);syncAdminChat()">4. 💬 Chat Nội Bộ</button></div><div class="adm-pane active" id="pane-0"><div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">🖥️ Uptime: <b style="color:#38bdf8">' + (d.cluster.uptimeMin||0) + 'p</b> | RAM: <b style="color:#34d399">' + (d.cluster.memMB||0) + 'MB</b> | Trễ TB: <b style="color:#fbbf24">' + (d.cluster.avgMs||0) + 'ms</b> | 👥 Online: <b style="color:#38bdf8">' + (d.cluster.online||1) + '</b></div><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:130px;max-height:170px;overflow-y:auto;font-family:monospace;font-size:12px">' + ((d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!') + '</div></div><div class="adm-pane" id="pane-1"><div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px"><div><b>👤 Người tạo:</b><input id="adm-creator" ' + (isMain?'':'readonly') + ' value="' + (d.config.creator||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎂 Tuổi:</b><input id="adm-age" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorAge||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎓 Lớp:</b><input id="adm-class" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorClass||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div></div><div style="font-size:12px"><b>🧠 Nhân cách AI:</b><textarea id="adm-prompt" ' + (isMain?'':'readonly') + ' rows="3" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px">' + (d.config.prompt||'') + '</textarea></div></div><div class="adm-pane" id="pane-2"><div style="font-size:12px"><b>📢 Thông báo toàn web:</b><input id="bcast-msg" ' + (isMain?'':'readonly') + ' value="' + (d.config.broadcastMsg||'') + '" style="width:100%;padding:6px;border:1px solid #7dd3fc;border-radius:6px;margin-top:4px"></div></div><div class="adm-pane" id="pane-3"><div id="adm-chat-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px"></div><div style="display:flex;gap:6px"><input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:99px;font-size:13px;outline:none" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendAdminChat();}" /><button type="button" onclick="sendAdminChat()" style="padding:8px 16px;background:#0284c7;color:#fff;border:none;border-radius:99px;font-weight:700;cursor:pointer">Gửi</button></div></div>' + (isMain ? '<button type="button" onclick="saveAdm()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer">💾 Lưu Cấu Hình</button>' : '');
+      document.getElementById('adm-box-body').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🛠️ TRẠM KỸ SƯ NOVA AI ' + badge + '</b><button class="icon-btn" onclick="clearInterval(chatPollTimer);document.getElementById(\'admin-modal\').style.display=\'none\'">✕</button></div><div class="adm-tabs"><button type="button" class="adm-tab active" onclick="swTab(0,this)">1. 📊 Giám sát</button><button type="button" class="adm-tab" onclick="swTab(1,this)">2. 🧠 Lõi AI</button><button type="button" class="adm-tab" onclick="swTab(2,this)">3. 🛡️ Hệ thống</button><button type="button" class="adm-tab" onclick="swTab(3,this);syncAdminChat()">4. 💬 Chat Nội Bộ</button></div><div class="adm-pane active" id="pane-0"><div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">🖥️ Uptime: <b style="color:#38bdf8">' + (d.cluster.uptimeMin||0) + 'p</b> | RAM: <b style="color:#34d399">' + (d.cluster.memMB||0) + 'MB</b> | Trễ TB: <b style="color:#fbbf24">' + (d.cluster.avgMs||0) + 'ms</b> | 👥 Online: <b style="color:#38bdf8">' + (d.cluster.online||1) + '</b></div><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:130px;max-height:170px;overflow-y:auto;font-family:monospace;font-size:12px">' + ((d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!') + '</div></div><div class="adm-pane" id="pane-1"><div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px"><div><b>👤 Người tạo:</b><input id="adm-creator" ' + (isMain?'':'readonly') + ' value="' + (d.config.creator||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎂 Tuổi:</b><input id="adm-age" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorAge||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎓 Lớp:</b><input id="adm-class" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorClass||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div></div><div style="font-size:12px"><b>🧠 Nhân cách AI:</b><textarea id="adm-prompt" ' + (isMain?'':'readonly') + ' rows="3" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px">' + (d.config.prompt||'') + '</textarea></div></div><div class="adm-pane" id="pane-2"><div style="font-size:12px"><b>📢 Thông báo toàn web:</b><input id="bcast-msg" ' + (isMain?'':'readonly') + ' value="' + (d.config.broadcastMsg||'') + '" style="width:100%;padding:6px;border:1px solid #7dd3fc;border-radius:6px;margin-top:4px"></div></div><div class="adm-pane" id="pane-3"><div id="adm-chat-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px"></div><div style="display:flex;gap:6px"><input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:99px;font-size:13px;outline:none" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendAdminChat();}<button type="button" onclick="sendAdminChat()" style="padding:8px 16px;background:#0284c7;color:#fff;border:none;border-radius:99px;font-weight:700;cursor:pointer">Gửi</button></div></div>' + (isMain ? '<button type="button" onclick="saveAdm()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer">💾 Lưu Cấu Hình</button>' : '');
       renderAdminChatList(d.config.adminChat || new Array());
       clearInterval(chatPollTimer); chatPollTimer = setInterval(syncAdminChat, 3500);
     }
@@ -239,7 +240,7 @@
         const wait = document.createElement('div'); wait.className = 'msg ai'; wait.innerHTML = getSeasonLoaderHtml('Đang vẽ tranh AI...'); chat.appendChild(wait);
         const uImg = 'https://image.' + 'pollinations.ai/prompt/' + encodeURIComponent(topic + ', cute, detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Date.now();
         const im = new Image();
-        im.onload = () => { wait.innerHTML = '🎨 Đây là bức ảnh <b>' + topic.replace(/</g,'&lt;') + '</b> tôi vừa vẽ cho bạn:<br><br><img src="' + uImg + '" style="max-width:340px;border-radius:14px;display:block;margin-bottom:8px" /><a href="' + uImg + '" target="_blank">⬇️ Mở & Tải ảnh chất lượng cao</a>'; };
+        im.onload = () => { wait.innerHTML = '🎨 Đây là bức ảnh <b>' + topic.replace(/</g,'&lt;') + '</b> tôi vừa vẽ cho bạn:<br><br><img src="' + uImg + '" style="max-width:340px;border-radius:14px;display:block;margin-bottom:8px<a href="' + uImg + '" target="_blank">⬇️ Mở & Tải ảnh chất lượng cao</a>'; };
         im.onerror = () => { wait.textContent = '❌ Máy chủ vẽ ảnh đang bận, thử lại sau nhé!'; };
         im.src = uImg; return;
       }
@@ -247,7 +248,7 @@
       const uDiv = document.createElement('div'); uDiv.className = 'msg user';
       const parts = new Array();
       attList.forEach(it => {
-        if (it.type === 'img') { parts.push({ inlineData:{ mimeType:it.mime, data:it.b64 } }); uDiv.innerHTML += '<img src="' + it.url + '" style="max-width:220px;border-radius:10px;display:block;margin-bottom:6px" />'; }
+        if (it.type === 'img') { parts.push({ inlineData:{ mimeType:it.mime, data:it.b64 } }); uDiv.innerHTML += '<img src="' + it.url + '" style="max-width:220px;border-radius:10px;display:block;margin-bottom:6px'; }
         else { parts.push({ text:'=== TỆP: ' + it.name + ' ===\n' + it.text + '\n=== HẾT TỆP ===\n\n' }); uDiv.innerHTML += '<div style="font-size:12px;font-weight:700;margin-bottom:4px">📎 ' + it.name + '</div>'; }
       });
       uDiv.appendChild(document.createTextNode(q || ('Đã gửi ' + attList.length + ' tệp đính kèm')));
@@ -315,6 +316,7 @@
 </html>
 
 <!-- v163222 -->
+
 
 
 
