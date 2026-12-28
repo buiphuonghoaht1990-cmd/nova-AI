@@ -18,7 +18,7 @@ QUY TẮC BẮT BUỘC:
 5. Trình bày khoa học, in đậm từ khóa quan trọng và chèn nhiều icon sinh động (✨, 🚀, 💡, 📌, ✅, 🎯...).`;
 
 let aiConfig = {
-  creator: 'Nguyễn Bùi Đức Kiên', creatorAge: '12 tuổi', creatorClass: 'Lớp 6',
+  creator: 'Nguyễn Bùi Đức Kiên và Minh Nhật', creatorAge: '', creatorClass: '',
   prompt: RICH_STYLE_PROMPT, preferredModel: 'auto', broadcastMsg: '',
   safetyOn: true, bannedWords: '', maintenanceMode: false,
   maintenanceMsg: '🚧 Nova AI đang được nâng cấp hệ thống. Bạn vui lòng quay lại sau ít phút nhé!',
@@ -145,8 +145,9 @@ app.post('/ask', async (req, res) => {
     const lastText = (recentHistory[recentHistory.length - 1]?.parts || []).map(p => p.text || '[Ảnh]').join(' ');
     aiConfig.totalAsks++;
     const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const extra = [aiConfig.creatorAge, aiConfig.creatorClass].filter(Boolean).join(' - ');
-    const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)` + `\n(NGUỒN GỐC: Chỉ trả lời tên Nova AI khi hỏi tên. Chỉ nhắc ${aiConfig.creator}${extra ? " (" + extra + ")" : ""} khi hỏi ai tạo ra bạn, ngày thành lập là 21/12/2026.)`;
+        const sysText = aiConfig.prompt
+      + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
+      + `\n(QUY TẮC DANH TÍNH TUYỆT ĐỐI: 1. CHỈ khi người dùng hỏi trực tiếp "bạn được ai tạo ra" hoặc "ai tạo ra Nova AI" mới được trả lời là do ${aiConfig.creator} tạo ra, ngày thành lập 21/12/2026. TUYỆT ĐỐI KHÔNG nhắc tuổi, lớp hay bất kỳ thông tin cá nhân nào khác. 2. Nếu người dùng hỏi về một trò chơi, ứng dụng hay sự vật bên ngoài mà bạn không có thông tin chính xác, hãy trả lời thẳng thắn là "Tôi không biết" — TUYỆT ĐỐI KHÔNG tự nhận hay nhắc lại câu "Tôi được tạo bởi..." khi người dùng không hỏi về nguồn gốc của bạn.)`;
 
     const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45;
     const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
@@ -168,3 +169,4 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
