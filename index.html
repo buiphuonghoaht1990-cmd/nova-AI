@@ -39,6 +39,12 @@
     .menu-box{display:none;position:absolute;bottom:56px;left:0;background:#fff;border:1px solid #dde3ea;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;width:210px;z-index:20}
     .menu-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px}
     .menu-item:hover{background:#f0f4f9}
+    @keyframes auraSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .welcome-clean { display: inline-flex; align-items: center; justify-content: center; gap: 14px; margin: auto; font-size: 23px; font-weight: 600; color: #334155; }
+    .aura-orb { position: relative; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .aura-orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #38bdf8, #818cf8, #f472b6, #fbbf24, #38bdf8); animation: auraSpin 2.4s linear infinite; filter: blur(4px); opacity: 0.9; }
+    .aura-orb::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #ffffff; }
+    .aura-star { position: relative; z-index: 2; font-size: 20px; }
   </style>
 </head>
 <body>
@@ -136,7 +142,7 @@
       curId = th.id; history = th.history || [];
       chat.innerHTML = '';
       if (!history.length) {
-        chat.innerHTML = '<div class="welcome-clean">✨ Xin chào, bạn cần giúp gì?</div>';
+        chat.innerHTML = '<div class="welcome-clean"><span class="aura-orb"><span class="aura-star">✨</span></span><span>Xin chào, bạn cần giúp gì?</span></div>';
       } else {
         history.forEach(m => {
           const d = document.createElement('div');
@@ -152,7 +158,7 @@
 
     function newThread() {
       curId = 't_' + Date.now(); history = [];
-      chat.innerHTML = '<div class="welcome-clean">✨ Xin chào, bạn cần giúp gì?</div>';
+      chat.innerHTML = '<div class="welcome-clean"><span class="aura-orb"><span class="aura-star">✨</span></span><span>Xin chào, bạn cần giúp gì?</span></div>';
       renderThreads();
     }
 
@@ -214,3 +220,4 @@
   </script>
 </body>
 </html>
+
