@@ -22,7 +22,7 @@ let aiConfig = {
   prompt: RICH_STYLE_PROMPT, preferredModel: 'auto', broadcastMsg: '',
   safetyOn: true, bannedWords: '', maintenanceMode: false,
   maintenanceMsg: '🚧 Nova AI đang được nâng cấp hệ thống. Bạn vui lòng quay lại sau ít phút nhé!',
-  subAdminPass: 'minhnhat2014', subAdminName: 'Minh Nhật (Admin Phụ)', subAdminEnabled: true,
+  mainPass2: 'kien2014', subAdminPass: 'minhnhat2014', subAdminPass2: 'nhat2014', subAdminName: 'Minh Nhật (Admin Phụ)', subAdminEnabled: true,
   adminChat: [{ role: 'main', sender: '👑 Admin Chính', text: 'Chào mừng đến với kênh liên lạc nội bộ!', time: new Date().toLocaleTimeString('vi-VN') }],
   totalAsks: 1, totalLatency: 120,
   recentLogs: [{ time: new Date().toLocaleTimeString('vi-VN'), q: '⚡ Máy chủ Nova AI v4.0 ổn định đã khởi động!', ms: 120 }]
@@ -32,10 +32,14 @@ function getApiKeys() {
   return [(process.env.GEMINI_API_KEY || '').trim(), (process.env.GEMINI_API_KEY_2 || '').trim()].filter(Boolean);
 }
 
-function checkRole(pass) {
-  const p = String(pass || '').trim().toLowerCase();
-  if (p === 'admin2014') return 'main';
-  if (aiConfig.subAdminEnabled && p === String(aiConfig.subAdminPass || 'minhnhat2014').trim().toLowerCase()) return 'sub';
+function checkRole(pass1, pass2) {
+  const p1 = String(pass1 || '').trim().toLowerCase();
+  const p2 = String(pass2 || '').trim().toLowerCase();
+  const mainP2 = String(aiConfig.mainPass2 || 'kien2014').trim().toLowerCase();
+  const subP1 = String(aiConfig.subAdminPass || 'minhnhat2014').trim().toLowerCase();
+  const subP2 = String(aiConfig.subAdminPass2 || 'nhat2014').trim().toLowerCase();
+  if (p1 === 'admin2014' && (!pass2 || p2 === mainP2)) return 'main';
+  if (aiConfig.subAdminEnabled && p1 === subP1 && (!pass2 || p2 === subP2)) return 'sub';
   return null;
 }
 
@@ -92,7 +96,7 @@ app.post('/ping', (req, res) => {
 });
 
 app.post('/admin/get', (req, res) => {
-  const role = checkRole(req.body?.pass);
+  const role = checkRole(req.body?.pass, req.body?.pass2);
   if (!role) return res.json({ ok: false });
   const memMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
   const uptimeMin = Math.floor((Date.now() - START_TIME) / 60000);
@@ -101,7 +105,7 @@ app.post('/admin/get', (req, res) => {
 });
 
 app.post('/admin/chat', (req, res) => {
-  const role = checkRole(req.body?.pass);
+  const role = checkRole(req.body?.pass, req.body?.pass2);
   if (!role) return res.json({ ok: false });
   if (req.body.clear && role === 'main') aiConfig.adminChat = [];
   else if (req.body.text && String(req.body.text).trim()) {
@@ -112,7 +116,7 @@ app.post('/admin/chat', (req, res) => {
 });
 
 app.post('/admin/save', (req, res) => {
-  const role = checkRole(req.body?.pass);
+  const role = checkRole(req.body?.pass, req.body?.pass2);
   if (!role) return res.json({ ok: false });
   if (req.body.broadcastMsg !== undefined) aiConfig.broadcastMsg = String(req.body.broadcastMsg).slice(0, 250);
   if (req.body.clearLogs) { aiConfig.recentLogs = []; aiConfig.totalAsks = 0; aiConfig.totalLatency = 0; }
@@ -126,7 +130,7 @@ app.post('/admin/save', (req, res) => {
     if (req.body.maintenanceMsg !== undefined) aiConfig.maintenanceMsg = String(req.body.maintenanceMsg).slice(0, 250);
     if (req.body.subAdminEnabled !== undefined) aiConfig.subAdminEnabled = Boolean(req.body.subAdminEnabled);
     if (req.body.subAdminName !== undefined) aiConfig.subAdminName = String(req.body.subAdminName).slice(0, 40);
-    if (req.body.subAdminPass !== undefined && req.body.subAdminPass.trim()) aiConfig.subAdminPass = String(req.body.subAdminPass).trim().slice(0, 30);
+    if (req.body.mainPass2 !== undefined && req.body.mainPass2.trim()) aiConfig.mainPass2 = String(req.body.mainPass2).trim().slice(0, 30); if (req.body.subAdminPass !== undefined && req.body.subAdminPass.trim()) aiConfig.subAdminPass = String(req.body.subAdminPass).trim().slice(0, 30); if (req.body.subAdminPass2 !== undefined && req.body.subAdminPass2.trim()) aiConfig.subAdminPass2 = String(req.body.subAdminPass2).trim().slice(0, 30);
     if (req.body.resetDefault) {
       aiConfig.prompt = RICH_STYLE_PROMPT;
       aiConfig.preferredModel = 'auto';
@@ -189,5 +193,6 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 

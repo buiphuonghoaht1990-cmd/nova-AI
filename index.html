@@ -102,34 +102,62 @@
     </div>
   </div>
     <script>
-        let currentAdminPass = '', pgTemp = 0.45, pgTopP = 0.95;
-    async function openAdminModal(pass) {
-      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) });
-      const d = await r.json();
-      if (!d.ok) return false;
-      currentAdminPass = pass;
-      document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính — Full 12 Mô-đun)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
-      document.getElementById('adm-stats').innerHTML = `• <b>Trực tuyến:</b> ${d.cluster.online} | <b>Tổng khách:</b> ${d.cluster.totalUsers} | <b>Số API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Uptime:</b> ${d.cluster.uptimeMin} phút | <b>Độ trễ TB:</b> ${d.cluster.avgMs} ms`;
-      document.getElementById('adm-creator').value = d.config.creator || '';
-      document.getElementById('adm-model').value = d.config.preferredModel || 'auto';
-      document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
-      document.getElementById('adm-banned').value = d.config.bannedWords || '';
-      document.getElementById('adm-prompt').value = d.config.prompt || '';
-      document.getElementById('adm-maint').checked = Boolean(d.config.maintenanceMode);
-      document.getElementById('adm-maint-msg').value = d.config.maintenanceMsg || '';
-      document.getElementById('adm-sub-on').checked = Boolean(d.config.subAdminEnabled);
-      document.getElementById('adm-sub-name').value = d.config.subAdminName || '';
-      document.getElementById('adm-sub-pass').value = d.config.subAdminPass || '';
-      document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
-      document.getElementById('adm-logs-box').innerHTML = (d.config.recentLogs || []).map(l => `<div>[${l.time}] (${l.ms}ms) ${l.q}</div>`).join('');
-      document.getElementById('admin-modal').style.display = 'flex';
-      return true;
+            let pendingPass1 = '', currentAdminPass = '', currentAdminPass2 = '', pgTemp = 0.45, pgTopP = 0.95;
+
+    function askPass2(p1) {
+      pendingPass1 = p1;
+      document.getElementById('p2-title').textContent = (p1.toLowerCase() === 'admin2014') ? '👑 Admin Chính — Nhập Mật Khẩu 2' : '🛡️ Admin Phụ — Nhập Mật Khẩu 2';
+      const p2i = document.getElementById('p2-inp');
+      p2i.value = '';
+      document.getElementById('pass2-modal').style.display = 'flex';
+      setTimeout(() => p2i.focus(), 50);
+    }
+
+    document.getElementById('p2-inp')?.addEventListener('keydown', e => { if (e.key === 'Enter') submitPass2(); });
+
+    async function submitPass2() {
+      const p2 = document.getElementById('p2-inp').value.trim();
+      if (!p2) return;
+      const ok = await openAdminModal(pendingPass1, p2);
+      if (ok) {
+        document.getElementById('pass2-modal').style.display = 'none';
+      } else {
+        alert('❌ Mật khẩu cấp 2 không chính xác!');
+      }
+    }
+
+    async function openAdminModal(pass, pass2) {
+      try {
+        const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, pass2 }) });
+        const d = await r.json();
+        if (!d.ok) return false;
+        currentAdminPass = pass; currentAdminPass2 = pass2;
+        document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính — Full 12 Mô-đun)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
+        document.getElementById('adm-stats').innerHTML = `• <b>Trực tuyến:</b> ${d.cluster.online} | <b>Tổng khách:</b> ${d.cluster.totalUsers} | <b>API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Độ trễ TB:</b> ${d.cluster.avgMs} ms`;
+        document.getElementById('adm-creator').value = d.config.creator || '';
+        document.getElementById('adm-model').value = d.config.preferredModel || 'auto';
+        document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
+        document.getElementById('adm-banned').value = d.config.bannedWords || '';
+        document.getElementById('adm-prompt').value = d.config.prompt || '';
+        document.getElementById('adm-maint').checked = Boolean(d.config.maintenanceMode);
+        document.getElementById('adm-maint-msg').value = d.config.maintenanceMsg || '';
+        document.getElementById('adm-sub-on').checked = Boolean(d.config.subAdminEnabled);
+        document.getElementById('adm-sub-name').value = d.config.subAdminName || '';
+        document.getElementById('adm-sub-pass').value = (d.config.subAdminPass || 'minhnhat2014') + ' / ' + (d.config.subAdminPass2 || 'nhat2014');
+        document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+        document.getElementById('adm-logs-box').innerHTML = (d.config.recentLogs || []).map(l => `<div>[${l.time}] (${l.ms}ms) ${l.q}</div>`).join('');
+        document.getElementById('admin-modal').style.display = 'flex';
+        return true;
+      } catch (e) {
+        alert('⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi thử lại nhé!');
+        return false;
+      }
     }
     async function saveAdminCfg(resetDefault) {
       pgTemp = parseFloat(document.getElementById('adm-temp').value);
       pgTopP = parseFloat(document.getElementById('adm-topp').value);
       await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        pass: currentAdminPass, resetDefault,
+        pass: currentAdminPass, pass2: currentAdminPass2, resetDefault,
         creator: document.getElementById('adm-creator').value,
         preferredModel: document.getElementById('adm-model').value,
         broadcastMsg: document.getElementById('adm-bcast').value,
@@ -139,23 +167,23 @@
         maintenanceMsg: document.getElementById('adm-maint-msg').value,
         subAdminEnabled: document.getElementById('adm-sub-on').checked,
         subAdminName: document.getElementById('adm-sub-name').value,
-        subAdminPass: document.getElementById('adm-sub-pass').value
+        subAdminPass: document.getElementById('adm-sub-pass').value.split('/')[0].trim(), subAdminPass2: (document.getElementById('adm-sub-pass').value.split('/')[1] || 'nhat2014').trim()
       })});
       alert(resetDefault ? '🚀 Đã khôi phục toàn bộ cấu hình mặc định!' : '✅ Đã lưu thành công 12 cấu hình hệ thống!');
       openAdminModal(currentAdminPass);
     }
     async function clearAdminLogs() {
-      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, clearLogs: true }) });
+      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, clearLogs: true }) });
       document.getElementById('adm-logs-box').innerHTML = '';
     }
     async function clearAdminChat() {
-      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, clear: true }) });
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, clear: true }) });
       const d = await r.json(); if (d.ok) document.getElementById('adm-chat-box').innerHTML = '';
     }
     async function sendAdminChat() {
       const inpA = document.getElementById('adm-chat-inp'), text = inpA.value.trim(); if (!text) return;
       inpA.value = '';
-      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, text }) });
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, text }) });
       const d = await r.json();
       if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
     }
@@ -252,7 +280,7 @@
       const q = inp.value.trim();
       if (!q && !pendingImg) return;
       inp.value = '';
-      if (q.toLowerCase() === 'admin2014' || q.toLowerCase() === 'minhnhat2014') { await openAdminModal(q); return; }
+      if (q.toLowerCase() === 'admin2014' || q.toLowerCase() === 'minhnhat2014') { askPass2(q); return; }
 
       const wel = chat.querySelector('.welcome-clean');
       if (wel) wel.remove();
@@ -307,6 +335,18 @@
 
     newThread();
   </script>
+    <div id="pass2-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;align-items:center;justify-content:center;padding:12px">
+    <div style="background:#fff;border-radius:16px;width:360px;max-width:94vw;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center">
+      <div style="font-size:28px;margin-bottom:6px">🔐</div>
+      <b style="font-size:16px;color:#0f172a" id="p2-title">Xác Thực Mật Khẩu Cấp 2</b>
+      <p style="font-size:13px;color:#64748b;margin:6px 0 12px">Nhập mật khẩu bảo mật lớp 2 để mở Trạm Kỹ Sư</p>
+      <input id="p2-inp" type="password" placeholder="Nhập mật khẩu thứ 2..." style="width:100%;padding:10px;border:1.5px solid #38bdf8;border-radius:10px;font-size:14px;outline:none;margin-bottom:10px" />
+      <div style="display:flex;gap:8px">
+        <button type="button" onclick="document.getElementById('pass2-modal').style.display='none'" style="flex:1;padding:9px;border:none;background:#f1f5f9;border-radius:8px;font-weight:700;cursor:pointer">Hủy</button>
+        <button type="button" onclick="submitPass2()" style="flex:1;padding:9px;border:none;background:#0284c7;color:#fff;border-radius:8px;font-weight:700;cursor:pointer">Mở khóa</button>
+      </div>
+    </div>
+  </div>
   <div id="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99;align-items:center;justify-content:center;padding:12px">
     <div style="background:#fff;border-radius:18px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
@@ -333,5 +373,6 @@
   </div>
 </body>
 </html>
+
 
 
