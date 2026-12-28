@@ -19,329 +19,198 @@
     .icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f0f4f9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
     .icon-btn:hover{background:#e2e7ed}
     #chat{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px;max-width:840px;width:100%;margin:0 auto}
+    .welcome-clean{margin:auto;font-size:22px;font-weight:600;color:#334155;text-align:center}
     .msg{padding:13px 17px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
     .user{background:#e8f0fe;color:#0f172a;align-self:flex-end;max-width:78%;border-bottom-right-radius:4px}
     .ai{background:#f8fafc;color:#1f1f1f;border:1px solid #e2e8f0;align-self:flex-start;width:100%}
+    .wait-clean{background:transparent !important;border:none !important;padding:6px 2px !important;align-self:flex-start}
+    @keyframes snowBounceSpin{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(180deg)}}
+    .snow-wait{display:inline-flex;gap:6px;align-items:center}
+    .snow-wait span{display:inline-block;font-size:20px;animation:snowBounceSpin .95s ease-in-out infinite}
+    .snow-wait span:nth-child(2){animation-delay:.16s}
+    .snow-wait span:nth-child(3){animation-delay:.32s}
     .gray-code{background:#0f172a;border:1px solid #334155;border-radius:14px;margin:10px 0;overflow:hidden;color:#f8fafc;font-family:Consolas,monospace;font-size:13.5px}
     .gray-code pre{padding:14px;overflow-x:auto;margin:0;white-space:pre}
     .gray-foot{background:#1e293b;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1}
     .gray-copy{background:#38bdf8;color:#0f172a;border:none;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
     .bar-wrap{position:relative;max-width:840px;width:95%;margin:10px auto 16px}
     .bar{display:flex;align-items:center;gap:8px;background:#f0f4f9;border-radius:26px;padding:6px 10px;border:1px solid #dde3ea}
-    .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none}
-    .menu-box{display:none;position:absolute;bottom:56px;left:0;background:#fff;border:1px solid #dde3ea;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;width:230px;z-index:20}
+    .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none;color:#0f172a}
+    .menu-box{display:none;position:absolute;bottom:56px;left:0;background:#fff;border:1px solid #dde3ea;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;width:210px;z-index:20}
     .menu-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px}
     .menu-item:hover{background:#f0f4f9}
-    .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:12px}
-    .modal-card{background:#fff;border-radius:18px;width:540px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-    .bar button[type="submit"], #send-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: #0284c7; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
-    .bar button[type="button"] { width: 34px; height: 34px; border-radius: 50%; border: none; background: #e2e8f0; color: #0f172a; cursor: pointer; font-weight: 700; flex-shrink: 0; }
-    #plus-menu { display: none; position: absolute; bottom: 58px; left: 10px; background: #fff; border: 1px solid #dde3ea; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 6px; z-index: 30; flex-direction: column; gap: 4px; }
-    #plus-menu button { border: none; background: transparent; padding: 8px 12px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 13.5px; }
-    #plus-menu button:hover { background: #f0f4f9; }
-    #inp, .bar input, .bar textarea, .bar [contenteditable] {
-      flex: 1 !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #0f172a !important;
-      border: none !important;
-      border-radius: 0 !important;
-      padding: 8px 12px !important;
-      font-size: 15px !important;
-      outline: none !important;
-      box-shadow: none !important;
-    }
-    @keyframes spinStar { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
-    .nova-spin { display: inline-block; animation: spinStar 1.4s linear infinite; }
-    .welcome-box { margin: auto; text-align: center; padding: 24px; animation: fadeIn .4s ease; }
-    .welcome-title { font-size: 28px; font-weight: 800; background: linear-gradient(90deg, #0284c7, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
-    .welcome-sub { font-size: 14.5px; color: #64748b; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes snowBounceSpin {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(180deg); }
-    }
-    .snow-wait { display: inline-flex; gap: 6px; padding: 6px 2px; background: transparent !important; border: none !important; }
-    .snow-wait span, .snow-flake { display: inline-block; font-size: 18px; animation: snowBounceSpin 1.1s ease-in-out infinite; }
-    .snow-wait span:nth-child(2), .snow-flake:nth-child(2) { animation-delay: 0.18s; }
-    .snow-wait span:nth-child(3), .snow-flake:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes snowDance {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-9px) rotate(180deg); }
-    }
-    .ai:has(.snow-wait), .snow-clean {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding: 6px 4px !important;
-    }
-    .snow-wait { display: inline-flex; gap: 6px; align-items: center; }
-    .snow-wait span {
-      display: inline-block;
-      font-size: 20px;
-      animation: snowDance 0.9s ease-in-out infinite;
-    }
-    .snow-wait span:nth-child(2) { animation-delay: 0.16s; }
-    .snow-wait span:nth-child(3) { animation-delay: 0.32s; }
   </style>
 </head>
 <body>
   <aside id="sidebar">
-    <b style="font-size:18px;color:#0284c7;cursor:pointer;margin-bottom:10px" onclick="newThread()">✨ Nova AI</b>
+    <div style="font-size:18px;font-weight:800;color:#0284c7;padding:8px 10px;cursor:pointer;margin-bottom:6px" onclick="newThread()">✨ Nova AI</div>
     <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
-    <div class="sb-label">Gần đây</div>
+    <div style="font-size:12px;font-weight:700;color:#64748b;margin:14px 0 6px 10px">Gần đây</div>
     <div id="thread-list" style="flex:1;overflow-y:auto"></div>
   </aside>
+
   <div class="main">
     <header>
       <div style="display:flex;align-items:center;gap:10px">
         <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
-        <b>Nova AI</b>
+        <span>Nova AI</span>
       </div>
-      <button id="users-btn" onclick="alert('👥 Online: ' + curOnline + ' | Tổng: ' + curTotal)" style="display:none;padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;font-weight:700;cursor:pointer">👥 <span id="u-online">1</span> đang dùng</button>
     </header>
-    <div id="bcast-bar" style="display:none;background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;padding:7px 16px;font-size:13px;font-weight:700;text-align:center"></div>
+
     <div id="chat"></div>
-    <div class="bar-wrap" onclick="event.stopPropagation()">
-      <div id="plus-menu">
-        <button type="button" class="pm-item" onclick="pickFile('image/*')">🖼️ Thêm hình ảnh</button>
-        <button type="button" class="pm-item" onclick="pickFile('.txt,.js,.html,.css,.json,.csv,.md,.py,.xml,.log')">📎 Thêm tệp</button>
-        <button type="button" class="pm-item" onclick="document.getElementById('plus-menu').style.display='none';inp.value='Hãy tạo cho tôi một bức ảnh về: ';inp.focus()">🎨 Tạo hình ảnh</button>
+
+    <div class="bar-wrap">
+      <div class="menu-box" id="plus-menu">
+        <div class="menu-item" onclick="pickImage()">🖼️ Thêm hình ảnh</div>
       </div>
-      <div id="att-box"></div>
       <form class="bar" id="form">
-        <input type="file" id="f-inp" multiple style="display:none" onchange="onFiles(this)
-        <button type="button" class="plus-pill" onclick="const m=document.getElementById('plus-menu');m.style.display=m.style.display==='block'?'none':'block'">+</button>
-        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off
-        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+        <button type="button" class="icon-btn" style="background:#e2e8f0;font-weight:700" onclick="toggleMenu()">+</button>
+        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
+        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff">➤</button>
       </form>
+      <div id="img-preview" style="display:none;margin-top:8px;align-items:center;gap:8px">
+        <img id="prev-thumb" style="height:54px;border-radius:8px;border:1px solid #cbd5e1" />
+        <button type="button" onclick="clearImage()" style="border:none;background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700">✕ Xóa ảnh</button>
+      </div>
     </div>
   </div>
-  <div class="modal" id="admin-modal"><div class="modal-box" id="adm-box-body"></div></div>
-
   <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
-    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]').filter(t => t && Array.isArray(t.history) && t.history.length > 0);
-    let curId = null, history = new Array(), attList = new Array(), debugOn = true, pgTemp = 0.45, pgTopP = 0.95, pgMaxTokens = 8192, curOnline = 1, curTotal = 1, isAdminUnlocked = false, curAdminPass = '', curAdminRole = '', chatPollTimer = null;
+    const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
+    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
+    let curId = null, history = [], pendingImg = null;
 
-    const mySid = sessionStorage.getItem('nova_sid') || ('u_' + Math.random().toString(36).slice(2));
-    sessionStorage.setItem('nova_sid', mySid);
-    async function syncPing() {
-      try {
-        const r = await fetch('/ping', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sid:mySid}) });
-        const d = await r.json();
-        if (d.online) { curOnline = d.online; curTotal = d.total; document.getElementById('u-online').textContent = curOnline; }
-        const bb = document.getElementById('bcast-bar');
-        if (d.broadcast && d.broadcast.trim()) { bb.textContent = '📢 ' + d.broadcast.trim(); bb.style.display = 'block'; } else { bb.style.display = 'none'; }
-      } catch(e){}
-    }
-    syncPing(); setInterval(syncPing, 8000);
+    function toggleMenu() { plusMenu.style.display = (plusMenu.style.display === 'block') ? 'none' : 'block'; }
+    document.addEventListener('click', e => { if (!e.target.closest('.bar-wrap')) plusMenu.style.display = 'none'; });
 
-    function getSeasonLoaderHtml(label) {
-      const m = new Date().getMonth() + 1;
-      const tag = label ? '<span style="font-size:13px;color:#475569;font-weight:700">' + label + '</span>' : '';
-      if (m >= 1 && m <= 3) return '<div class="think-pill think-spring"><div class="think-ring"></div><div class="season-icons"><span>🧧</span><span>🧧</span><span>🧧</span></div>' + tag + '</div>';
-      if (m >= 10 && m <= 12) return '<div class="think-pill think-winter"><div class="think-ring"></div><div class="season-icons"><span>❄️</span><span>❄️</span><span>❄️</span></div>' + tag + '</div>';
-      return '<div class="think-pill"><div class="think-ring"></div><div class="think-dots"><span></span><span></span><span></span></div>' + tag + '</div>';
+    function pickImage() {
+      plusMenu.style.display = 'none';
+      const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+      f.onchange = () => {
+        if (!f.files || !f.files[0]) return;
+        const r = new FileReader();
+        r.onload = () => {
+          pendingImg = r.result;
+          document.getElementById('prev-thumb').src = pendingImg;
+          document.getElementById('img-preview').style.display = 'flex';
+        };
+        r.readAsDataURL(f.files[0]);
+      };
+      f.click();
     }
-    document.addEventListener('click', () => { const m = document.getElementById('plus-menu'); if (m) m.style.display = 'none'; });
-    function pickFile(acc) { document.getElementById('plus-menu').style.display = 'none'; const f = document.getElementById('f-inp'); f.accept = acc; f.value = ''; f.click(); }
-    function clearAtt() { attList = new Array(); document.getElementById('f-inp').value = ''; renderAttBox(); }
-    function removeAtt(i) { attList.splice(i, 1); renderAttBox(); }
-    function renderAttBox() {
-      const b = document.getElementById('att-box');
-      if (!attList.length) { b.style.display = 'none'; b.innerHTML = ''; return; }
-      b.style.display = 'flex';
-      b.innerHTML = attList.map((it, i) => '<div style="display:inline-flex;align-items:center;gap:6px;background:#fff;padding:5px 9px;border-radius:8px;border:1px solid #cbd5e1"><span style="font-size:12px;font-weight:700">' + (it.type==='img'?'🖼️ ':'📎 ') + it.name + '</span><button type="button" onclick="removeAtt(' + i + ')" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">✕</button></div>').join('');
-    }
-    function handleSingleFile(file) {
-      const r = new FileReader();
-      if (file.type.startsWith('image/')) {
-        r.onload = () => { const im = new Image(); im.onload = () => { let w = im.width, h = im.height; if (w > 1024) { h = Math.round(h*(1024/w)); w = 1024; } const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im,0,0,w,h); const u = cv.toDataURL('image/jpeg', 0.8); attList.push({ type:'img', url:u, mime:'image/jpeg', b64:u.split(',').at(1), name:file.name || 'anh.jpg' }); renderAttBox(); }; im.src = r.result; };
-        r.readAsDataURL(file);
-      } else {
-        r.onload = () => { let txt = String(r.result || ''); if (/\.html?\$/i.test(file.name)) { const d = document.createElement('div'); d.innerHTML = txt.replace(/<style[\s\(\S\)]*?<\/style>/gi,'').replace(/<script[\s\(\S\)]*?<\/script>/gi,''); txt = (d.textContent || txt).replace(/\s+/g,' ').trim(); } attList.push({ type:'file', text:txt.slice(0, 120000), name:file.name }); renderAttBox(); };
-        r.readAsText(file);
-      }
-    }
-    function onFiles(el) { Array.from(el.files || new Array()).forEach(handleSingleFile); el.value = ''; }
-    inp.addEventListener('paste', (e) => { const items = (e.clipboardData || e.originalEvent.clipboardData).items; for (const it of items) { if (it.type.indexOf('image') === 0) handleSingleFile(it.getAsFile()); } });
+
+    function clearImage() { pendingImg = null; document.getElementById('img-preview').style.display = 'none'; }
 
     function fmt(t) {
-      let rawText = String(t || '').replace(/<thought>[\s\(\S\)]*?<\/thought>/gi, '').replace(/<thought>[\s\(\S\)]*\$/gi, '').trim();
+      let s = String(t || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').trim();
       const bt = String.fromCharCode(96, 96, 96);
-      const matches = rawText.match(/```/g);
-      if (matches && matches.length % 2 === 1) rawText += '\n' + bt;
-      const blocks = new Array();
-      let s = rawText.replace(/\r\n/g, '\n'), st = s.indexOf(bt);
+      if ((s.split(bt).length - 1) % 2 === 1) s += '\n' + bt;
+      const blocks = []; let st = s.indexOf(bt);
       while (st !== -1) {
         let en = s.indexOf(bt, st + 3); if (en === -1) break;
         let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
         let safe = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="const p=this.parentElement.previousElementSibling;navigator.clipboard.writeText(p.textContent);this.textContent=\'✅ Đã chép\';setTimeout(()=>this.textContent=\'📋 Sao chép\',1500)">📋 Sao chép</button></div></div>');
+        blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="navigator.clipboard.writeText(this.parentElement.previousElementSibling.textContent);this.textContent=\'✅ Đã chép\'">📋 Sao chép</button></div></div>');
         s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
-      s = s.replace(/\uFFFD+/g, ' - ').replace(/\$\$/g, '').replace(/\$/g, '').replace(/\\sqrt\{([^{}]+)\}/g, '√$1').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\text\{([^{}]+)\}/g, '$1').replace(/\\\{/g, '{').replace(/\\\}/g, '}').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/`([^`]+)`/g,'<span class="inline-code">$1</span>').replace(/^###\s*(.+)$/gm,'<b style="font-size:17px;display:block;margin-top:8px">$1</b>').replace(/^---$/gm,'<hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">🔗 $1</a>');
-      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); }); return s;
+      s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
+      return s;
     }
 
-    function buildTrace(dbg) {
-      if (!debugOn || !dbg) return '';
-      return '<div style="margin-top:10px;padding:7px 12px;background:#0f172a;color:#e2e8f0;border-radius:10px;font-size:12px;font-family:monospace">⚡ Độ trễ: <b style="color:#fbbf24">' + (dbg.latency||0) + 'ms</b> | 📥 Input: <b style="color:#38bdf8">' + (dbg.inTok||0) + ' tok</b> | 📤 Output: <b style="color:#34d399">' + (dbg.outTok||0) + ' tok</b> | 🧠 Model: <b style="color:#f472b6">' + (dbg.model||'') + '</b></div>';
-    }
+    function saveThreads() { localStorage.setItem('nova_threads', JSON.stringify(threads)); renderThreads(); }
 
-    function saveThreads() {
-      try { const slim = threads.filter(t => t.history && t.history.length > 0).map(t => ({ id:t.id, title:t.title, history:t.history.map(m => ({ role:m.role, parts:(m.parts||new Array()).map(p => p.inlineData ? {text:'[Hình ảnh]'} : p) })) })); localStorage.setItem('nova_threads', JSON.stringify(slim)); } catch(e){} renderThreads();
-    }
     function renderThreads() {
-      const box = document.getElementById('thread-list'); box.innerHTML = '';
-      threads.forEach(t => { const d = document.createElement('div'); d.className = 'thread-item' + (t.id === curId ? ' active' : ''); d.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t.title + '</span><span onclick="delThread(event,\'' + t.id + '\')" style="color:#94a3b8;padding-left:6px">✕</span>'; d.onclick = () => loadThread(t.id); box.appendChild(d); });
+      threadList.innerHTML = threads.map(th => '<div class="thread-item ' + (th.id === curId ? 'active' : '') + '" onclick="loadThread(\'' + th.id + '\')"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + th.title.replace(/</g,'&lt;') + '</span><span onclick="event.stopPropagation();delThread(\'' + th.id + '\')" style="opacity:.6;padding:0 4px">✕</span></div>').join('');
     }
+
+    function delThread(id) {
+      threads = threads.filter(x => x.id !== id);
+      saveThreads();
+      if (curId === id) newThread();
+    }
+
     function loadThread(id) {
-      curId = id; const t = threads.find(x => x.id === id); if (!t) return;
-      history = [...(t.history || new Array())]; chat.innerHTML = '';
-      if (!history.length) chat.innerHTML = '<div class="welcome-wrap">✨ Xin chào, bạn cần giúp gì?</div></div>';
-      else history.forEach(m => { const txt = (m.parts||new Array()).map(p => p.text||'').join('\n'); const div = document.createElement('div'); div.className = 'msg ' + (m.role==='user'?'user':'ai'); if (m.role==='user') div.textContent = txt.slice(0, 300); else div.innerHTML = fmt(txt); chat.appendChild(div); });
-      renderThreads(); setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
-    }
-    function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) { if (threads.length) loadThread(threads.at(0).id); else newThread(); } saveThreads(); }
-    function newThread() {
-      const curT = threads.find(x => x.id === curId);
-      if (curT && (!curT.history || !curT.history.length)) { chat.innerHTML = ''; void chat.offsetWidth; chat.innerHTML = '<div class="welcome-wrap">✨ Xin chào, bạn cần giúp gì?</div></div>'; return; }
-      curId = 't_' + Date.now(); history = new Array(); threads.unshift({ id:curId, title:'Cuộc trò chuyện mới', history }); renderThreads();
-      chat.innerHTML = '<div class="welcome-wrap">✨ Xin chào, bạn cần giúp gì?</div></div>';
-    }
-    async function openAdminWithCode(rawCode) {
-      const code = String(rawCode || '').trim().toUpperCase();
-      if (code === 'ADMIN2014') {
-        let mainPin = localStorage.getItem('nova_main_pin_v2');
-        if (!mainPin) { const p1 = prompt('👑 ADMIN CHÍNH — Đặt Mật khẩu lớp 2 bí mật:'); if (!p1 || !p1.trim()) return; mainPin = p1.trim(); localStorage.setItem('nova_main_pin_v2', mainPin); }
-        else if (prompt('👑 ADMIN CHÍNH — Nhập mật khẩu lớp 2:') !== mainPin) { alert('❌ Sai mật khẩu Admin Chính!'); return; }
-        await launchAdminPanel('ADMIN2014');
-      } else if (code === 'MINHNHAT2014') {
-        if (prompt('🛡️ ADMIN PHỤ — Nhập mật khẩu lớp 2 (minhnhat):') !== 'minhnhat') { alert('❌ Sai mật khẩu Admin Phụ!'); return; }
-        await launchAdminPanel('minhnhat2014');
+      const th = threads.find(x => x.id === id);
+      if (!th) return;
+      curId = th.id; history = th.history || [];
+      chat.innerHTML = '';
+      if (!history.length) {
+        chat.innerHTML = '<div class="welcome-clean">✨ Xin chào, bạn cần giúp gì?</div>';
+      } else {
+        history.forEach(m => {
+          const d = document.createElement('div');
+          d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+          const txt = (m.parts || []).map(p => p.text || '').join('\n');
+          if (m.role === 'user') d.textContent = txt; else d.innerHTML = fmt(txt);
+          chat.appendChild(d);
+        });
       }
+      renderThreads();
+      chat.scrollTop = chat.scrollHeight;
     }
 
-    async function launchAdminPanel(passToSend) {
-      const r = await fetch('/admin/get', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass: passToSend}) });
-      const d = await r.json();
-      if (!d.ok) { alert('❌ Tài khoản này đang bị khóa hoặc sai mã!'); return; }
-      curAdminPass = passToSend; curAdminRole = d.role; isAdminUnlocked = true;
-      document.getElementById('admin-modal').style.display = 'flex'; document.getElementById('users-btn').style.display = 'inline-block';
-      const isMain = (d.role === 'main');
-      const badge = isMain ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:99px;font-size:11px">👑 ADMIN CHÍNH</span>' : '<span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;font-size:11px">🛡️ ADMIN PHỤ (MINH NHẬT)</span>';
-      document.getElementById('adm-box-body').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🛠️ TRẠM KỸ SƯ NOVA AI ' + badge + '</b><button class="icon-btn" onclick="clearInterval(chatPollTimer);document.getElementById(\'admin-modal\').style.display=\'none\'">✕</button></div><div class="adm-tabs"><button type="button" class="adm-tab active" onclick="swTab(0,this)">1. 📊 Giám sát</button><button type="button" class="adm-tab" onclick="swTab(1,this)">2. 🧠 Lõi AI</button><button type="button" class="adm-tab" onclick="swTab(2,this)">3. 🛡️ Hệ thống</button><button type="button" class="adm-tab" onclick="swTab(3,this);syncAdminChat()">4. 💬 Chat Nội Bộ</button></div><div class="adm-pane active" id="pane-0"><div style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">🖥️ Uptime: <b style="color:#38bdf8">' + (d.cluster.uptimeMin||0) + 'p</b> | RAM: <b style="color:#34d399">' + (d.cluster.memMB||0) + 'MB</b> | Trễ TB: <b style="color:#fbbf24">' + (d.cluster.avgMs||0) + 'ms</b> | 👥 Online: <b style="color:#38bdf8">' + (d.cluster.online||1) + '</b></div><div id="adm-logs" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;min-height:130px;max-height:170px;overflow-y:auto;font-family:monospace;font-size:12px">' + ((d.config.recentLogs||new Array()).map(x => '• [' + x.time + '] (' + x.ms + 'ms) ' + x.q).join('<br>') || '✅ Sẵn sàng!') + '</div></div><div class="adm-pane" id="pane-1"><div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;font-size:12px"><div><b>👤 Người tạo:</b><input id="adm-creator" ' + (isMain?'':'readonly') + ' value="' + (d.config.creator||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎂 Tuổi:</b><input id="adm-age" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorAge||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div><div><b>🎓 Lớp:</b><input id="adm-class" ' + (isMain?'':'readonly') + ' value="' + (d.config.creatorClass||'') + '" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div></div><div style="font-size:12px"><b>🧠 Nhân cách AI:</b><textarea id="adm-prompt" ' + (isMain?'':'readonly') + ' rows="3" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px">' + (d.config.prompt||'') + '</textarea></div></div><div class="adm-pane" id="pane-2"><div style="font-size:12px"><b>📢 Thông báo toàn web:</b><input id="bcast-msg" ' + (isMain?'':'readonly') + ' value="' + (d.config.broadcastMsg||'') + '" style="width:100%;padding:6px;border:1px solid #7dd3fc;border-radius:6px;margin-top:4px"></div></div><div class="adm-pane" id="pane-3"><div id="adm-chat-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px"></div><div style="display:flex;gap:6px"><input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:99px;font-size:13px;outline:none" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendAdminChat();}<button type="button" onclick="sendAdminChat()" style="padding:8px 16px;background:#0284c7;color:#fff;border:none;border-radius:99px;font-weight:700;cursor:pointer">Gửi</button></div></div>' + (isMain ? '<button type="button" onclick="saveAdm()" style="padding:10px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer">💾 Lưu Cấu Hình</button>' : '');
-      renderAdminChatList(d.config.adminChat || new Array());
-      clearInterval(chatPollTimer); chatPollTimer = setInterval(syncAdminChat, 3500);
+    function newThread() {
+      curId = 't_' + Date.now(); history = [];
+      chat.innerHTML = '<div class="welcome-clean">✨ Xin chào, bạn cần giúp gì?</div>';
+      renderThreads();
     }
 
-    function swTab(i, btn) { document.querySelectorAll('.adm-tab').forEach(b => b.classList.remove('active')); document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById('pane-' + i).classList.add('active'); }
-    function renderAdminChatList(list) { const box = document.getElementById('adm-chat-box'); if (!box) return; box.innerHTML = list.map(m => '<div style="align-self:' + (m.role===curAdminRole?'flex-end':'flex-start') + ';background:' + (m.role===curAdminRole?'#dbeafe':'#fff') + ';border:1px solid #cbd5e1;padding:6px 10px;border-radius:10px;max-width:82%"><div style="font-size:11px;font-weight:700;color:#475569">' + m.sender + ' • ' + m.time + '</div><div>' + m.text.replace(/</g,'&lt;') + '</div></div>').join('') || 'Chưa có tin nhắn.'; box.scrollTop = box.scrollHeight; }
-    async function syncAdminChat() { if (!curAdminPass || document.getElementById('admin-modal').style.display !== 'flex') return; const r = await fetch('/admin/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:curAdminPass}) }); const d = await r.json(); if (d.ok) renderAdminChatList(d.messages); }
-    async function sendAdminChat() { const el = document.getElementById('adm-chat-inp'), txt = el.value.trim(); if (!txt) return; el.value = ''; const r = await fetch('/admin/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:curAdminPass, text:txt}) }); const d = await r.json(); if (d.ok) renderAdminChatList(d.messages); }
-    async function saveAdm() { await fetch('/admin/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ pass:'ADMIN2014', creator:document.getElementById('adm-creator').value, creatorAge:document.getElementById('adm-age').value, creatorClass:document.getElementById('adm-class').value, prompt:document.getElementById('adm-prompt').value, broadcastMsg:document.getElementById('bcast-msg').value }) }); alert('✅ Đã lưu!'); syncPing(); }
     form.onsubmit = async (e) => {
       e.preventDefault();
       const q = inp.value.trim();
-      if (/^(ADMIN2014|MINHNHAT2014)$/i.test(q)) { inp.value = ''; openAdminWithCode(q); return; }
-      if (!q && !attList.length) return;
-      if (history.length === 0) { chat.innerHTML = ''; const curT = threads.find(x => x.id === curId); if (curT) curT.title = (q || attList.at(0).name).slice(0, 26); }
+      if (!q && !pendingImg) return;
       inp.value = '';
 
-      if (/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh/i.test(q) && !attList.length) {
-        const topic = q.replace(/^(hãy )?(tạo|vẽ)( cho tôi)?( một)?( bức)? (hình )?ảnh( về)?:?\s*/i, '').trim() || q;
-        const uDiv = document.createElement('div'); uDiv.className = 'msg user'; uDiv.textContent = q; chat.appendChild(uDiv);
-        const wait = document.createElement('div'); wait.className = 'msg ai'; wait.innerHTML = getSeasonLoaderHtml('Đang vẽ tranh AI...'); chat.appendChild(wait);
-        const uImg = 'https://image.' + 'pollinations.ai/prompt/' + encodeURIComponent(topic + ', cute, detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Date.now();
-        const im = new Image();
-        im.onload = () => { wait.innerHTML = '🎨 Đây là bức ảnh <b>' + topic.replace(/</g,'&lt;') + '</b> tôi vừa vẽ cho bạn:<br><br><img src="' + uImg + '" style="max-width:340px;border-radius:14px;display:block;margin-bottom:8px<a href="' + uImg + '" target="_blank">⬇️ Mở & Tải ảnh chất lượng cao</a>'; };
-        im.onerror = () => { wait.textContent = '❌ Máy chủ vẽ ảnh đang bận, thử lại sau nhé!'; };
-        im.src = uImg; return;
+      const wel = chat.querySelector('.welcome-clean');
+      if (wel) wel.remove();
+
+      const uDiv = document.createElement('div');
+      uDiv.className = 'msg user';
+      uDiv.textContent = q || '[Hình ảnh]';
+      if (pendingImg) {
+        const im = document.createElement('img');
+        im.src = pendingImg; im.style.cssText = 'max-width:220px;border-radius:10px;display:block;margin-top:6px';
+        uDiv.appendChild(im);
       }
-
-      const uDiv = document.createElement('div'); uDiv.className = 'msg user';
-      const parts = new Array();
-      attList.forEach(it => {
-        if (it.type === 'img') { parts.push({ inlineData:{ mimeType:it.mime, data:it.b64 } }); uDiv.innerHTML += '<img src="' + it.url + '" style="max-width:220px;border-radius:10px;display:block;margin-bottom:6px'; }
-        else { parts.push({ text:'=== TỆP: ' + it.name + ' ===\n' + it.text + '\n=== HẾT TỆP ===\n\n' }); uDiv.innerHTML += '<div style="font-size:12px;font-weight:700;margin-bottom:4px">📎 ' + it.name + '</div>'; }
-      });
-      uDiv.appendChild(document.createTextNode(q || ('Đã gửi ' + attList.length + ' tệp đính kèm')));
       chat.appendChild(uDiv);
-      parts.push({ text: q || 'Hãy phân tích đầy đủ nội dung đính kèm trên.' });
-      history.push({ role:'user', parts });
-      clearAtt();
 
-      const wait = document.createElement('div'); wait.className = 'msg ai'; wait.innerHTML = getSeasonLoaderHtml('');
-      chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
+      const parts = [];
+      if (q) parts.push({ text: q });
+      if (pendingImg) {
+        const m = pendingImg.match(/^data:([^;]+);base64,(.+)$/);
+        if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+      }
+      clearImage();
+
+      history.push({ role: 'user', parts });
+      if (!threads.find(x => x.id === curId)) {
+        threads.unshift({ id: curId, title: (q || 'Hình ảnh').slice(0, 28), history });
+      }
+      saveThreads();
+
+      const wait = document.createElement('div');
+      wait.className = 'wait-clean';
+      wait.innerHTML = '<div class="snow-wait"><span>❄️</span><span>❄️</span><span>❄️</span></div>';
+      chat.appendChild(wait);
+      chat.scrollTop = chat.scrollHeight;
 
       try {
-                const r = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ history, temp:pgTemp, topP:pgTopP, maxTokens:pgMaxTokens, deepThink:true, isAdmin:isAdminUnlocked }) });
-        const rawRes = await r.text();
-        if (!rawRes || !rawRes.trim().startsWith('{')) {
-          history.pop();
-          wait.innerHTML = '<span class="nova-spin">✨</span> Máy chủ Render đang khởi động lại (HTTP ' + r.status + '). Bạn đợi 10 giây rồi bấm gửi lại nhé!';
-          return;
-        }
-        const d = JSON.parse(rawRes);
-        if (String(d.reply || '').startsWith('<span class="nova-spin">✨</span>')) { history.pop(); wait.innerHTML = fmt(d.reply); return; }
-        history.push({ role:'model', parts:new Array({ text:d.reply }) });
-        const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); }
-
-        const cleanReply = String(d.reply || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').replace(/<thought>[\s\S]*$/gi, '').trim();
-        const bt = String.fromCharCode(96, 96, 96);
-        let fixedReply = cleanReply;
-        if ((fixedReply.split(bt).length - 1) % 2 === 1) fixedReply += '\n' + bt;
-        const segments = fixedReply.split(new RegExp('(' + bt + '[\\s\\S]*?' + bt + ')', 'g')).filter(Boolean);
-
-        let userScrolledUp = false;
-        const onWheel = () => { userScrolledUp = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) > 80; };
-        chat.addEventListener('wheel', onWheel, { passive: true });
-        let doneHtml = '';
-        for (const seg of segments) {
-          if (document.hidden) { doneHtml += fmt(seg); continue; }
-          if (seg.startsWith(bt)) {
-            wait.innerHTML = doneHtml + getSeasonLoaderHtml('Đang viết mã...');
-            if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-            await new Promise(r => setTimeout(r, 400));
-            doneHtml += fmt(seg); wait.innerHTML = doneHtml;
-          } else {
-            const words = seg.split(/(\s+)/);
-            const tStart = Date.now(), msPerWord = words.length > 180 ? 8 : 14;
-            while (true) {
-              if (document.hidden) break;
-              const targetIdx = Math.floor((Date.now() - tStart) / msPerWord);
-              if (targetIdx >= words.length) break;
-              wait.innerHTML = doneHtml + fmt(words.slice(0, targetIdx).join('')) + ' <span style="color:#0284c7">▍</span>';
-              if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-              await new Promise(r => setTimeout(r, 25));
-            }
-            doneHtml += fmt(seg);
-          }
-        }
-        chat.removeEventListener('wheel', onWheel);
-        wait.innerHTML = doneHtml + buildTrace(d.debug);
-        if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-      } catch (err) { history.pop(); wait.innerHTML = '<span class="nova-spin">✨</span> Lỗi kết nối (' + (err && err.message ? err.message : 'Server') + '). Bạn bấm gửi lại nhé!'; }
+        const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) });
+        const raw = await r.text();
+        const d = JSON.parse(raw);
+        wait.className = 'msg ai';
+        wait.innerHTML = fmt(d.reply);
+        history.push({ role: 'model', parts: [{ text: d.reply }] });
+        saveThreads();
+      } catch (err) {
+        wait.className = 'msg ai';
+        wait.textContent = '⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi gửi lại nhé!';
+      }
+      chat.scrollTop = chat.scrollHeight;
     };
 
     newThread();
   </script>
 </body>
 </html>
-
-<!-- v163222 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
