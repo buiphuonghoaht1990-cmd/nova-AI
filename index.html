@@ -101,7 +101,7 @@
       </div>
     </div>
   </div>
-  <script>
+    <script>
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
@@ -151,7 +151,7 @@
       threadList.innerHTML = threads.map(th => '<div class="thread-item ' + (th.id === curId ? 'active' : '') + '" onclick="loadThread(\'' + th.id + '\')"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + th.title.replace(/</g,'&lt;') + '</span><span onclick="event.stopPropagation();delThread(\'' + th.id + '\')" style="opacity:.6;padding:0 4px">✕</span></div>').join('');
     }
 
-        function delThread(id) {
+    function delThread(id) {
       threads = threads.filter(x => x.id !== id);
       if (threads.length === 0) {
         newThread();
@@ -218,7 +218,10 @@
       clearImage();
 
       history.push({ role: 'user', parts });
-      const curTh = threads.find(x => x.id === curId); if (curTh && curTh.title === 'Cuộc trò chuyện mới') curTh.title = (q || 'Hình ảnh').slice(0, 28););
+      const curTh = threads.find(x => x.id === curId);
+      if (curTh) {
+        curTh.history = history;
+        if (curTh.title === 'Cuộc trò chuyện mới') curTh.title = (q || 'Hình ảnh').slice(0, 28);
       }
       saveThreads();
 
@@ -235,6 +238,7 @@
         wait.className = 'msg ai';
         wait.innerHTML = fmt(d.reply);
         history.push({ role: 'model', parts: [{ text: d.reply }] });
+        if (curTh) curTh.history = history;
         saveThreads();
       } catch (err) {
         wait.className = 'msg ai';
@@ -247,6 +251,3 @@
   </script>
 </body>
 </html>
-
-
-
