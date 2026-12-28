@@ -102,6 +102,31 @@
     </div>
   </div>
     <script>
+    let currentAdminPass = '';
+    async function openAdminModal(pass) {
+      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) });
+      const d = await r.json();
+      if (!d.ok) return false;
+      currentAdminPass = pass;
+      document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
+      document.getElementById('adm-stats').innerHTML = `• <b>Đang trực tuyến:</b> ${d.cluster.online} | <b>Tổng lượt truy cập:</b> ${d.cluster.totalUsers}<br>• <b>Số API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Tốc độ TB:</b> ${d.cluster.avgMs} ms`;
+      document.getElementById('adm-creator').value = d.config.creator || '';
+      document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
+      document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:5px"><b>${m.sender}</b> <span style="font-size:11px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+      document.getElementById('admin-modal').style.display = 'flex';
+      return true;
+    }
+    async function saveAdminCfg() {
+      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, creator: document.getElementById('adm-creator').value, broadcastMsg: document.getElementById('adm-bcast').value }) });
+      alert('✅ Đã lưu cấu hình hệ thống!');
+    }
+    async function sendAdminChat() {
+      const inpA = document.getElementById('adm-chat-inp'), text = inpA.value.trim(); if (!text) return;
+      inpA.value = '';
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, text }) });
+      const d = await r.json();
+      if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div style="margin-bottom:5px"><b>${m.sender}</b> <span style="font-size:11px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+    }
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
     let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
@@ -195,6 +220,7 @@
       const q = inp.value.trim();
       if (!q && !pendingImg) return;
       inp.value = '';
+      if (q.toLowerCase() === 'admin2014' || q.toLowerCase() === 'minhnhat2014') { await openAdminModal(q); return; }
 
       const wel = chat.querySelector('.welcome-clean');
       if (wel) wel.remove();
@@ -249,5 +275,30 @@
 
     newThread();
   </script>
+  <div id="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99;align-items:center;justify-content:center;padding:12px">
+    <div style="background:#fff;border-radius:18px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
+        <b style="font-size:17px;color:#0284c7" id="adm-title">🛠️ Trạm Kỹ Sư Nova AI</b>
+        <button type="button" onclick="document.getElementById('admin-modal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700">✕ Đóng</button>
+      </div>
+      <div id="adm-stats" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.6"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <label style="font-size:12.5px;font-weight:700;color:#475569">Người tạo ra Nova AI:</label>
+        <input id="adm-creator" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px" />
+        <label style="font-size:12.5px;font-weight:700;color:#475569">Thông báo chạy trên đầu trang (để trống nếu tắt):</label>
+        <input id="adm-bcast" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px" />
+        <button type="button" onclick="saveAdminCfg()" style="background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:700;cursor:pointer">💾 Lưu cấu hình</button>
+      </div>
+      <div style="border-top:1px solid #e2e8f0;padding-top:12px">
+        <b style="font-size:13.5px;color:#334155">💬 Kênh liên lạc nội bộ Admin:</b>
+        <div id="adm-chat-box" style="height:130px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin:8px 0;font-size:13px"></div>
+        <div style="display:flex;gap:6px">
+          <input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px" />
+          <button type="button" onclick="sendAdminChat()" style="background:#4f46e5;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700;cursor:pointer">Gửi</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
+
