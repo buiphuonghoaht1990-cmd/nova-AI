@@ -112,13 +112,28 @@ app.post('/admin/chat', (req, res) => {
 });
 
 app.post('/admin/save', (req, res) => {
-  if (checkRole(req.body?.pass) !== 'main') return res.json({ ok: false });
-  if (req.body.creator !== undefined) aiConfig.creator = String(req.body.creator).slice(0, 40);
-  if (req.body.creatorAge !== undefined) aiConfig.creatorAge = String(req.body.creatorAge).slice(0, 20);
-  if (req.body.creatorClass !== undefined) aiConfig.creatorClass = String(req.body.creatorClass).slice(0, 60);
-  if (req.body.prompt !== undefined && req.body.prompt.trim()) aiConfig.prompt = String(req.body.prompt).slice(0, 3000);
-  if (req.body.broadcastMsg !== undefined) aiConfig.broadcastMsg = String(req.body.broadcastMsg).slice(0, 200);
+  const role = checkRole(req.body?.pass);
+  if (!role) return res.json({ ok: false });
+  if (req.body.broadcastMsg !== undefined) aiConfig.broadcastMsg = String(req.body.broadcastMsg).slice(0, 250);
   if (req.body.clearLogs) { aiConfig.recentLogs = []; aiConfig.totalAsks = 0; aiConfig.totalLatency = 0; }
+  if (role === 'main') {
+    if (req.body.creator !== undefined) aiConfig.creator = String(req.body.creator).slice(0, 60);
+    if (req.body.preferredModel !== undefined) aiConfig.preferredModel = String(req.body.preferredModel).slice(0, 40);
+    if (req.body.prompt !== undefined && req.body.prompt.trim()) aiConfig.prompt = String(req.body.prompt).slice(0, 3500);
+    if (req.body.safetyOn !== undefined) aiConfig.safetyOn = Boolean(req.body.safetyOn);
+    if (req.body.bannedWords !== undefined) aiConfig.bannedWords = String(req.body.bannedWords).slice(0, 500);
+    if (req.body.maintenanceMode !== undefined) aiConfig.maintenanceMode = Boolean(req.body.maintenanceMode);
+    if (req.body.maintenanceMsg !== undefined) aiConfig.maintenanceMsg = String(req.body.maintenanceMsg).slice(0, 250);
+    if (req.body.subAdminEnabled !== undefined) aiConfig.subAdminEnabled = Boolean(req.body.subAdminEnabled);
+    if (req.body.subAdminName !== undefined) aiConfig.subAdminName = String(req.body.subAdminName).slice(0, 40);
+    if (req.body.subAdminPass !== undefined && req.body.subAdminPass.trim()) aiConfig.subAdminPass = String(req.body.subAdminPass).trim().slice(0, 30);
+    if (req.body.resetDefault) {
+      aiConfig.prompt = RICH_STYLE_PROMPT;
+      aiConfig.preferredModel = 'auto';
+      aiConfig.maintenanceMode = false;
+      aiConfig.bannedWords = '';
+    }
+  }
   res.json({ ok: true });
 });
 
@@ -142,7 +157,12 @@ app.post('/ask', async (req, res) => {
     while (recentHistory.length && recentHistory[recentHistory.length - 1].role !== 'user') recentHistory.pop();
     if (!recentHistory.length) return res.json({ reply: 'Hãy nhập câu hỏi!' });
 
+        if (aiConfig.maintenanceMode && !req.body?.isAdmin) return res.json({ reply: aiConfig.maintenanceMsg });
     const lastText = (recentHistory[recentHistory.length - 1]?.parts || []).map(p => p.text || '[Ảnh]').join(' ');
+    if (aiConfig.bannedWords && aiConfig.bannedWords.trim()) {
+      const bads = aiConfig.bannedWords.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+      if (bads.some(w => lastText.toLowerCase().includes(w))) return res.json({ reply: '🛡️ Tin nhắn chứa từ khóa bị hạn chế bởi Quản trị viên.' });
+    }
     aiConfig.totalAsks++;
     const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
         const sysText = aiConfig.prompt
@@ -152,7 +172,7 @@ app.post('/ask', async (req, res) => {
     const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45;
     const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
 
-    const result = await callGemini(keys[0], 'gemini-3.5-flash-lite', sysText, recentHistory, temp, topP);
+    const result = await callGemini(keys[0], (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto') ? aiConfig.preferredModel : 'gemini-3.5-flash-lite', sysText, recentHistory, temp, topP);
     const ms = Date.now() - t0;
     aiConfig.totalLatency += ms;
 
@@ -169,4 +189,5 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 

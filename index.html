@@ -102,30 +102,62 @@
     </div>
   </div>
     <script>
-    let currentAdminPass = '';
+        let currentAdminPass = '', pgTemp = 0.45, pgTopP = 0.95;
     async function openAdminModal(pass) {
       const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) });
       const d = await r.json();
       if (!d.ok) return false;
       currentAdminPass = pass;
-      document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
-      document.getElementById('adm-stats').innerHTML = `• <b>Đang trực tuyến:</b> ${d.cluster.online} | <b>Tổng lượt truy cập:</b> ${d.cluster.totalUsers}<br>• <b>Số API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Tốc độ TB:</b> ${d.cluster.avgMs} ms`;
+      document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính — Full 12 Mô-đun)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
+      document.getElementById('adm-stats').innerHTML = `• <b>Trực tuyến:</b> ${d.cluster.online} | <b>Tổng khách:</b> ${d.cluster.totalUsers} | <b>Số API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Uptime:</b> ${d.cluster.uptimeMin} phút | <b>Độ trễ TB:</b> ${d.cluster.avgMs} ms`;
       document.getElementById('adm-creator').value = d.config.creator || '';
+      document.getElementById('adm-model').value = d.config.preferredModel || 'auto';
       document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
-      document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:5px"><b>${m.sender}</b> <span style="font-size:11px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+      document.getElementById('adm-banned').value = d.config.bannedWords || '';
+      document.getElementById('adm-prompt').value = d.config.prompt || '';
+      document.getElementById('adm-maint').checked = Boolean(d.config.maintenanceMode);
+      document.getElementById('adm-maint-msg').value = d.config.maintenanceMsg || '';
+      document.getElementById('adm-sub-on').checked = Boolean(d.config.subAdminEnabled);
+      document.getElementById('adm-sub-name').value = d.config.subAdminName || '';
+      document.getElementById('adm-sub-pass').value = d.config.subAdminPass || '';
+      document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+      document.getElementById('adm-logs-box').innerHTML = (d.config.recentLogs || []).map(l => `<div>[${l.time}] (${l.ms}ms) ${l.q}</div>`).join('');
       document.getElementById('admin-modal').style.display = 'flex';
       return true;
     }
-    async function saveAdminCfg() {
-      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, creator: document.getElementById('adm-creator').value, broadcastMsg: document.getElementById('adm-bcast').value }) });
-      alert('✅ Đã lưu cấu hình hệ thống!');
+    async function saveAdminCfg(resetDefault) {
+      pgTemp = parseFloat(document.getElementById('adm-temp').value);
+      pgTopP = parseFloat(document.getElementById('adm-topp').value);
+      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        pass: currentAdminPass, resetDefault,
+        creator: document.getElementById('adm-creator').value,
+        preferredModel: document.getElementById('adm-model').value,
+        broadcastMsg: document.getElementById('adm-bcast').value,
+        bannedWords: document.getElementById('adm-banned').value,
+        prompt: document.getElementById('adm-prompt').value,
+        maintenanceMode: document.getElementById('adm-maint').checked,
+        maintenanceMsg: document.getElementById('adm-maint-msg').value,
+        subAdminEnabled: document.getElementById('adm-sub-on').checked,
+        subAdminName: document.getElementById('adm-sub-name').value,
+        subAdminPass: document.getElementById('adm-sub-pass').value
+      })});
+      alert(resetDefault ? '🚀 Đã khôi phục toàn bộ cấu hình mặc định!' : '✅ Đã lưu thành công 12 cấu hình hệ thống!');
+      openAdminModal(currentAdminPass);
+    }
+    async function clearAdminLogs() {
+      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, clearLogs: true }) });
+      document.getElementById('adm-logs-box').innerHTML = '';
+    }
+    async function clearAdminChat() {
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, clear: true }) });
+      const d = await r.json(); if (d.ok) document.getElementById('adm-chat-box').innerHTML = '';
     }
     async function sendAdminChat() {
       const inpA = document.getElementById('adm-chat-inp'), text = inpA.value.trim(); if (!text) return;
       inpA.value = '';
       const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, text }) });
       const d = await r.json();
-      if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div style="margin-bottom:5px"><b>${m.sender}</b> <span style="font-size:11px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
+      if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
     }
     const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
     const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
@@ -258,7 +290,7 @@
       chat.scrollTop = chat.scrollHeight;
 
       try {
-        const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) });
+        const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history, temp: pgTemp, topP: pgTopP, isAdmin: Boolean(currentAdminPass) }) });
         const raw = await r.text();
         const d = JSON.parse(raw);
         wait.className = 'msg ai';
@@ -301,4 +333,5 @@
   </div>
 </body>
 </html>
+
 
