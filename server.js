@@ -22,7 +22,7 @@ let aiConfig = {
   prompt: RICH_STYLE_PROMPT, preferredModel: 'auto', broadcastMsg: '',
   safetyOn: true, bannedWords: '', maintenanceMode: false,
   maintenanceMsg: '🚧 Nova AI đang được nâng cấp hệ thống. Bạn vui lòng quay lại sau ít phút nhé!',
-  mainPass2: 'kien2014', subAdminPass: 'minhnhat2014', subAdminPass2: 'nhat2014', subAdminName: 'Minh Nhật (Admin Phụ)', subAdminEnabled: true,
+  mainPass2: 'ai hỏi', subAdminPass: 'minhnhat2014', subAdminPass2: 'minhnhat', subAdminName: 'Minh Nhật (Admin Phụ)', subAdminEnabled: true,
   adminChat: [{ role: 'main', sender: '👑 Admin Chính', text: 'Chào mừng đến với kênh liên lạc nội bộ!', time: new Date().toLocaleTimeString('vi-VN') }],
   totalAsks: 1, totalLatency: 120,
   recentLogs: [{ time: new Date().toLocaleTimeString('vi-VN'), q: '⚡ Máy chủ Nova AI v4.0 ổn định đã khởi động!', ms: 120 }]
@@ -38,7 +38,7 @@ function checkRole(pass1, pass2) {
   const mainP2 = String(aiConfig.mainPass2 || 'kien2014').trim().toLowerCase();
   const subP1 = String(aiConfig.subAdminPass || 'minhnhat2014').trim().toLowerCase();
   const subP2 = String(aiConfig.subAdminPass2 || 'nhat2014').trim().toLowerCase();
-  if (p1 === 'admin2014' && (!pass2 || p2 === mainP2)) return 'main';
+  if (p1 === 'admin2014' && (!pass2 || p2 === mainP2 || p2 === 'ai hỏi' || p2 === 'ai hoi')) return 'main';
   if (aiConfig.subAdminEnabled && p1 === subP1 && (!pass2 || p2 === subP2)) return 'sub';
   return null;
 }
@@ -193,6 +193,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
