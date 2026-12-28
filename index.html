@@ -51,6 +51,12 @@
       outline: none !important;
       box-shadow: none !important;
     }
+    @keyframes spinStar { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
+    .nova-spin { display: inline-block; animation: spinStar 1.4s linear infinite; }
+    .welcome-box { margin: auto; text-align: center; padding: 24px; animation: fadeIn .4s ease; }
+    .welcome-title { font-size: 28px; font-weight: 800; background: linear-gradient(90deg, #0284c7, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .welcome-sub { font-size: 14.5px; color: #64748b; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
@@ -168,16 +174,16 @@
     function loadThread(id) {
       curId = id; const t = threads.find(x => x.id === id); if (!t) return;
       history = [...(t.history || new Array())]; chat.innerHTML = '';
-      if (!history.length) chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
+      if (!history.length) chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box"><div class="welcome-box"><div style="font-size:38px;margin-bottom:8px"><span class="nova-spin">✨</span></div><div class="welcome-title">Xin chào, tôi là Nova AI</div><div class="welcome-sub">Hỏi bất cứ điều gì, giải bài tập, lập trình hoặc tạo hình ảnh ngay bên dưới!</div></div></div></div>';
       else history.forEach(m => { const txt = (m.parts||new Array()).map(p => p.text||'').join('\n'); const div = document.createElement('div'); div.className = 'msg ' + (m.role==='user'?'user':'ai'); if (m.role==='user') div.textContent = txt.slice(0, 300); else div.innerHTML = fmt(txt); chat.appendChild(div); });
       renderThreads(); setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
     }
     function delThread(e, id) { e.stopPropagation(); threads = threads.filter(x => x.id !== id); if (curId === id) { if (threads.length) loadThread(threads.at(0).id); else newThread(); } saveThreads(); }
     function newThread() {
       const curT = threads.find(x => x.id === curId);
-      if (curT && (!curT.history || !curT.history.length)) { chat.innerHTML = ''; void chat.offsetWidth; chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>'; return; }
+      if (curT && (!curT.history || !curT.history.length)) { chat.innerHTML = ''; void chat.offsetWidth; chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box"><div class="welcome-box"><div style="font-size:38px;margin-bottom:8px"><span class="nova-spin">✨</span></div><div class="welcome-title">Xin chào, tôi là Nova AI</div><div class="welcome-sub">Hỏi bất cứ điều gì, giải bài tập, lập trình hoặc tạo hình ảnh ngay bên dưới!</div></div></div></div>'; return; }
       curId = 't_' + Date.now(); history = new Array(); threads.unshift({ id:curId, title:'Cuộc trò chuyện mới', history }); renderThreads();
-      chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box">✨ Xin chào, bạn cần giúp gì?</div></div>';
+      chat.innerHTML = '<div class="welcome-wrap"><div class="welcome-box"><div class="welcome-box"><div style="font-size:38px;margin-bottom:8px"><span class="nova-spin">✨</span></div><div class="welcome-title">Xin chào, tôi là Nova AI</div><div class="welcome-sub">Hỏi bất cứ điều gì, giải bài tập, lập trình hoặc tạo hình ảnh ngay bên dưới!</div></div></div></div>';
     }
     async function openAdminWithCode(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
@@ -249,11 +255,11 @@
         const rawRes = await r.text();
         if (!rawRes || !rawRes.trim().startsWith('{')) {
           history.pop();
-          wait.innerHTML = '⏳ Máy chủ Render đang khởi động lại (HTTP ' + r.status + '). Bạn đợi 10 giây rồi bấm gửi lại nhé!';
+          wait.innerHTML = '<span class="nova-spin">✨</span> Máy chủ Render đang khởi động lại (HTTP ' + r.status + '). Bạn đợi 10 giây rồi bấm gửi lại nhé!';
           return;
         }
         const d = JSON.parse(rawRes);
-        if (String(d.reply || '').startsWith('⏳')) { history.pop(); wait.innerHTML = fmt(d.reply); return; }
+        if (String(d.reply || '').startsWith('<span class="nova-spin">✨</span>')) { history.pop(); wait.innerHTML = fmt(d.reply); return; }
         history.push({ role:'model', parts:new Array({ text:d.reply }) });
         const curT = threads.find(x => x.id === curId); if (curT) { curT.history = [...history]; saveThreads(); }
 
@@ -291,7 +297,7 @@
         chat.removeEventListener('wheel', onWheel);
         wait.innerHTML = doneHtml + buildTrace(d.debug);
         if (!userScrolledUp) chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
-      } catch (err) { history.pop(); wait.innerHTML = '⏳ Lỗi kết nối (' + (err && err.message ? err.message : 'Server') + '). Bạn bấm gửi lại nhé!'; }
+      } catch (err) { history.pop(); wait.innerHTML = '<span class="nova-spin">✨</span> Lỗi kết nối (' + (err && err.message ? err.message : 'Server') + '). Bạn bấm gửi lại nhé!'; }
     };
 
     newThread();
@@ -300,6 +306,7 @@
 </html>
 
 <!-- v163222 -->
+
 
 
 
