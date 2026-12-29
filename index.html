@@ -2,326 +2,457 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Thám Tử Nhí 3D</title>
+  <title>Thám Tử Nhí 3D: Đại Ngàn 100KM & Bí Ẩn Lâu Đài</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;user-select:none}
-    html,body{width:100vw;height:100vh;overflow:hidden;background:#090d16}
+    html,body{width:100vw;height:100vh;overflow:hidden;background:#03060c}
     canvas{display:block;width:100vw;height:100vh}
-    #crosshair{position:fixed;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;pointer-events:none;z-index:10}
-    #quest-box{position:fixed;top:14px;right:14px;width:305px;background:rgba(10,15,28,.9);border:1.5px solid #38bdf8;border-radius:14px;padding:13px;color:#f8fafc;z-index:20}
-    #hud-left{position:fixed;top:14px;left:14px;background:rgba(10,15,28,.86);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 13px;color:#cbd5e1;font-size:12px;z-index:20;line-height:1.5}
-    .mini-btn{padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;margin-top:6px}
-    #bars-wrap{position:fixed;bottom:18px;left:14px;width:215px;background:rgba(10,15,28,.9);border:1.5px solid #475569;border-radius:12px;padding:9px 12px;color:#f8fafc;z-index:20;display:flex;flex-direction:column;gap:6px}
-    .bar-bg{width:100%;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:3px}
-    #interact-btn{display:none;position:fixed;top:58%;left:50%;transform:translate(-50%,-50%);background:#f59e0b;color:#fff;border:2px solid #fff;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:800;cursor:pointer;z-index:25}
-    #story-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:580px;max-width:48vw;background:rgba(7,10,16,.92);border:1.5px solid #fbbf24;border-radius:15px;padding:11px 16px;color:#f8fafc;font-size:13.5px;text-align:center;z-index:20}
+    #crosshair{position:fixed;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border:2px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;z-index:10}
+    #hud-left{position:fixed;top:12px;left:12px;background:rgba(10,15,28,.86);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 12px;color:#e2e8f0;font-size:11.5px;z-index:20;line-height:1.5}
+    .mini-btn{padding:5px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px}
+    #compass-box{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,28,.9);border:1.5px solid #fbbf24;border-radius:99px;padding:6px 18px;color:#fbbf24;font-size:12.5px;font-weight:800;z-index:20;display:flex;gap:12px}
+    #quest-box{position:fixed;top:12px;right:12px;width:325px;background:rgba(10,15,28,.9);border:1.5px solid #38bdf8;border-radius:14px;padding:12px;color:#f8fafc;z-index:20}
+    #bars-wrap{position:fixed;bottom:16px;left:12px;width:215px;background:rgba(10,15,28,.9);border:1.5px solid #475569;border-radius:12px;padding:8px 11px;color:#f8fafc;z-index:20;display:flex;flex-direction:column;gap:5px}
+    .bar-bg{width:100%;height:7px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:2px}
+    #interact-btn{display:none;position:fixed;top:58%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fff;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:800;cursor:pointer;z-index:25}
+    #dialog-box{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:640px;max-width:52vw;background:rgba(7,10,16,.94);border:1.5px solid #38bdf8;border-radius:15px;padding:11px 16px;color:#f8fafc;z-index:20}
+    #dlg-speaker{font-size:11.5px;font-weight:800;color:#fbbf24;margin-bottom:2px}
+    #dlg-text{font-size:13px;line-height:1.45}
     .modal{position:fixed;inset:0;background:radial-gradient(circle,rgba(15,23,42,.95),#04060b);display:none;flex-direction:column;justify-content:center;align-items:center;color:#fff;z-index:50;text-align:center;padding:20px}
-    .menu-btn{margin-top:11px;width:260px;padding:13px 24px;font-size:16px;font-weight:800;border:none;border-radius:99px;cursor:pointer;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#0f172a}
-    .card-box{background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;padding:20px;width:460px;max-width:94vw;text-align:left}
+    .menu-btn{margin-top:12px;width:260px;padding:13px 24px;font-size:16px;font-weight:800;border:none;border-radius:99px;cursor:pointer;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#0f172a}
+    .card-box{background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;padding:20px;width:470px;max-width:94vw;text-align:left}
   </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
   <div id="crosshair"></div>
   <div id="hud-left">
-    <b>🎮 Điều khiển:</b><br>• <b>W A S D</b>: Đi | <b>Shift</b>: Chạy | <b>Space</b>: Nhảy<br>• <b>Chuột / Mũi tên</b>: Nhìn | <b>E</b>: Nhặt/Mở | <b>F</b>: Đánh<br>
+    <b>🎮 Điều khiển (Đi: 5km/h | Chạy: 12km/h):</b><br>• <b>W A S D</b>: Đi | <b>Shift</b>: Chạy | <b>Space</b>: Nhảy<br>• <b>Q</b>: Đèn Pin | <b>E</b>: Tương tác | <b>F / Chuột</b>: Chặt/Đánh<br>
     <button class="mini-btn" onclick="openBag()">🎒 Balo [Tab]</button>
-    <button class="mini-btn" id="snd-btn" onclick="toggleAudio()">🔊 Nhạc: BẬT</button>
+    <button class="mini-btn" id="q-btn" onclick="toggleFlashlight()">🔦 Đèn pin [Q]: TẮT</button>
   </div>
-  <div id="bars-wrap">
-    <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f87171"><span>❤️ MÁU (HP)</span><span id="hp-txt">100%</span></div><div class="bar-bg"><div id="hp-bar" style="width:100%;height:100%;background:#ef4444"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#38bdf8"><span>⚡ THỂ LỰC</span><span id="stam-txt">100%</span></div><div class="bar-bg"><div id="stam-bar" style="width:100%;height:100%;background:#38bdf8"></div></div></div>
-  </div>
-  <div id="quest-box"><div style="font-size:11.5px;font-weight:800;color:#38bdf8" id="q-chap">CHƯƠNG 1</div><div style="font-size:15px;font-weight:700;color:#fbbf24;margin:4px 0" id="q-title">Phá Án Mất Tích</div><div id="q-list" style="font-size:12.5px;line-height:1.55"></div></div>
+  <div id="compass-box"><span id="comp-dir">🧭 Hướng: BẮC</span><span>|</span><span id="comp-km">🥾 Đã đi: 0.00 / 100.0 km</span></div>
+  <div id="quest-box"><div style="font-size:11px;font-weight:800;color:#38bdf8" id="q-chap">CHƯƠNG 1 — PHẦN 1</div><div style="font-size:14.5px;font-weight:700;color:#fbbf24;margin:3px 0" id="q-title">Vượt Rừng 2KM Tới Ngôi Nhà To</div><div id="q-list" style="font-size:12px;line-height:1.5"></div></div>
   <button id="interact-btn" onclick="triggerInteract()">🖐️ [E] Tương tác</button>
-  <div id="story-bar">🌧️ Cậu tỉnh dậy trong căn phòng khóa kín. Trên bàn có quyển sổ rách và giấy giải đố...</div>
+  <div id="dialog-box"><div id="dlg-speaker">🕵️ THÁM TỬ NHÍ</div><div id="dlg-text">Mình tỉnh dậy trong căn nhà gỗ nhỏ. Trên bàn thấp có Đèn pin [Q], Rìu chặt gỗ và Quyển sổ rách...</div></div>
 
   <div class="modal" id="overlay" style="display:flex">
-    <h1 style="font-size:32px;color:#fbbf24;margin-bottom:8px">🕵️ THÁM TỬ NHÍ: LÂU ĐÀI & RỪNG SÂU</h1>
-    <p style="max-width:500px;color:#cbd5e1;font-size:14.5px;margin-bottom:10px">Giải đố thoát phòng kín, vượt rừng đêm tìm 4 mảnh chìa khóa cứu đứa trẻ, hạ 5 tên địch trong hầm và vạch trần bí mật Đức Vua.</p>
-    <button class="menu-btn" onclick="startGame()">▶️ TRÒ CHƠI MỚI</button>
+    <h1 style="font-size:30px;color:#fbbf24;margin-bottom:8px">🕵️ THÁM TỬ NHÍ 3D: ĐẠI NGÀN 100KM</h1>
+    <p style="max-width:540px;color:#cbd5e1;font-size:14px;line-height:1.55;margin-bottom:10px"><b>Chương 1:</b> Thoát nhà gỗ, đi 2km tới Ngôi Nhà To giữa rừng 100km, chặt 50 khúc gỗ, săn 5 sói hoang, tìm thư trong 10 căn phòng mở két lấy 3 mảnh chìa khóa cứu cậu bé & chạy tiếp 5km giao cho Cảnh sát.<br><b>Chương 2:</b> Bị đánh ngất xuống ngục tù & vạch trần bí mật Đức Vua.</p>
+    <button class="menu-btn" onclick="startGame()">▶️ BẮT ĐẦU CHƯƠNG 1</button>
   </div>
 
-  <div class="modal" id="bag-modal"><div class="card-box"><div style="display:flex;justify-content:space-between"><b style="color:#fbbf24">🎒 BALO MANH MỐI</b><button class="mini-btn" onclick="closeModal('bag-modal')">✕ Đóng</button></div><div id="bag-items" style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div id="bag-detail" style="background:#1e293b;padding:10px;border-radius:8px;font-size:13px">Bấm vào vật phẩm để xem nội dung.</div></div></div>
-  <div class="modal" id="puzzle-modal"><div class="card-box"><b style="color:#fbbf24" id="pz-title">🔐 NHẬP MÃ</b><p id="pz-desc" style="font-size:13px;color:#cbd5e1;margin:8px 0"></p><div id="pz-body"></div><button class="mini-btn" style="margin-top:10px" onclick="closeModal('puzzle-modal')">Hủy</button></div></div>
+  <div class="modal" id="bag-modal"><div class="card-box"><div style="display:flex;justify-content:space-between"><b style="color:#fbbf24">🎒 BALO VẬT PHẨM & MANH MỐI</b><button class="mini-btn" onclick="closeModal('bag-modal')">✕ Đóng</button></div><div id="bag-items" style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div id="bag-detail" style="background:#1e293b;padding:10px;border-radius:8px;font-size:13px">Bấm vào vật phẩm để xem chi tiết.</div></div></div>
+  <div class="modal" id="puzzle-modal"><div class="card-box"><b style="color:#fbbf24" id="pz-title">🔐 NHẬP MÃ</b><p id="pz-desc" style="font-size:13px;color:#cbd5e1;margin:8px 0"></p><div id="pz-body"></div><button class="mini-btn" style="margin-top:10px" onclick="closeModal('puzzle-modal')">Đóng</button></div></div>
+  <script src="three.min.js"></script>
   <script>
-    const cv = document.getElementById('game'), ctx = cv.getContext('2d');
-    function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050a12);
+    scene.fog = new THREE.FogExp2(0x050a12, 0.015);
 
-    let audioCtx = null, audioOn = true;
-    function toggleAudio() { audioOn = !audioOn; document.getElementById('snd-btn').textContent = audioOn ? '🔊 Nhạc: BẬT' : '🔇 Nhạc: TẮT'; }
-    function playSfx(f, d) {
-      if (!audioOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = f; g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
-      } catch(e) {}
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 1.65, 3);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0x334155, 0.8));
+    const moon = new THREE.DirectionalLight(0x93c5fd, 0.7); moon.position.set(30, 60, -40); scene.add(moon);
+    const cabinLamp = new THREE.PointLight(0xfbbf24, 1.3, 14); cabinLamp.position.set(0, 3.1, 1.5); scene.add(cabinLamp);
+
+    const flashLight = new THREE.SpotLight(0xfffbeb, 2.8, 45, Math.PI / 5, 0.35, 1);
+    flashLight.visible = false;
+    camera.add(flashLight); camera.add(flashLight.target); flashLight.target.position.set(0, -0.2, -10);
+    scene.add(camera);
+
+    // Bàn tay 3D + Rìu/Kiếm cầm trên tay
+    const handGroup = new THREE.Group();
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.62), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
+    arm.position.set(0.36, -0.32, -0.45);
+    const toolBlade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 }));
+    toolBlade.position.set(0.36, -0.08, -0.72); toolBlade.visible = false;
+    handGroup.add(arm, toolBlade);
+    camera.add(handGroup);
+
+    // Mặt đất thiên nhiên trải rộng tượng trưng cho đại ngàn 100km (1 đơn vị = 20m -> 2km = 100 đơn vị)
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 1200), new THREE.MeshStandardMaterial({ color: 0x13381e, roughness: 0.95 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.01, -300); scene.add(ground);
+
+    function box3D(parent, x, y, z, w, h, d, color) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
+      m.position.set(x, y, z); parent.add(m); return m;
+    }
+    function lowTable(parent, x, z) {
+      box3D(parent, x, 0.74, z, 2.0, 0.08, 1.0, 0x854d0e);
+      [[-0.85,-0.38],[0.85,-0.38],[-0.85,0.38],[0.85,0.38]].forEach(p => box3D(parent, x+p[0], 0.37, z+p[1], 0.09, 0.74, 0.09, 0x5c3419));
     }
 
-    const baseMap = [
-      "111111111111111111",
-      "100000000000000001",
-      "105000050000000301",
-      "100000000000000001",
-      "111111121111111111",
-      "106000000006000061",
-      "100060000000060001",
-      "100000060000000001",
-      "106000000060000601",
-      "111111141111111111",
-      "100000000000000001",
-      "105000000000000501",
-      "100000000000000001",
-      "111111171111111111",
-      "100000000000000001",
-      "105000000000000501",
-      "100000000000000001",
-      "111111181111111111"
-    ];
-    let map = baseMap.map(r => r.split('').map(Number));
-    const player = { x: 4.5, y: 1.5, dir: Math.PI / 2, pitch: 0, z: 0, vz: 0, hp: 100 };
-    let chapter = 1, keyShards = 0, hasSword = false, enemiesKilled = 0, hasCastleKey = false, hasFinalKey = false;
-    let handSwing = 0, walkBob = 0, stamina = 100, currentTarget = null, tick = 0, cutscene = 0, bag = [], enemies = [];
-    const items = [
-      { id: 'b1', name: '📕 Quyển sổ rách', desc: 'Kẻ bí ẩn thử thách bạn giải đố trên bàn đối diện để mở két sắt, sau đó tìm 4 mảnh chìa khóa trong rừng cứu đứa trẻ!', label: '🖐️ [E] Đọc Quyển sổ rách', x: 2.5, y: 2.5, onTable: true, done: false },
-      { id: 'c1', name: '📜 Giấy giải đố bí ẩn', desc: 'Số chân nhện (8) - cạnh tam giác (3) - mặt trời (1) - số mùa (4) => Hãy tự ghép 4 con số theo thứ tự đó!', label: '📜 [E] Đọc Giấy giải đố', x: 7.5, y: 2.5, onTable: true, done: false },
-              { id: 's1', label: '🔐 [E] Nhập mã mở Két sắt', x: 15.5, y: 2.5, isWall: true, done: false },
-    { id: 'room_key', name: '🔑 Chìa Khóa Cửa Rừng', desc: 'Chiếc chìa khóa vàng lấy từ trong két sắt, dùng để mở cánh cửa ra Khu Rừng Đêm.', label: '🔑 [E] Nhặt Chìa Khóa Cửa Rừng', x: 14.5, y: 2.5, hidden: true, done: false },
-    { id: 'd1', label: '🚪 [E] Dùng Chìa khóa mở Cửa ra Rừng', x: 7.5, y: 4.5, isWall: true, done: false },
-      { id: 'k1', name: '🗝️ Mảnh chìa khóa 1/4', desc: 'Mảnh 1/4 dưới gốc cây.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (1/4)', x: 2.5, y: 6.5, done: false },
-      { id: 'k2', name: '🗝️ Mảnh chìa khóa 2/4', desc: 'Mảnh 2/4 giữa rừng.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (2/4)', x: 14.5, y: 5.8, done: false },
-      { id: 'k3', name: '🗝️ Mảnh chìa khóa 3/4', desc: 'Mảnh 3/4 trong bụi rậm.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (3/4)', x: 6.5, y: 8.5, done: false },
-      { id: 'k4', name: '🗝️ Mảnh chìa khóa 4/4', desc: 'Mảnh 4/4 cuối cùng!', label: '🗝️ [E] Nhặt Mảnh chìa khóa (4/4)', x: 15.2, y: 8.4, done: false },
-      { id: 'kid', label: '🧒 [E] Cứu đứa trẻ & Giao Cảnh sát', x: 7.5, y: 9.5, isWall: true, done: false },
-      { id: 'sw', name: '⚔️ Thanh Kiếm Thép', desc: 'Bấm Chuột trái hoặc F để chém hạ 5 tên địch!', label: '⚔️ [E] Nhặt Thanh Kiếm Thép', x: 2.5, y: 11.5, onTable: true, done: false },
-      { id: 'b2', name: '📘 Cuốn sổ thứ 2', desc: 'Đức Vua bị sát hại! Mở Nhà Kho lâu đài bằng con số: (Số mùa trong năm × 500).', label: '📘 [E] Đọc Cuốn sổ thứ 2', x: 15.5, y: 11.5, onTable: true, done: false },
-      { id: 'dc', label: '🏰 [E] Nhập mã mở Nhà Kho', x: 7.5, y: 13.5, isWall: true, done: false },
-      { id: 'b3', name: '📙 Sổ về Người Con Trai', desc: 'Hoàng tử thú nhận đã tráo thuốc của Đức Vua!', label: '📙 [E] Đọc Sổ Người Con Trai', x: 2.5, y: 15.5, onTable: true, done: false },
-      { id: 'wp', label: '✍️ [E] Viết kết luận lên giấy', x: 15.5, y: 15.5, onTable: true, done: false },
-      { id: 'fg', label: '🌲 [E] Mở cổng chạy ra Rừng Sâu', x: 7.5, y: 17.5, isWall: true, done: false }
-    ];
+    // 1. NHÀ GỖ KHỞI ĐẦU (z = -2 đến +5)
+    const ch1Group = new THREE.Group(); scene.add(ch1Group);
+    box3D(ch1Group, 0, 0.03, 1.5, 8, 0.06, 7, 0x5c3419);
+    box3D(ch1Group, 0, 3.6, 1.5, 8.2, 0.15, 7.2, 0x4a2810);
+    box3D(ch1Group, -4, 1.8, 1.5, 0.25, 3.6, 7, 0x4a2810);
+    box3D(ch1Group, 4, 1.8, 1.5, 0.25, 3.6, 7, 0x4a2810);
+    box3D(ch1Group, 0, 1.8, 5, 8, 3.6, 0.25, 0x4a2810);
+    box3D(ch1Group, -2.5, 1.8, -2, 3, 3.6, 0.25, 0x4a2810);
+    box3D(ch1Group, 2.5, 1.8, -2, 3, 3.6, 0.25, 0x4a2810);
+    const startDoor = box3D(ch1Group, 0, 1.55, -2, 2.0, 3.1, 0.18, 0x78350f);
+    lowTable(ch1Group, -2.2, 2.0);
 
-    function norm(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
-    function setStory(t) { document.getElementById('story-bar').innerHTML = t; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; try { cv.requestPointerLock(); } catch(e) {} }
+    // 2. RỪNG CÂY THÔNG & CÂY LẤY GỖ (Mỗi cây chặt rơi ra 5 khúc gỗ)
+    const chopTrees = [];
+        function spawnTree(x, z) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c3419 }));
+      trunk.position.y = 1.1; g.add(trunk);
+      [2.5, 3.8, 5.0].forEach((py, idx) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6 - idx * 0.32, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+        cone.position.y = py; g.add(cone);
+      });
+      g.position.set(x, 0, z); ch1Group.add(g);
+      chopTrees.push({ mesh: g, hits: 0, chopped: false });
+    }
+    for (let i = 0; i < 180; i++) {
+      const tx = (Math.random() - 0.5) * 180;
+      const tz = -8 - Math.random() * 340;
+      if (Math.abs(tx) < 5.5 && tz > -118 && tz < -88) continue;
+      spawnTree(tx, tz);
+    }
+
+    // 3. NGÔI NHÀ TO CÁCH 2KM (z = -100, tương đương 100 đơn vị × 20m = 2.000m = 2km)
+    const bigHouseZ = -100;
+    const mansionLight = new THREE.PointLight(0xfde68a, 1.6, 32); mansionLight.position.set(0, 4.5, bigHouseZ - 6); ch1Group.add(mansionLight);
+    box3D(ch1Group, 0, 0.05, bigHouseZ - 8, 22, 0.1, 18, 0x475569); // Sàn đá ngôi nhà to
+    box3D(ch1Group, 0, 5.2, bigHouseZ - 8, 23, 0.3, 19, 0x334155);  // Mái nhà to
+    box3D(ch1Group, -11, 2.6, bigHouseZ - 8, 0.4, 5.2, 18, 0x64748b);
+    box3D(ch1Group, 11, 2.6, bigHouseZ - 8, 0.4, 5.2, 18, 0x64748b);
+    box3D(ch1Group, 0, 2.6, bigHouseZ - 17, 22, 5.2, 0.4, 0x64748b);
+
+    // Két sắt + Thùng chứa 50 khúc gỗ + Lồng sắt giam cậu bé đặt cạnh nhau trong Ngôi Nhà To
+    const safeBox = box3D(ch1Group, -4.5, 0.65, bigHouseZ - 4, 1.2, 1.3, 1.1, 0x1e293b);
+    const woodBin = box3D(ch1Group, -2.6, 0.45, bigHouseZ - 4, 1.5, 0.9, 1.2, 0x92400e);
+    // Lồng sắt giam cậu bé
+    const cageGroup = new THREE.Group(); cageGroup.position.set(0, 0, bigHouseZ - 4); ch1Group.add(cageGroup);
+    [-0.9, -0.45, 0, 0.45, 0.9].forEach(bx => {
+      box3D(cageGroup, bx, 1.1, -0.9, 0.06, 2.2, 0.06, 0x94a3b8);
+      box3D(cageGroup, bx, 1.1, 0.9, 0.06, 2.2, 0.06, 0x94a3b8);
+    });
+    box3D(cageGroup, 0, 2.2, 0, 2.0, 0.1, 2.0, 0x64748b);
+
+    // 4. HÀNH LANG 10 CÁNH CỬA (Bên phải Ngôi Nhà To) & Mũi tên vàng chỉ phòng ngẫu nhiên
+    const randomDoorIdx = Math.floor(Math.random() * 10);
+    const secretCode = String(1000 + Math.floor(Math.random() * 8999));
+    const roomDoors = [];
+    for (let d = 0; d < 10; d++) {
+      const rx = -9 + d * 2.0, rz = bigHouseZ - 12;
+      const doorM = box3D(ch1Group, rx, 1.4, rz, 1.3, 2.8, 0.15, 0x7c2d12);
+      roomDoors.push(doorM);
+    }
+    lowTable(ch1Group, -9 + randomDoorIdx * 2.0, bigHouseZ - 14.5);
+    const arrowMarker = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    arrowMarker.rotation.x = Math.PI;
+    arrowMarker.position.set(-9 + randomDoorIdx * 2.0, 3.4, bigHouseZ - 11.2);
+    arrowMarker.visible = false;
+    ch1Group.add(arrowMarker);
+
+    // 5. NHÓM CHƯƠNG 2 (NGỤC TÙ & LÂU ĐÀI ĐỨC VUA - ẨN HOÀN TOÀN KHI CHƠI CHƯƠNG 1)
+    const ch2Group = new THREE.Group(); ch2Group.visible = false; scene.add(ch2Group);
+    box3D(ch2Group, 0, 0.05, -10, 22, 0.1, 24, 0x334155);
+    box3D(ch2Group, -11, 3, -10, 0.4, 6, 24, 0x1e293b);
+    box3D(ch2Group, 11, 3, -10, 0.4, 6, 24, 0x1e293b);
+    for (let s = 0; s < 6; s++) box3D(ch2Group, 0, 0.2 + s * 0.35, -14 - s * 0.8, 4.5, 0.35, 0.9, 0x64748b);
+    box3D(ch2Group, 0, 2.1, -20, 14, 0.3, 6, 0x475569);
+    lowTable(ch2Group, -3.5, -21); lowTable(ch2Group, 3.5, -21);
+    function makeHuman3D(parent, shirt, pants, hat) {
+      const g = new THREE.Group();
+      const legL = box3D(g, -0.11, 0.33, 0, 0.16, 0.66, 0.16, pants);
+      const legR = box3D(g, 0.11, 0.33, 0, 0.16, 0.66, 0.16, pants);
+      box3D(g, 0, 0.98, 0, 0.44, 0.66, 0.22, shirt);
+      box3D(g, -0.31, 0.98, 0, 0.14, 0.58, 0.14, shirt);
+      box3D(g, 0.31, 0.98, 0, 0.14, 0.58, 0.14, shirt);
+      box3D(g, 0, 1.5, 0, 0.32, 0.32, 0.32, 0xfdba74);
+      if (hat) box3D(g, 0, 1.7, 0, 0.36, 0.12, 0.36, 0x1e3a8a);
+      parent.add(g); return g;
+    }
+
+    // Tạo Sói Hoang 3D thon gọn, có mõm nhọn, tai nhọn, đuôi & AI tự đi lang thang / đuổi 10m / dừng 20m
+    function makeWolf3D(x, z) {
+      const g = new THREE.Group();
+      box3D(g, 0, 0.52, 0, 0.32, 0.34, 1.15, 0x3f3f46); // Thân thuôn dài
+      box3D(g, 0, 0.72, 0.62, 0.28, 0.28, 0.36, 0x27272a); // Đầu
+      box3D(g, 0, 0.66, 0.88, 0.16, 0.15, 0.28, 0x18181b); // Mõm nhọn
+      box3D(g, -0.09, 0.92, 0.58, 0.07, 0.14, 0.06, 0x27272a); // Tai trái
+      box3D(g, 0.09, 0.92, 0.58, 0.07, 0.14, 0.06, 0x27272a); // Tai phải
+      box3D(g, 0, 0.58, -0.68, 0.09, 0.09, 0.45, 0x27272a); // Đuôi
+      const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      e1.position.set(-0.08, 0.76, 0.81); const e2 = e1.clone(); e2.position.x = 0.08; g.add(e1, e2);
+      [[-0.11,-0.38],[0.11,-0.38],[-0.11,0.38],[0.11,0.38]].forEach(p => box3D(g, p[0], 0.18, p[1], 0.09, 0.36, 0.09, 0x27272a));
+      g.position.set(x, 0, z); ch1Group.add(g);
+      return { mesh: g, hp: 100, dead: false, collected: false, wanderAng: Math.random() * Math.PI * 2, timer: 0 };
+    }
+
+    const kidNpc = makeHuman3D(ch1Group, 0x38bdf8, 0x1e293b, false); kidNpc.position.set(0, 0, bigHouseZ - 4);
+    const copNpc = makeHuman3D(ch1Group, 0x1d4ed8, 0x172554, true); copNpc.position.set(0, 0, -350); // Cách ngôi nhà to 5km (250 đơn vị × 20m = 5.000m = 5km)
+
+    const wolves = [];
+    for (let w = 0; w < 12; w++) {
+      wolves.push(makeWolf3D((Math.random() - 0.5) * 70, -25 - Math.random() * 140));
+    }
+    let guards = [];
+
+    function makeProp(parent, x, y, z, w, h, d, color) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 }));
+      m.position.set(x, y, z); parent.add(m); return m;
+    }
+
+    const items = [
+      { id: 'torch', name: '🔦 Đèn Pin', desc: 'Nhấn [Q] bật/tắt đèn pin soi sáng rừng đêm.', label: '🔦 [E] Nhặt Đèn Pin trên bàn', mesh: makeProp(ch1Group, -2.7, 0.84, 2.0, 0.12, 0.1, 0.3, 0xfbbf24), done: false, ch: 1 },
+      { id: 'axe', name: '🪓 Rìu Chặt Gỗ', desc: 'Dùng phím [F] hoặc Chuột trái để chặt cây (1 cây = 5 khúc gỗ) và săn sói hoang!', label: '🪓 [E] Nhặt Rìu trên bàn', mesh: makeProp(ch1Group, -2.2, 0.84, 2.0, 0.15, 0.1, 0.55, 0x94a3b8), done: false, ch: 1 },
+      { id: 'book1', name: '📕 Quyển Sổ Rách', desc: 'Bí mật: Cậu bé đang bị giam trong Ngôi Nhà To cách đây 2km về phía Bắc! Muốn mở két sắt lấy 3 mảnh chìa khóa cứu cậu bé, hãy hoàn thành 3 thử thách: (1) Nộp 50 khúc gỗ vào thùng, (2) Săn nộp 5 con sói, (3) Tìm bức thư mật mã trong 10 căn phòng của cha!', label: '📕 [E] Đọc Quyển Sổ Rách trên bàn', mesh: makeProp(ch1Group, -1.7, 0.83, 2.0, 0.32, 0.06, 0.42, 0x92400e), done: false, ch: 1 },
+      { id: 'start_door', label: '🚪 [E] Mở Cửa bước vào Rừng 100KM', mesh: startDoor, done: false, ch: 1 },
+      { id: 'bin', label: '🪵 [E] Bỏ Gỗ vào Thùng chứa (Cần 50 khúc)', mesh: woodBin, done: false, ch: 1 },
+      { id: 'safe', label: '🔐 [E] Két Sắt (Nộp 5 sói & Nhập mật mã)', mesh: safeBox, done: false, ch: 1 },
+      { id: 'father_letter', name: '✉️ Bức Thư Của Cha', desc: 'Bức thư nằm trên bàn trong căn phòng bí mật ghi rõ mật mã két sắt là: ' + secretCode, label: '✉️ [E] Đọc Bức Thư Mật Mã trên bàn', mesh: makeProp(ch1Group, -9 + randomDoorIdx * 2.0, 0.83, bigHouseZ - 14.5, 0.38, 0.05, 0.28, 0xfef08a), done: false, ch: 1 },
+      { id: 'cage', label: '🧒 [E] Dùng 3 mảnh chìa khóa mở Lồng Cứu Cậu Bé', mesh: cageGroup, done: false, ch: 1 },
+      { id: 'cop', label: '👮‍♂️ [E] Giao Cậu Bé cho Chú Cảnh Sát (Hoàn thành Ch.1)', mesh: copNpc, done: false, ch: 1 },
+      // Chương 2
+      { id: 'sword2', name: '⚔️ Kiếm Ngục Tù', desc: 'Hạ 5 tên lính ngục và lên tầng 2 điều tra cái chết Đức Vua.', label: '⚔️ [E] Nhặt Kiếm Ngục Tù', mesh: makeProp(ch2Group, -3, 0.4, -4, 0.16, 0.08, 0.75, 0xe2e8f0), done: false, ch: 2 },
+      { id: 'book2', name: '📘 Sổ Bí Mật Đức Vua', desc: 'Chính Người Con Trai đã sát hại Đức Vua! Sang bàn bên kia viết tội trạng lên giấy.', label: '📘 [E] Đọc Sổ Bí Mật Đức Vua', mesh: makeProp(ch2Group, -3.5, 2.9, -21, 0.38, 0.07, 0.48, 0x38bdf8), done: false, ch: 2 },
+      { id: 'paper2', label: '✍️ [E] Viết tội Người Con Trai lên tờ giấy', mesh: makeProp(ch2Group, 3.5, 2.9, -21, 0.42, 0.05, 0.32, 0xf8fafc), done: false, ch: 2 }
+    ];
+    let chapter = 1, hasTorch = false, hasAxe = false, doorOpen = false;
+    let woodBag = 0, woodInBin = 0, wolvesCarried = 0, wolvesTurnedIn = 0, foundLetter = false, has3Keys = false, kidRescued = false;
+    let hasSword2 = false, guardsKilled = 0, stamina = 100, currentTarget = null, handSwing = 0, walkBob = 0, cutscene = 0, bag = [];
+
+    function say(w, t) { document.getElementById('dlg-speaker').textContent = w; document.getElementById('dlg-text').textContent = t; }
+    function toggleFlashlight() {
+      if (!hasTorch) return say('🕵️ THÁM TỬ NHÍ', 'Mình chưa nhặt đèn pin trên bàn!');
+      flashLight.visible = !flashLight.visible;
+      document.getElementById('q-btn').textContent = flashLight.visible ? '🔦 Đèn pin [Q]: BẬT' : '🔦 Đèn pin [Q]: TẮT';
+    }
 
     function updateQuest() {
       const qc = document.getElementById('q-chap'), qt = document.getElementById('q-title'), ql = document.getElementById('q-list');
       if (chapter === 1) {
-        qc.textContent = 'CHƯƠNG 1 / 4'; qt.textContent = 'Phá Án Mất Tích & Khu Rừng Đêm';
-        ql.innerHTML = '• Mở két sắt thoát phòng (' + (map[4][7]===0?'1/1':'0/1') + ')<br>• Tìm 4 mảnh chìa khóa (' + keyShards + '/4)<br>• Cứu đứa trẻ giao Cảnh sát<br><span style="color:#94a3b8">🔒 Chương 3 & 4: Sắp ra mắt</span>';
+        qc.textContent = 'CHƯƠNG 1 — GIẢI CỨU CẬU BÉ';
+        if (!kidRescued) {
+          qt.textContent = '3 Thử Thách Tại Ngôi Nhà To (2KM)';
+          ql.innerHTML = '• Nộp 50 khúc gỗ (' + woodInBin + '/50 | Túi: ' + woodBag + ')<br>• Săn nộp 5 sói (' + wolvesTurnedIn + '/5 | Mang: ' + wolvesCarried + ')<br>• Tìm thư 10 phòng (' + (foundLetter?'1/1':'0/1') + ') & Mở két lấy 3 khóa<br>• Mở lồng sắt cứu cậu bé';
+        } else {
+          qt.textContent = 'Đưa Cậu Bé Về Cho Cảnh Sát (5KM)';
+          ql.innerHTML = '• Dẫn cậu bé chạy tiếp 5km về phía Bắc gặp Chú Cảnh Sát!';
+        }
       } else {
-        qc.textContent = 'CHƯƠNG 2 / 4'; qt.textContent = 'Căn Hầm, Đức Vua & Rừng Sâu';
-        ql.innerHTML = '• Nhặt Kiếm (' + (hasSword?'1/1':'0/1') + ') | Hạ 5 địch (' + enemiesKilled + '/5)<br>• Mở Nhà Kho (' + (hasCastleKey?'1/1':'0/1') + ') & Viết giấy kết luận<br>• Chạy thoát ra rừng sâu<br><span style="color:#94a3b8">🔒 Chương 3 & 4: Sắp ra mắt</span>';
+        qc.textContent = 'CHƯƠNG 2 — NGỤC TÙ & ĐỨC VUA'; qt.textContent = 'Bí Mật Trong Lâu Đài Cổ';
+        ql.innerHTML = '• Hạ 5 tên lính ngục (' + guardsKilled + '/5)<br>• Lên tầng 2 đọc sổ & viết tội Người Con Trai';
       }
     }
 
-    function startGame() {
-      document.getElementById('overlay').style.display = 'none';
-      map = baseMap.map(r => r.split('').map(Number));
-      player.x = 4.5; player.y = 1.5; player.dir = Math.PI / 2; player.pitch = 0; player.hp = 100;
-      chapter = 1; hasRoomKey = false; keyShards = 0; hasSword = false; enemiesKilled = 0; hasCastleKey = false; hasFinalKey = false; cutscene = 0;
-      bag = []; enemies = []; items.forEach(i => { i.done = false; if (i.id === 'room_key') i.hidden = true; });
-      updateQuest(); try { cv.requestPointerLock(); } catch(e) {}
-    }
+    function startGame() { document.getElementById('overlay').style.display = 'none'; try { renderer.domElement.requestPointerLock(); } catch(e) {} updateQuest(); }
+    function openBag() { if (document.pointerLockElement) document.exitPointerLock(); document.getElementById('bag-items').innerHTML = bag.map((b, i) => '<div style="background:#1e293b;padding:8px;border-radius:8px;cursor:pointer" onclick="document.getElementById(\'bag-detail\').textContent=bag[' + i + '].desc"><b>' + b.name + '</b></div>').join('') || 'Balo trống.'; document.getElementById('bag-modal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; try { renderer.domElement.requestPointerLock(); } catch(e) {} }
 
-    function openBag() { clearKeys();
-      if (document.pointerLockElement) document.exitPointerLock();
-      document.getElementById('bag-items').innerHTML = bag.map((it, idx) => '<div style="background:#1e293b;padding:8px;border-radius:8px;cursor:pointer" onclick="document.getElementById(\'bag-detail\').textContent=bag[' + idx + '].desc"><b>' + it.name + '</b></div>').join('') || 'Balo trống.';
-      document.getElementById('bag-modal').style.display = 'flex';
-    }
-
-    function openPuzzle(title, desc, html) { clearKeys();
-      if (document.pointerLockElement) document.exitPointerLock();
-      document.getElementById('pz-title').textContent = title;
-      document.getElementById('pz-desc').textContent = desc;
-      document.getElementById('pz-body').innerHTML = html;
-      document.getElementById('puzzle-modal').style.display = 'flex';
-    }
-
-        let hasRoomKey = false;
-    window.checkSafe = () => {
-      if (document.getElementById('p-in').value.trim() === '8314') {
-        closeModal('puzzle-modal');
-        items.find(x => x.id === 's1').done = true;
-        items.find(x => x.id === 'room_key').hidden = false;
-        playSfx(620, 0.3);
-        setStory('🔓 Két sắt bật mở! Một chiếc 🔑 Chìa Khóa Cửa Rừng vừa rơi ra ngay trước mặt bạn — hãy bấm [E] để nhặt!');
-        updateQuest();
-      } else {
-        alert('❌ Sai mật mã! Hãy đọc kỹ tờ giấy gợi ý trong Balo [Tab].');
-      }
+    window.checkSafe1 = () => {
+      if (document.getElementById('pz-in').value.trim() === secretCode) {
+        closeModal('puzzle-modal'); has3Keys = true; items.find(x => x.id === 'safe').done = true;
+        bag.push({ name: '🗝️ 3 Mảnh Chìa Khóa Lồng', desc: 'Dùng mở lồng sắt cứu cậu bé!' });
+        say('🕵️ THÁM TỬ NHÍ', 'Két sắt mở rồi! Đã lấy đủ 3 mảnh chìa khóa — mau mở lồng cứu cậu bé!'); updateQuest();
+      } else alert('❌ Sai mật mã! Hãy vào căn phòng có mũi tên vàng chỉ xuống để đọc bức thư của cha!');
     };
-    window.checkCastle = () => { if (document.getElementById('p-in').value.trim() === '2000') { closeModal('puzzle-modal'); hasCastleKey = true; map[13][7] = 0; playSfx(650, 0.3); setStory('🏰 Cửa Nhà Kho đã mở! Đọc Sổ Người Con Trai bên trong.'); updateQuest(); } else alert('❌ Sai mã! Gợi ý Sổ 2: 2000.'); };
-    window.checkPaper = () => { if (document.getElementById('p-in').value.toLowerCase().includes('con trai')) { closeModal('puzzle-modal'); hasFinalKey = true; setStory('✍️ Đã viết kết luận & lấy Chìa khóa cổng! Mau chạy ra Rừng Sâu!'); updateQuest(); } else alert('❌ Ghi rõ: Người con trai đã giết Đức Vua.'); };
 
+    window.submitCrime2 = () => {
+      if (document.getElementById('pz-in').value.toLowerCase().includes('con trai')) {
+        closeModal('puzzle-modal'); cutscene = 360;
+        say('🌲 CHƯƠNG 2 — RỪNG SÂU', 'Viết xong kết luận & lấy chìa khóa! Cậu chạy bạt mạng vào rừng sâu...');
+      } else alert('❌ Hãy ghi rõ: Người con trai đã giết Đức Vua.');
+    };
     window.triggerInteract = () => {
       if (!currentTarget) return;
-      handSwing = 1.0; playSfx(500, 0.12);
+      handSwing = 1;
       const id = currentTarget.id;
-      if (id === 'room_key') { currentTarget.done = true; hasRoomKey = true; bag.push(currentTarget); setStory('🔑 Đã nhặt Chìa Khóa Cửa Rừng vào Balo! Hãy quay lại cánh cửa gỗ để mở khóa.'); } else if (id === 'b1' || id === 'c1' || id === 'b2' || id === 'b3') { currentTarget.done = true; bag.push(currentTarget); setStory('📖 Đã cất ' + currentTarget.name + ' vào Balo [Tab]!'); }
-      else if (id === 's1') openPuzzle('🔐 MẬT MÃ KÉT SẮT', 'Nhập mã 4 số:', '<input id="p-in" style="width:100%;padding:8px;border-radius:6px"/><button class="mini-btn" onclick="checkSafe()">Mở khóa</button>');
-      else if (id === 'k1' || id === 'k2' || id === 'k3' || id === 'k4') { currentTarget.done = true; keyShards++; bag.push(currentTarget); setStory('🗝️ Đã nhặt ' + keyShards + '/4 mảnh chìa khóa!'); }
-      else if (id === 'kid') {
-        if (keyShards < 4) return setStory('🔒 Cần đủ 4 mảnh chìa khóa (' + keyShards + '/4).');
-        currentTarget.done = true; chapter = 2; player.x = 7.5; player.y = 10.8;
-        enemies = [{x:4,y:12,hp:100},{x:7,y:12.5,hp:100},{x:10,y:12,hp:100},{x:13,y:12.4,hp:100},{x:15,y:11.2,hp:100}];
-        setStory('😵 Đã cứu đứa trẻ giao Cảnh sát... Bất ngờ bị đánh ngất đưa vào Căn Hầm! Nhặt Kiếm hạ 5 tên địch!');
-      } else if (id === 'sw') { currentTarget.done = true; hasSword = true; setStory('⚔️ Đã cầm Thanh Kiếm Thép! Bấm Chuột trái hoặc F để đánh địch!'); }
-      else if (id === 'dc') {
-        if (enemiesKilled < 5) return setStory('⚔️ Phải hạ hết 5 tên địch trước (' + enemiesKilled + '/5)!');
-        openPuzzle('🏰 MÃ NHÀ KHO', 'Nhập mật mã trong Sổ 2:', '<input id="p-in" style="width:100%;padding:8px;border-radius:6px"/><button class="mini-btn" onclick="checkCastle()">Mở Nhà Kho</button>');
-      } else if (id === 'wp') openPuzzle('✍️ VIẾT LÊN TỜ GIẤY', 'Ghi tên thủ phạm giết Đức Vua:', '<input id="p-in" placeholder="Người con trai..." style="width:100%;padding:8px;border-radius:6px"/><button class="mini-btn" onclick="checkPaper()">Ký & Lấy chìa khóa</button>');
-      else if (id === 'fg') {
-        if (!hasFinalKey) return setStory('🔒 Cần viết kết luận lên tờ giấy trong Nhà Kho trước!');
-        map[17][7] = 0; cutscene = 360; setStory('🌲 Cậu mở cổng chạy bạt mạng vào rừng sâu...');
+      if (id === 'torch') { currentTarget.done = true; currentTarget.mesh.visible = false; hasTorch = true; bag.push(currentTarget); say('🕵️ THÁM TỬ NHÍ', 'Đã nhặt Đèn Pin! Nhấn [Q] để bật sáng.'); }
+      else if (id === 'axe') { currentTarget.done = true; currentTarget.mesh.visible = false; hasAxe = true; toolBlade.visible = true; bag.push(currentTarget); say('🕵️ THÁM TỬ NHÍ', 'Đã cầm Rìu! Bấm Chuột trái hoặc [F] để chặt cây (5 khúc/cây) và săn sói!'); }
+      else if (id === 'book1') { currentTarget.done = true; currentTarget.mesh.visible = false; bag.push(currentTarget); say('📕 QUYỂN SỔ RÁCH', currentTarget.desc); }
+      else if (id === 'start_door') { currentTarget.done = true; doorOpen = true; startDoor.position.x = -2.1; say('🌲 RỪNG ĐẠI NGÀN 100KM', 'Cánh cửa mở ra! Đi thẳng về hướng BẮC 2km tới Ngôi Nhà To!'); }
+      else if (id === 'bin') {
+        if (woodBag <= 0) return say('🪵 THÙNG GỖ', 'Trong túi chưa có gỗ! Hãy dùng Rìu chặt cây ngoài rừng (5 khúc/cây).');
+        woodInBin = Math.min(50, woodInBin + woodBag); woodBag = 0;
+        say('🪵 THÙNG GỖ', woodInBin >= 50 ? 'Đã đủ 50/50 khúc gỗ! Tiếp theo hãy săn nộp 5 con sói.' : 'Đã bỏ gỗ vào thùng (' + woodInBin + '/50 khúc).');
+      } else if (id === 'safe') {
+        if (woodInBin < 50) return say('🔐 KÉT SẮT', 'Cần nộp đủ 50 khúc gỗ vào thùng bên cạnh trước (' + woodInBin + '/50)!');
+        if (wolvesTurnedIn < 5) {
+          if (wolvesCarried > 0) {
+            wolvesTurnedIn = Math.min(5, wolvesTurnedIn + wolvesCarried); wolvesCarried = 0;
+            if (wolvesTurnedIn >= 5) { arrowMarker.visible = true; say('🔐 KÉT SẮT', 'Đủ 5/5 sói! Mũi tên vàng đã hiện lên chỉ vào phòng của cha trong 10 cánh cửa!'); }
+            else say('🔐 KÉT SẮT', 'Đã nộp sói (' + wolvesTurnedIn + '/5 con).');
+            updateQuest(); return;
+          }
+          return say('🔐 KÉT SẮT', 'Cần săn và mang đủ 5 con sói về đây (' + wolvesTurnedIn + '/5)!');
+        }
+        if (!foundLetter) return say('🔐 KÉT SẮT', 'Hãy đi theo mũi tên vàng vào phòng của cha lấy bức thư mật mã!');
+        if (document.pointerLockElement) document.exitPointerLock();
+        document.getElementById('pz-title').textContent = '🔐 NHẬP MẬT MÃ KÉT SẮT';
+        document.getElementById('pz-desc').textContent = 'Nhập mật mã 4 chữ số trong bức thư của cha (xem Balo [Tab]):';
+        document.getElementById('pz-body').innerHTML = '<input id="pz-in" style="width:100%;padding:9px;border-radius:8px;margin-bottom:8px"/><button class="mini-btn" onclick="checkSafe1()">Mở Két Sắt</button>';
+        document.getElementById('puzzle-modal').style.display = 'flex';
+      } else if (id === 'father_letter') {
+        if (wolvesTurnedIn < 5) return say('🕵️ THÁM TỬ NHÍ', 'Phải hoàn thành nộp 50 gỗ và 5 con sói trước!');
+        currentTarget.done = true; currentTarget.mesh.visible = false; foundLetter = true; bag.push(currentTarget);
+        roomDoors[randomDoorIdx].position.y = 4.5; say('✉️ BỨC THƯ CỦA CHA', currentTarget.desc);
+      } else if (id === 'cage') {
+        if (!has3Keys) return say('🧒 CẬU BÉ TRONG LỒNG', 'Anh ơi cứu em với! Cần mở két sắt lấy đủ 3 mảnh chìa khóa...');
+        currentTarget.done = true; cageGroup.visible = false; kidRescued = true;
+        say('🧒 CẬU BÉ', 'Em thoát ra được rồi! Mau dẫn em chạy tiếp 5km về phía Bắc gặp chú cảnh sát!');
+      } else if (id === 'cop') {
+        if (!kidRescued) return say('👮‍♂️ CHÚ CẢNH SÁT', 'Cậu bé vẫn đang bị nhốt trong Ngôi Nhà To, hãy quay lại cứu cháu bé!');
+        currentTarget.done = true; say('👮‍♂️ CHÚ CẢNH SÁT', 'Tuyệt vời thám tử nhí! Cậu bé an toàn rồi... KHOAN ĐÃ, CÓ KẺ ĐÁNH LÉN!!');
+        setTimeout(() => {
+          chapter = 2; ch1Group.visible = false; ch2Group.visible = true; camera.position.set(0, 1.65, -1);
+          guards = [-5,-2,1,4,7].map(gx => ({ mesh: makeHuman3D(ch2Group, 0x991b1b, 0x0f172a, false), x: gx, z: -8, hp: 100 }));
+          guards.forEach(g => g.mesh.position.set(g.x, 0, g.z));
+          say('⛓️ CHƯƠNG 2 — NGỤC TÙ & LÂU ĐÀI', 'Cậu bị đánh ngất đưa xuống ngục tù! Nhặt Kiếm hạ 5 lính ngục và lên tầng 2 điều tra cái chết Đức Vua!');
+          updateQuest();
+        }, 2800);
+      } else if (id === 'sword2') { currentTarget.done = true; currentTarget.mesh.visible = false; hasSword2 = true; say('🕵️ THÁM TỬ NHÍ', 'Đã cầm Kiếm! Hạ 5 tên lính ngục nào!'); }
+      else if (id === 'book2') { currentTarget.done = true; currentTarget.mesh.visible = false; bag.push(currentTarget); say('📘 SỔ BÍ MẬT ĐỨC VUA', currentTarget.desc); }
+      else if (id === 'paper2') {
+        if (document.pointerLockElement) document.exitPointerLock();
+        document.getElementById('pz-title').textContent = '✍️ VIẾT KẾT LUẬN VỤ ÁN';
+        document.getElementById('pz-desc').textContent = 'Ghi rõ ai đã sát hại Đức Vua:';
+        document.getElementById('pz-body').innerHTML = '<input id="pz-in" placeholder="Người con trai..." style="width:100%;padding:9px;border-radius:8px;margin-bottom:8px"/><button class="mini-btn" onclick="submitCrime2()">Ký & Lấy Chìa Khóa</button>';
+        document.getElementById('puzzle-modal').style.display = 'flex';
       }
       updateQuest();
     };
-                const keys = {};
-    function clearKeys() { for (const k in keys) keys[k] = false; }
-    window.addEventListener('blur', clearKeys);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
+
+    function swingWeapon() {
+      if (handSwing > 0) return;
+      handSwing = 1;
+            if (chapter === 1 && hasAxe) {
+        let bestTree = null, bestDist = 5.0;
+        for (const tr of chopTrees) {
+          if (!tr.chopped) {
+            const d = Math.hypot(camera.position.x - tr.mesh.position.x, camera.position.z - tr.mesh.position.z);
+            if (d <= bestDist) { bestDist = d; bestTree = tr; }
+          }
+        }
+        if (bestTree) {
+          bestTree.hits++;
+          bestTree.mesh.rotation.z = (bestTree.hits % 2 === 0 ? 1 : -1) * 0.06;
+          if (bestTree.hits >= 5) {
+            bestTree.chopped = true; bestTree.mesh.visible = false; woodBag += 5;
+            say('🪓 CHẶT GỖ (5/5)', 'RẦM! Cây đổ xuống rơi ra 5 khúc gỗ (Túi đang có: ' + woodBag + ' khúc).');
+            updateQuest();
+          } else {
+            say('🪓 CHẶT GỖ', 'Cốp! Đã chặt nhát ' + bestTree.hits + '/5 vào thân cây...');
+          }
+          return;
+        }
+        for (const w of wolves) {
+          if (!w.collected && camera.position.distanceTo(w.mesh.position) < 2.8) {
+            if (!w.dead) {
+              w.hp -= 50;
+              if (w.hp <= 0) { w.dead = true; w.mesh.rotation.z = Math.PI / 2; say('🐺 SĂN SÓI', 'Đã hạ 1 con sói! Bấm đánh thêm 1 cái để vác xác sói lên (vác được cả 5 con cùng lúc).'); }
+              else say('🐺 SĂN SÓI', 'Chém trúng sói! Máu sói còn ' + w.hp + '/100.');
+            } else {
+              w.collected = true; w.mesh.visible = false; wolvesCarried++;
+              say('🐺 THU THẬP SÓI', 'Đã vác lên người ' + wolvesCarried + ' con sói! Mang về Két sắt để nộp.'); updateQuest();
+            }
+            return;
+          }
+        }
+      } else if (chapter === 2 && hasSword2) {
+        guards.forEach(g => { if (g.hp > 0 && camera.position.distanceTo(g.mesh.position) < 2.8) { g.hp -= 50; if (g.hp <= 0) { g.mesh.visible = false; guardsKilled++; updateQuest(); } } });
+      }
+    }
+    const keys = {}; let yaw = 0, pitch = 0, vy = 0, grounded = true, lastTime = performance.now();
     document.addEventListener('keydown', e => {
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)) e.preventDefault();
-      if (e.code === 'Tab') { clearKeys(); openBag(); return; }
+      if (e.code === 'Tab') { for (const k in keys) keys[k] = false; openBag(); return; }
       keys[e.code] = true;
+      if (e.code === 'KeyQ') toggleFlashlight();
       if (e.code === 'KeyE') triggerInteract();
-      if (e.code === 'KeyF' && hasSword) { handSwing = 1; enemies.forEach(en => { if (en.hp > 0 && Math.hypot(en.x - player.x, en.y - player.y) < 1.8) { en.hp -= 50; if (en.hp <= 0) { enemiesKilled++; updateQuest(); } } }); }
-      if (e.code === 'Space' && player.z === 0) player.vz = 0.13;
+      if (e.code === 'KeyF') swingWeapon();
+      if (e.code === 'Space' && grounded) { vy = 0.16; grounded = false; }
     });
     document.addEventListener('keyup', e => { keys[e.code] = false; });
-    cv.addEventListener('mousedown', () => {
+    renderer.domElement.addEventListener('mousedown', () => {
       if (document.getElementById('overlay').style.display !== 'none') return;
-      if (document.pointerLockElement !== cv) { try { cv.requestPointerLock(); } catch(e) {} }
-      else if (hasSword) { handSwing = 1; enemies.forEach(en => { if (en.hp > 0 && Math.hypot(en.x - player.x, en.y - player.y) < 1.8) { en.hp -= 50; if (en.hp <= 0) { enemiesKilled++; updateQuest(); } } }); }
+      if (document.pointerLockElement !== renderer.domElement) { try { renderer.domElement.requestPointerLock(); } catch(e) {} }
+      else swingWeapon();
     });
-    document.addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { player.dir = norm(player.dir + e.movementX * 0.0026); player.pitch = Math.max(-220, Math.min(220, player.pitch - e.movementY * 0.55)); } });
+    document.addEventListener('mousemove', e => { if (document.pointerLockElement === renderer.domElement && cutscene === 0) { yaw -= e.movementX * 0.0024; pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0024)); camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; } });
 
-    function loop() {
-      tick++;
-      const W = cv.width, H = cv.height, hor = Math.round(H / 2 + player.pitch + player.z * 250);
-      ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, Math.max(0, hor));
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, Math.max(0, hor), W, H);
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
 
       if (cutscene > 0) {
-        cutscene--; walkBob += 0.28;
-        if (cutscene === 70) setStory('💥 BỐP!! Một bóng đen bất ngờ lao ra đánh ngất cậu...');
-        if (cutscene === 0) {
-          if (document.pointerLockElement) document.exitPointerLock();
-          const ov = document.getElementById('overlay'); ov.style.display = 'flex';
-          ov.innerHTML = '<h1 style="color:#fbbf24">😵 CẬU ĐÃ BỊ ĐÁNH NGẤT GIỮA RỪNG SÂU!</h1><p style="color:#cbd5e1;margin:10px 0">🔒 Chương 3 & Chương 4: Sắp ra mắt!</p><button class="menu-btn" onclick="startGame()">🔄 CHƠI LẠI</button>';
-        }
+        cutscene--; camera.position.z -= 2.0 * dt; walkBob += 0.25;
+        if (cutscene === 65) say('💥 BỐP!!', 'Một bóng đen bất ngờ lao ra từ rừng sâu đánh ngất cậu...');
+        if (cutscene === 0) { if (document.pointerLockElement) document.exitPointerLock(); const ov = document.getElementById('overlay'); ov.style.display = 'flex'; ov.innerHTML = '<h1 style="color:#ef4444">😵 CẬU ĐÃ BỊ ĐÁNH NGẤT GIỮA RỪNG SÂU!</h1><p style="margin:10px 0;color:#38bdf8">🔒 Chương 3 & Chương 4: Sắp ra mắt!</p><button class="menu-btn" onclick="location.reload()">🔄 CHƠI LẠI</button>'; }
       } else if (document.getElementById('overlay').style.display === 'none') {
-        if (keys['ArrowLeft']) player.dir = norm(player.dir - 0.04);
-        if (keys['ArrowRight']) player.dir = norm(player.dir + 0.04);
-        if (keys['ArrowUp']) player.pitch = Math.min(220, player.pitch + 6);
-        if (keys['ArrowDown']) player.pitch = Math.max(-220, player.pitch - 6);
-        if (player.z > 0 || player.vz !== 0) { player.z += player.vz; player.vz -= 0.008; if (player.z <= 0) { player.z = 0; player.vz = 0; } }
-
         const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && stamina > 0;
-        const spd = sprint ? 0.11 : 0.055;
-        let nx = player.x, ny = player.y, mv = false;
-        if (keys['KeyW']) { nx += Math.cos(player.dir)*spd; ny += Math.sin(player.dir)*spd; mv = true; }
-        if (keys['KeyS']) { nx -= Math.cos(player.dir)*spd; ny -= Math.sin(player.dir)*spd; mv = true; }
-        if (keys['KeyA']) { nx += Math.sin(player.dir)*spd; ny -= Math.cos(player.dir)*spd; mv = true; }
-        if (keys['KeyD']) { nx -= Math.sin(player.dir)*spd; ny += Math.cos(player.dir)*spd; mv = true; }
+        const step = (sprint ? 9.0 : 4.5) * dt;
+        const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        let mv = false;
+        if (keys['KeyW']) { camera.position.addScaledVector(fwd, step); mv = true; }
+        if (keys['KeyS']) { camera.position.addScaledVector(fwd, -step); mv = true; }
+        if (keys['KeyA']) { camera.position.addScaledVector(rgt, -step); mv = true; }
+        if (keys['KeyD']) { camera.position.addScaledVector(rgt, step); mv = true; }
 
-                const pad = 0.24;
-        const free = (x, y) => map[Math.floor(y - pad)]?.[Math.floor(x - pad)] === 0 && map[Math.floor(y - pad)]?.[Math.floor(x + pad)] === 0 && map[Math.floor(y + pad)]?.[Math.floor(x - pad)] === 0 && map[Math.floor(y + pad)]?.[Math.floor(x + pad)] === 0;
-        if (free(nx, player.y)) player.x = nx;
-        if (free(player.x, ny)) player.y = ny;
-        if (mv && sprint) stamina = Math.max(0, stamina - 0.5); else stamina = Math.min(100, stamina + 0.35);
-        document.getElementById('stam-bar').style.width = Math.round(stamina) + '%';
-        document.getElementById('stam-txt').textContent = Math.round(stamina) + '%';
+        if (!doorOpen && chapter === 1 && camera.position.z < -1.5 && camera.position.z > -2.5) camera.position.z = -1.5;
+
+        let floorY = 1.65;
+        if (chapter === 2 && camera.position.z < -13 && camera.position.z > -24 && Math.abs(camera.position.x) < 7) {
+          floorY = 1.65 + Math.min(2.1, Math.max(0, (-13 - camera.position.z) * 0.38));
+        }
+        if (!grounded || camera.position.y > floorY) { camera.position.y += vy; vy -= 0.01; if (camera.position.y <= floorY) { camera.position.y = floorY; vy = 0; grounded = true; } } else camera.position.y = floorY;
+
+        const km = Math.min(100, Math.max(0, (-2 - camera.position.z) * 0.02)).toFixed(2);
+        document.getElementById('comp-km').textContent = '🥾 Đã đi: ' + km + ' / 100.0 km';
+        const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
+        document.getElementById('comp-dir').textContent = '🧭 Hướng: ' + ((deg < 45 || deg >= 315) ? 'BẮC' : (deg < 135 ? 'TÂY' : (deg < 225 ? 'NAM' : 'ĐÔNG')));
+
+        if (chapter === 1) {
+          wolves.forEach(w => {
+            if (w.dead) return;
+            const distMeters = w.mesh.position.distanceTo(camera.position) * 20;
+            if (distMeters <= 10) w.chasing = true;
+            else if (distMeters > 20) w.chasing = false;
+            if (w.chasing) {
+              const ang = Math.atan2(camera.position.x - w.mesh.position.x, camera.position.z - w.mesh.position.z);
+              w.mesh.rotation.y = ang;
+              w.mesh.position.x += Math.sin(ang) * 6.2 * dt;
+              w.mesh.position.z += Math.cos(ang) * 6.2 * dt;
+            } else {
+              w.timer -= dt;
+              if (w.timer <= 0) { w.wanderAng = Math.random() * Math.PI * 2; w.timer = 2 + Math.random() * 3; }
+              w.mesh.rotation.y = w.wanderAng;
+              w.mesh.position.x += Math.sin(w.wanderAng) * 1.8 * dt;
+              w.mesh.position.z += Math.cos(w.wanderAng) * 1.8 * dt;
+            }
+          });
+        }
+
+        if (kidRescued) kidNpc.position.set(camera.position.x + 1.0, 0, camera.position.z + 1.0);
         if (mv) walkBob += sprint ? 0.22 : 0.13;
       }
 
-      const fov = Math.PI / 3, rays = Math.floor(W / 4), zBuf = new Array(rays);
-      for (let i = 0; i < rays; i++) {
-        const ra = (player.dir - fov / 2) + (i / rays) * fov, s = Math.sin(ra), c = Math.cos(ra);
-        let d = 0, hit = 0;
-        while (hit === 0 && d < 16) {
-          d += 0.05;
-          const tx = Math.floor(player.x + c * d), ty = Math.floor(player.y + s * d);
-          if (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length) { hit = 1; break; }
-          if (map[ty][tx] > 0) hit = map[ty][tx];
-        }
-        const cd = Math.max(0.1, d * Math.cos(ra - player.dir)); zBuf[i] = cd;
-        const wh = Math.min(H * 1.5, H / cd), sh = Math.max(0.2, 1 - cd / 14);
-        let r = 50, g = 62, b = 82;
-        if (hit === 2 || hit === 4 || hit === 7 || hit === 8) { r = 165; g = 75; b = 20; }
-        else if (hit === 3) { r = 100; g = 116; b = 139; }
-        else if (hit === 5) { r = 135; g = 60; b = 15; }
-        else if (hit === 6) { r = 22; g = 85; b = 45; }
-        ctx.fillStyle = 'rgb(' + Math.floor(r * sh) + ',' + Math.floor(g * sh) + ',' + Math.floor(b * sh) + ')';
-        if (hit === 5) ctx.fillRect(i * 4, hor + wh * 0.08, 5, wh * 0.42);
-        else ctx.fillRect(i * 4, hor - wh / 2, 5, wh);
-      }
+      if (handSwing > 0) { handGroup.rotation.x = -Math.sin(handSwing * Math.PI) * 0.65; handSwing = Math.max(0, handSwing - 0.06); }
+      handGroup.position.y = Math.sin(walkBob * 2) * 0.02;
+      if (arrowMarker.visible) arrowMarker.position.y = 3.4 + Math.sin(now * 0.006) * 0.25;
 
       currentTarget = null;
-      items.forEach(it => {
-        if (it.done || it.hidden) return;
-        const dx = it.x - player.x, dy = it.y - player.y, dist = Math.hypot(dx, dy);
-        const ang = norm(Math.atan2(dy, dx) - player.dir);
-        if (dist < 1.35 && Math.abs(ang) < 0.5) currentTarget = it;
-        if (!it.isWall && Math.abs(ang) < fov * 0.7 && dist > 0.25) {
-          const sx = (0.5 + ang / fov) * W, ri = Math.floor(sx / 4);
-          if (ri >= 0 && ri < zBuf.length && dist <= zBuf[ri] + 0.6) {
-            const wh = Math.min(H * 1.5, H / dist), sz = Math.min(140, (H / dist) * 0.24);
-            const by = it.onTable ? (hor + wh * 0.05) : (hor + wh * 0.25);
-                        ctx.fillStyle = '#fbbf24';
-            ctx.beginPath(); ctx.moveTo(sx, by - sz); ctx.lineTo(sx - 10, by - sz - 18); ctx.lineTo(sx + 10, by - sz - 18); ctx.fill();
-            if (it.id === 'room_key' || it.id.startsWith('k')) {
-              ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
-              ctx.beginPath(); ctx.arc(sx - sz * 0.18, by - sz * 0.15, sz * 0.14, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#f59e0b'; ctx.fillRect(sx - sz * 0.04, by - sz * 0.18, sz * 0.38, sz * 0.07);
-              ctx.fillRect(sx + sz * 0.2, by - sz * 0.11, sz * 0.06, sz * 0.12);
-              ctx.fillRect(sx + sz * 0.28, by - sz * 0.11, sz * 0.06, sz * 0.12);
-            } else {
-              ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx - sz * 0.4, by - sz * 0.3, sz * 0.8, sz * 0.3);
-            }
-          }
-        }
-      });
-
-      enemies.forEach(en => {
-        if (en.hp <= 0) return;
-        const dx = en.x - player.x, dy = en.y - player.y, dist = Math.hypot(dx, dy);
-        const ang = norm(Math.atan2(dy, dx) - player.dir);
-        if (Math.abs(ang) < fov * 0.7 && dist > 0.25) {
-          const sx = (0.5 + ang / fov) * W, ri = Math.floor(sx / 4);
-          if (ri >= 0 && ri < zBuf.length && dist < zBuf[ri]) {
-            const sz = Math.min(240, (H / dist) * 0.7);
-            ctx.fillStyle = '#dc2626'; ctx.fillRect(sx - sz * 0.2, hor - sz * 0.2, sz * 0.4, sz * 0.6);
-          }
-        }
-      });
-
+      for (const it of items) { if (it.ch === chapter && !it.done && camera.position.distanceTo(it.mesh.position) < 3.2) { currentTarget = it; break; } }
       const btn = document.getElementById('interact-btn');
       if (currentTarget) { btn.style.display = 'block'; btn.textContent = currentTarget.label; } else btn.style.display = 'none';
 
-      if (handSwing > 0) handSwing = Math.max(0, handSwing - 0.06);
-      const hx = W - 200 - Math.sin(handSwing * Math.PI) * 90 + Math.cos(walkBob) * 9;
-      const hy = H - 165 - Math.sin(handSwing * Math.PI) * 70 + Math.abs(Math.sin(walkBob)) * 11;
-      ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.35 - Math.sin(handSwing * Math.PI) * 0.5);
-      if (hasSword) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(18, -150, 20, 165); }
-      ctx.fillStyle = '#fdba74'; ctx.fillRect(0, 0, 66, 185);
-      ctx.fillStyle = '#0284c7'; ctx.fillRect(-4, 110, 74, 90);
-      ctx.restore();
-
-      requestAnimationFrame(loop);
+      renderer.render(scene, camera);
     }
-    updateQuest(); loop();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
-
-
-
 
 
