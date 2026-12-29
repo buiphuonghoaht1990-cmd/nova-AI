@@ -89,7 +89,8 @@
     const items = [
       { id: 'b1', name: '📕 Quyển sổ rách', desc: 'Kẻ bí ẩn thử thách bạn giải đố trên bàn đối diện để mở két sắt, sau đó tìm 4 mảnh chìa khóa trong rừng cứu đứa trẻ!', label: '🖐️ [E] Đọc Quyển sổ rách', x: 2.5, y: 2.5, onTable: true, done: false },
       { id: 'c1', name: '📜 Giấy giải đố bí ẩn', desc: 'Số chân nhện (8) - cạnh tam giác (3) - mặt trời (1) - số mùa (4) => Hãy tự ghép 4 con số theo thứ tự đó!', label: '📜 [E] Đọc Giấy giải đố', x: 7.5, y: 2.5, onTable: true, done: false },
-          { id: 's1', label: '🔐 [E] Nhập mã mở Két sắt', x: 15.5, y: 2.5, isWall: true, done: false },
+              { id: 's1', label: '🔐 [E] Nhập mã mở Két sắt', x: 15.5, y: 2.5, isWall: true, done: false },
+    { id: 'room_key', name: '🔑 Chìa Khóa Cửa Rừng', desc: 'Chiếc chìa khóa vàng lấy từ trong két sắt, dùng để mở cánh cửa ra Khu Rừng Đêm.', label: '🔑 [E] Nhặt Chìa Khóa Cửa Rừng', x: 14.5, y: 2.5, hidden: true, done: false },
     { id: 'd1', label: '🚪 [E] Dùng Chìa khóa mở Cửa ra Rừng', x: 7.5, y: 4.5, isWall: true, done: false },
       { id: 'k1', name: '🗝️ Mảnh chìa khóa 1/4', desc: 'Mảnh 1/4 dưới gốc cây.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (1/4)', x: 2.5, y: 6.5, done: false },
       { id: 'k2', name: '🗝️ Mảnh chìa khóa 2/4', desc: 'Mảnh 2/4 giữa rừng.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (2/4)', x: 14.5, y: 5.8, done: false },
@@ -123,8 +124,8 @@
       document.getElementById('overlay').style.display = 'none';
       map = baseMap.map(r => r.split('').map(Number));
       player.x = 4.5; player.y = 1.5; player.dir = Math.PI / 2; player.pitch = 0; player.hp = 100;
-      chapter = 1; keyShards = 0; hasSword = false; enemiesKilled = 0; hasCastleKey = false; hasFinalKey = false; cutscene = 0;
-      bag = []; enemies = []; items.forEach(i => i.done = false);
+      chapter = 1; hasRoomKey = false; keyShards = 0; hasSword = false; enemiesKilled = 0; hasCastleKey = false; hasFinalKey = false; cutscene = 0;
+      bag = []; enemies = []; items.forEach(i => { i.done = false; if (i.id === 'room_key') i.hidden = true; });
       updateQuest(); try { cv.requestPointerLock(); } catch(e) {}
     }
 
@@ -142,7 +143,19 @@
       document.getElementById('puzzle-modal').style.display = 'flex';
     }
 
-    window.checkSafe = () => { if (document.getElementById('p-in').value.trim() === '8314') { closeModal('puzzle-modal'); map[4][7] = 0; playSfx(620, 0.3); setStory('🔓 Két sắt mở! Cánh cửa ra Khu Rừng Đêm đã thông!'); updateQuest(); } else alert('❌ Sai mã! Gợi ý trong Balo: 8314.'); };
+        let hasRoomKey = false;
+    window.checkSafe = () => {
+      if (document.getElementById('p-in').value.trim() === '8314') {
+        closeModal('puzzle-modal');
+        items.find(x => x.id === 's1').done = true;
+        items.find(x => x.id === 'room_key').hidden = false;
+        playSfx(620, 0.3);
+        setStory('🔓 Két sắt bật mở! Một chiếc 🔑 Chìa Khóa Cửa Rừng vừa rơi ra ngay trước mặt bạn — hãy bấm [E] để nhặt!');
+        updateQuest();
+      } else {
+        alert('❌ Sai mật mã! Hãy đọc kỹ tờ giấy gợi ý trong Balo [Tab].');
+      }
+    };
     window.checkCastle = () => { if (document.getElementById('p-in').value.trim() === '2000') { closeModal('puzzle-modal'); hasCastleKey = true; map[13][7] = 0; playSfx(650, 0.3); setStory('🏰 Cửa Nhà Kho đã mở! Đọc Sổ Người Con Trai bên trong.'); updateQuest(); } else alert('❌ Sai mã! Gợi ý Sổ 2: 2000.'); };
     window.checkPaper = () => { if (document.getElementById('p-in').value.toLowerCase().includes('con trai')) { closeModal('puzzle-modal'); hasFinalKey = true; setStory('✍️ Đã viết kết luận & lấy Chìa khóa cổng! Mau chạy ra Rừng Sâu!'); updateQuest(); } else alert('❌ Ghi rõ: Người con trai đã giết Đức Vua.'); };
 
@@ -150,7 +163,7 @@
       if (!currentTarget) return;
       handSwing = 1.0; playSfx(500, 0.12);
       const id = currentTarget.id;
-      if (id === 'b1' || id === 'c1' || id === 'b2' || id === 'b3') { currentTarget.done = true; bag.push(currentTarget); setStory('📖 Đã cất ' + currentTarget.name + ' vào Balo [Tab]!'); }
+      if (id === 'room_key') { currentTarget.done = true; hasRoomKey = true; bag.push(currentTarget); setStory('🔑 Đã nhặt Chìa Khóa Cửa Rừng vào Balo! Hãy quay lại cánh cửa gỗ để mở khóa.'); } else if (id === 'b1' || id === 'c1' || id === 'b2' || id === 'b3') { currentTarget.done = true; bag.push(currentTarget); setStory('📖 Đã cất ' + currentTarget.name + ' vào Balo [Tab]!'); }
       else if (id === 's1') openPuzzle('🔐 MẬT MÃ KÉT SẮT', 'Nhập mã 4 số:', '<input id="p-in" style="width:100%;padding:8px;border-radius:6px"/><button class="mini-btn" onclick="checkSafe()">Mở khóa</button>');
       else if (id === 'k1' || id === 'k2' || id === 'k3' || id === 'k4') { currentTarget.done = true; keyShards++; bag.push(currentTarget); setStory('🗝️ Đã nhặt ' + keyShards + '/4 mảnh chìa khóa!'); }
       else if (id === 'kid') {
@@ -252,7 +265,7 @@
 
       currentTarget = null;
       items.forEach(it => {
-        if (it.done) return;
+        if (it.done || it.hidden) return;
         const dx = it.x - player.x, dy = it.y - player.y, dist = Math.hypot(dx, dy);
         const ang = norm(Math.atan2(dy, dx) - player.dir);
         if (dist < 1.35 && Math.abs(ang) < 0.5) currentTarget = it;
@@ -261,9 +274,17 @@
           if (ri >= 0 && ri < zBuf.length && dist <= zBuf[ri] + 0.6) {
             const wh = Math.min(H * 1.5, H / dist), sz = Math.min(140, (H / dist) * 0.24);
             const by = it.onTable ? (hor + wh * 0.05) : (hor + wh * 0.25);
-            ctx.fillStyle = '#fbbf24';
+                        ctx.fillStyle = '#fbbf24';
             ctx.beginPath(); ctx.moveTo(sx, by - sz); ctx.lineTo(sx - 10, by - sz - 18); ctx.lineTo(sx + 10, by - sz - 18); ctx.fill();
-            ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx - sz * 0.4, by - sz * 0.3, sz * 0.8, sz * 0.3);
+            if (it.id === 'room_key' || it.id.startsWith('k')) {
+              ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(sx - sz * 0.18, by - sz * 0.15, sz * 0.14, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = '#f59e0b'; ctx.fillRect(sx - sz * 0.04, by - sz * 0.18, sz * 0.38, sz * 0.07);
+              ctx.fillRect(sx + sz * 0.2, by - sz * 0.11, sz * 0.06, sz * 0.12);
+              ctx.fillRect(sx + sz * 0.28, by - sz * 0.11, sz * 0.06, sz * 0.12);
+            } else {
+              ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx - sz * 0.4, by - sz * 0.3, sz * 0.8, sz * 0.3);
+            }
           }
         }
       });
@@ -299,6 +320,7 @@
   </script>
 </body>
 </html>
+
 
 
 
