@@ -184,7 +184,7 @@ app.post('/ask', async (req, res) => {
     for (const mName of models) {
       for (const key of keys) {
         try {
-          const url = 'https://generativelanguage.' + 'https://googleapis.com' + mName + ':streamGenerateContent?alt=sse&key=' + key;
+          const url = 'https://' + 'generativelanguage.googleapis.com' + '/v1beta/models/' + mName + ':streamGenerateContent?alt=sse&key=' + key;
           const apiRes = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -254,6 +254,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
