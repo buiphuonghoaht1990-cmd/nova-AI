@@ -165,8 +165,8 @@ app.post('/ask', async (req, res) => {
     + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
 
   const models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
-    ? [aiConfig.preferredModel, 'gemini-2.0-flash', 'gemini-1.5-flash']
-    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    ? [aiConfig.preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+    : ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
   const temp = typeof req.body?.temp === 'number' ? req.body.temp : 0.45;
   const topP = typeof req.body?.topP === 'number' ? req.body.topP : 0.95;
@@ -254,6 +254,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
