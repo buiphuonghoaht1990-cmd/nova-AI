@@ -160,6 +160,24 @@
       inp.focus();
     }
     function clearImage() { pendingImg = null; document.getElementById('img-preview').style.display = 'none'; }
+    document.addEventListener('paste', e => {
+      const items = (e.clipboardData || window.clipboardData)?.items || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image') !== -1) {
+          e.preventDefault();
+          const blob = items[i].getAsFile();
+          const reader = new FileReader();
+          reader.onload = ev => {
+            pendingImg = ev.target.result;
+            document.getElementById('prev-thumb').src = pendingImg;
+            document.getElementById('img-preview').style.display = 'flex';
+            inp.focus();
+          };
+          reader.readAsDataURL(blob);
+          return;
+        }
+      }
+    });
 
     function askPass2(p1) {
       pendingPass1 = p1;
@@ -271,6 +289,7 @@
   </script>
 </body>
 </html>
+
 
 
 
