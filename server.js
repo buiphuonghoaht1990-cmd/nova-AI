@@ -146,8 +146,9 @@ app.post('/ask', async (req, res) => {
   res.setHeader('Transfer-Encoding', 'chunked');
   res.setHeader('Cache-Control', 'no-cache');
 
-  const rawKeys = process.env.GEMINI_KEYS || process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY || ''; const keys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
-  if (!keys.length) return res.end('⚠️ Chưa cấu hình GEMINI_KEYS trên Render.');
+  const rawKeys = process.env.GEMINI_KEYS || process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY || '';
+  const keys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
+  if (!keys.length) return res.end('⚠️ Chưa cấu hình API Key trên Render.');
 
   const recentHistory = (req.body?.history || []).slice(-12);
   if (aiConfig.maintenanceMode && !req.body?.isAdmin) return res.end(aiConfig.maintenanceMsg);
@@ -163,77 +164,97 @@ app.post('/ask', async (req, res) => {
     + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
     + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
 
-  const modelName = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto') ? aiConfig.preferredModel : 'gemini-2.5-flash';
+  const models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
+    ? [aiConfig.preferredModel, 'gemini-2.0-flash', 'gemini-1.5-flash']
+    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+
   const temp = typeof req.body?.temp === 'number' ? req.body.temp : 0.45;
   const topP = typeof req.body?.topP === 'number' ? req.body.topP : 0.95;
 
   let fullReply = '';
+  let lastErr = '';
   let workHistory = JSON.parse(JSON.stringify(recentHistory));
   const t0 = Date.now();
 
-  try {
-    for (let loop = 0; loop < 3; loop++) {
-      let finishReason = 'STOP';
-      let chunkAdded = '';
-      const key = keys[loop % keys.length];
-      const url = `https://googleapis.com{modelName}:streamGenerateContent?alt=sse&key=${key}`;
+  for (let loop = 0; loop < 3; loop++) {
+    let finishReason = 'STOP';
+    let chunkAdded = '';
+    let gotStream = false;
 
-      const apiRes = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysText }] },
-          contents: workHistory,
-          generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
-        })
-      });
+    for (const mName of models) {
+      for (const key of keys) {
+        try {
+          const url = `https://googleapis.com{mName}:streamGenerateContent?alt=sse&key=${key}`;
+          const apiRes = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysText }] },
+              contents: workHistory,
+              generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
+            })
+          });
 
-      const reader = apiRes.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = '';
+          if (!apiRes.ok) {
+            lastErr = await apiRes.text();
+            continue;
+          }
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const obj = JSON.parse(line.slice(6));
-            const cand = obj.candidates?.[0];
-            if (cand?.finishReason) finishReason = cand.finishReason;
-            const partTxt = cand?.content?.parts?.[0]?.text || '';
-            if (partTxt) {
-              chunkAdded += partTxt;
-              fullReply += partTxt;
-              res.write(partTxt);
+          const reader = apiRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop();
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              try {
+                const obj = JSON.parse(line.slice(6));
+                const cand = obj.candidates?.[0];
+                if (cand?.finishReason) finishReason = cand.finishReason;
+                const partTxt = cand?.content?.parts?.[0]?.text || '';
+                if (partTxt) {
+                  gotStream = true;
+                  chunkAdded += partTxt;
+                  fullReply += partTxt;
+                  res.write(partTxt);
+                }
+              } catch (e) {}
             }
-          } catch (e) {}
+          }
+          if (gotStream) break;
+        } catch (err) {
+          lastErr = err.message;
         }
       }
-
-      if (finishReason === 'MAX_TOKENS' && chunkAdded.length > 0) {
-        workHistory.push({ role: 'model', parts: [{ text: chunkAdded }] });
-        workHistory.push({ role: 'user', parts: [{ text: 'Hãy viết tiếp chính xác từ chỗ bạn vừa dừng, không lặp lại.' }] });
-      } else {
-        break;
-      }
+      if (gotStream) break;
     }
 
-    if (!fullReply) res.write('⏳ Hệ thống AI đang bận, bạn gửi lại nhé!');
+    if (gotStream && finishReason === 'MAX_TOKENS' && chunkAdded.length > 0) {
+      workHistory.push({ role: 'model', parts: [{ text: chunkAdded }] });
+      workHistory.push({ role: 'user', parts: [{ text: 'Hãy viết tiếp chính xác từ chỗ bạn vừa dừng, không lặp lại.' }] });
+    } else {
+      break;
+    }
+  }
+
+  if (!fullReply) {
+    res.write('⚠️ Lỗi API Google: ' + (lastErr.slice(0, 140) || 'Không nhận được phản hồi'));
+  } else {
     const ms = Date.now() - t0;
     aiConfig.totalAsks++; aiConfig.totalLatency += ms;
     aiConfig.recentLogs.unshift({ time: vnNow.split(' ')[0], q: lastText.slice(0, 60), ms });
     if (aiConfig.recentLogs.length > 30) aiConfig.recentLogs.pop();
-  } catch (err) {
-    if (!fullReply) res.write('⚠️ Lỗi kết nối AI, vui lòng thử lại!');
   }
   res.end();
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
