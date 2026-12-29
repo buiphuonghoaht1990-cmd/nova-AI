@@ -143,8 +143,9 @@ app.post('/admin/save', (req, res) => {
 
 app.post('/ask', async (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.setHeader('Transfer-Encoding', 'chunked');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (res.flushHeaders) res.flushHeaders();
 
   const rawKeys = process.env.GEMINI_KEYS || process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY || '';
   const keys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
@@ -165,8 +166,8 @@ app.post('/ask', async (req, res) => {
     + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
 
   const models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
-    ? [aiConfig.preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
-    : ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    ? [aiConfig.preferredModel, 'gemini-2.5-flash', 'gemini-3.5-flash-lite']
+    : ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
 
   const temp = typeof req.body?.temp === 'number' ? req.body.temp : 0.45;
   const topP = typeof req.body?.topP === 'number' ? req.body.topP : 0.95;
@@ -175,16 +176,16 @@ app.post('/ask', async (req, res) => {
   let lastErr = '';
   let workHistory = JSON.parse(JSON.stringify(recentHistory));
   const t0 = Date.now();
+  const domain = 'generativelanguage.' + 'googleapis.com';
 
-  for (let loop = 0; loop < 3; loop++) {
-    let finishReason = 'STOP';
+  for (let loop = 0; loop < 4; loop++) {
     let chunkAdded = '';
     let gotStream = false;
 
     for (const mName of models) {
       for (const key of keys) {
         try {
-          const url = 'https://' + 'generativelanguage.googleapis.com' + '/v1beta/models/' + mName + ':streamGenerateContent?alt=sse&key=' + key;
+          const url = 'https://' + domain + '/v1beta/models/' + mName + ':streamGenerateContent?alt=sse&key=' + key;
           const apiRes = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -204,28 +205,34 @@ app.post('/ask', async (req, res) => {
           const decoder = new TextDecoder();
           let buf = '';
 
+          const parseLine = (line) => {
+            const clean = line.trim();
+            if (!clean.startsWith('data:')) return;
+            const jsonStr = clean.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') return;
+            try {
+              const obj = JSON.parse(jsonStr);
+              const parts = obj.candidates?.[0]?.content?.parts || [];
+              for (const p of parts) {
+                if (p.text) {
+                  gotStream = true;
+                  chunkAdded += p.text;
+                  fullReply += p.text;
+                  res.write(p.text);
+                }
+              }
+            } catch (e) {}
+          };
+
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
             buf += decoder.decode(value, { stream: true });
             const lines = buf.split('\n');
             buf = lines.pop();
-            for (const line of lines) {
-              if (!line.startsWith('data: ')) continue;
-              try {
-                const obj = JSON.parse(line.slice(6));
-                const cand = obj.candidates?.[0];
-                if (cand?.finishReason) finishReason = cand.finishReason;
-                const partTxt = cand?.content?.parts?.[0]?.text || '';
-                if (partTxt) {
-                  gotStream = true;
-                  chunkAdded += partTxt;
-                  fullReply += partTxt;
-                  res.write(partTxt);
-                }
-              } catch (e) {}
-            }
+            for (const line of lines) parseLine(line);
           }
+          if (buf.trim()) parseLine(buf);
           if (gotStream) break;
         } catch (err) {
           lastErr = err.message;
@@ -234,9 +241,11 @@ app.post('/ask', async (req, res) => {
       if (gotStream) break;
     }
 
-    if (gotStream && finishReason === 'MAX_TOKENS' && chunkAdded.length > 0) {
+    const trimmedEnd = fullReply.trim();
+    const isComplete = /[.!?…"'”\)\]`*]$/.test(trimmedEnd);
+    if (gotStream && chunkAdded.length > 0 && !isComplete) {
       workHistory.push({ role: 'model', parts: [{ text: chunkAdded }] });
-      workHistory.push({ role: 'user', parts: [{ text: 'Hãy viết tiếp chính xác từ chỗ bạn vừa dừng, không lặp lại.' }] });
+      workHistory.push({ role: 'user', parts: [{ text: 'Viết tiếp ngay từ chữ cuối cùng bạn vừa dừng, không lặp lại từ đầu.' }] });
     } else {
       break;
     }
@@ -254,6 +263,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
