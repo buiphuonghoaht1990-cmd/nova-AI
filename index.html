@@ -244,16 +244,33 @@
       saveThreads();
       const wait = document.createElement('div'); wait.className = 'wait-clean'; wait.innerHTML = '<div class="snow-wait"><span>❄️</span><span>❄️</span><span>❄️</span></div>';
       chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
-      try {
+            try {
         const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) });
-        const d = JSON.parse(await r.text()); wait.className = 'msg ai'; wait.innerHTML = fmt(d.reply);
-        history.push({ role: 'model', parts: [{ text: d.reply }] }); if (curTh) curTh.history = history; saveThreads();
-      } catch (err) { wait.className = 'msg ai'; wait.textContent = '⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi gửi lại nhé!'; }
+        const reader = r.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = '';
+        wait.className = 'msg ai';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          acc += decoder.decode(value, { stream: true });
+          wait.innerHTML = fmt(acc);
+          chat.scrollTop = chat.scrollHeight;
+        }
+        if (!acc.trim()) { acc = '⏳ Hệ thống đang khởi động, bạn gửi lại nhé!'; wait.textContent = acc; }
+        history.push({ role: 'model', parts: [{ text: acc }] });
+        if (curTh) curTh.history = history;
+        saveThreads();
+      } catch (err) {
+        wait.className = 'msg ai';
+        wait.textContent = '⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi gửi lại nhé!';
+      }
       chat.scrollTop = chat.scrollHeight;
     };
     newThread();
   </script>
 </body>
 </html>
+
 
 

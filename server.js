@@ -142,57 +142,100 @@ app.post('/admin/save', (req, res) => {
 });
 
 app.post('/ask', async (req, res) => {
-  try {
-    const t0 = Date.now();
-    const keys = getApiKeys();
-    if (!keys.length) return res.json({ reply: '❌ Chưa cài biến GEMINI_API_KEY trên Render!' });
-    const history = Array.isArray(req.body?.history) ? req.body.history : [];
-    if (!history.length) return res.json({ reply: 'Hãy nhập câu hỏi!' });
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Transfer-Encoding', 'chunked');
+  res.setHeader('Cache-Control', 'no-cache');
 
-    let recentHistory = [];
-    for (const item of history.slice(-40)) {
-      if (!item || !item.role || !Array.isArray(item.parts) || !item.parts.length) continue;
-      const role = item.role === 'model' ? 'model' : 'user';
-      if (recentHistory.length === 0 && role === 'model') continue;
-      const prev = recentHistory[recentHistory.length - 1];
-      if (prev && prev.role === role) prev.parts.push(...item.parts);
-      else recentHistory.push({ role, parts: [...item.parts] });
-    }
-    while (recentHistory.length && recentHistory[recentHistory.length - 1].role !== 'user') recentHistory.pop();
-    if (!recentHistory.length) return res.json({ reply: 'Hãy nhập câu hỏi!' });
+  const keys = (process.env.GEMINI_KEYS || '').split(',').map(k => k.trim()).filter(Boolean);
+  if (!keys.length) return res.end('⚠️ Chưa cấu hình GEMINI_KEYS trên Render.');
 
-        if (aiConfig.maintenanceMode && !req.body?.isAdmin) return res.json({ reply: aiConfig.maintenanceMsg });
-    const lastText = (recentHistory[recentHistory.length - 1]?.parts || []).map(p => p.text || '[Ảnh]').join(' ');
-    if (aiConfig.bannedWords && aiConfig.bannedWords.trim()) {
-      const bads = aiConfig.bannedWords.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
-      if (bads.some(w => lastText.toLowerCase().includes(w))) return res.json({ reply: '🛡️ Tin nhắn chứa từ khóa bị hạn chế bởi Quản trị viên.' });
-    }
-    aiConfig.totalAsks++;
-    const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-        const sysText = aiConfig.prompt
-      + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
-      + `\n(QUY TẮC DANH TÍNH TUYỆT ĐỐI: 1. CHỈ khi người dùng hỏi trực tiếp "bạn được ai tạo ra" hoặc "ai tạo ra Nova AI" mới được trả lời là do ${aiConfig.creator} tạo ra, ngày thành lập 21/12/2026. TUYỆT ĐỐI KHÔNG nhắc tuổi, lớp hay bất kỳ thông tin cá nhân nào khác. 2. Nếu người dùng hỏi về một trò chơi, ứng dụng hay sự vật bên ngoài mà bạn không có thông tin chính xác, hãy trả lời thẳng thắn là "Tôi không biết" — TUYỆT ĐỐI KHÔNG tự nhận hay nhắc lại câu "Tôi được tạo bởi..." khi người dùng không hỏi về nguồn gốc của bạn.)`;
+  const recentHistory = (req.body?.history || []).slice(-12);
+  if (aiConfig.maintenanceMode && !req.body?.isAdmin) return res.end(aiConfig.maintenanceMsg);
 
-    const temp = typeof req.body.temp === 'number' ? req.body.temp : 0.45;
-    const topP = typeof req.body.topP === 'number' ? req.body.topP : 0.95;
-
-    const result = await callGemini(keys[0], (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto') ? aiConfig.preferredModel : 'gemini-3.5-flash-lite', sysText, recentHistory, temp, topP);
-    const ms = Date.now() - t0;
-    aiConfig.totalLatency += ms;
-
-    if (result.ok) {
-      aiConfig.recentLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), q: lastText.slice(0, 60), ms });
-      if (aiConfig.recentLogs.length > 30) aiConfig.recentLogs.pop();
-      res.json({ reply: result.reply, debug: { latency: ms, model: result.model, inTok: result.inTok, outTok: result.outTok } });
-    } else {
-      res.json({ reply: '❌ Lỗi Google API: ' + (result.err || 'Không rõ') });
-    }
-  } catch (fatal) {
-    res.json({ reply: '❌ Lỗi xử lý máy chủ: ' + fatal.message });
+  const lastText = (recentHistory[recentHistory.length - 1]?.parts || []).map(p => p.text || '[Ảnh]').join(' ');
+  if (aiConfig.bannedWords && aiConfig.bannedWords.trim()) {
+    const bads = aiConfig.bannedWords.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+    if (bads.some(w => lastText.toLowerCase().includes(w))) return res.end('🛡️ Tin nhắn chứa từ khóa bị hạn chế.');
   }
+
+  const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const sysText = aiConfig.prompt
+    + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
+    + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
+
+  const modelName = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto') ? aiConfig.preferredModel : 'gemini-2.5-flash';
+  const temp = typeof req.body?.temp === 'number' ? req.body.temp : 0.45;
+  const topP = typeof req.body?.topP === 'number' ? req.body.topP : 0.95;
+
+  let fullReply = '';
+  let workHistory = JSON.parse(JSON.stringify(recentHistory));
+  const t0 = Date.now();
+
+  try {
+    for (let loop = 0; loop < 3; loop++) {
+      let finishReason = 'STOP';
+      let chunkAdded = '';
+      const key = keys[loop % keys.length];
+      const url = `https://googleapis.com{modelName}:streamGenerateContent?alt=sse&key=${key}`;
+
+      const apiRes = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysText }] },
+          contents: workHistory,
+          generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
+        })
+      });
+
+      const reader = apiRes.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            const obj = JSON.parse(line.slice(6));
+            const cand = obj.candidates?.[0];
+            if (cand?.finishReason) finishReason = cand.finishReason;
+            const partTxt = cand?.content?.parts?.[0]?.text || '';
+            if (partTxt) {
+              chunkAdded += partTxt;
+              fullReply += partTxt;
+              res.write(partTxt);
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (finishReason === 'MAX_TOKENS' && chunkAdded.length > 0) {
+        workHistory.push({ role: 'model', parts: [{ text: chunkAdded }] });
+        workHistory.push({ role: 'user', parts: [{ text: 'Hãy viết tiếp chính xác từ chỗ bạn vừa dừng, không lặp lại.' }] });
+      } else {
+        break;
+      }
+    }
+
+    if (!fullReply) res.write('⏳ Hệ thống AI đang bận, bạn gửi lại nhé!');
+    const ms = Date.now() - t0;
+    aiConfig.totalAsks++; aiConfig.totalLatency += ms;
+    aiConfig.recentLogs.unshift({ time: vnNow.split(' ')[0], q: lastText.slice(0, 60), ms });
+    if (aiConfig.recentLogs.length > 30) aiConfig.recentLogs.pop();
+  } catch (err) {
+    if (!fullReply) res.write('⚠️ Lỗi kết nối AI, vui lòng thử lại!');
+  }
+  res.end();
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
+
 
 
 
