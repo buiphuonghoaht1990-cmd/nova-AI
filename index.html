@@ -2,457 +2,229 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Thám Tử Nhí 3D: Đại Ngàn 100KM & Bí Ẩn Lâu Đài</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAyODRjNyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRmNDZlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTE2IDQ4VjE4aDdsMTQgMjBWMThoN3YzMGgtN0wyMyAyOHYyMGgtN3oiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNNTAgNGwyLjUgNi41TDU5IDEzbC02LjUgMi41TDUwIDIybC0yLjUtNi41TDQxIDEzbDYuNS0yLjV6IiBmaWxsPSIjZmRlMDQ3Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI5IiByPSIyIiBmaWxsPSIjZmVmMDhhIi8+PC9zdmc+">
   <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;user-select:none}
-    html,body{width:100vw;height:100vh;overflow:hidden;background:#03060c}
-    canvas{display:block;width:100vw;height:100vh}
-    #crosshair{position:fixed;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border:2px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;z-index:10}
-    #hud-left{position:fixed;top:12px;left:12px;background:rgba(10,15,28,.86);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 12px;color:#e2e8f0;font-size:11.5px;z-index:20;line-height:1.5}
-    .mini-btn{padding:5px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px}
-    #compass-box{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,28,.9);border:1.5px solid #fbbf24;border-radius:99px;padding:6px 18px;color:#fbbf24;font-size:12.5px;font-weight:800;z-index:20;display:flex;gap:12px}
-    #quest-box{position:fixed;top:12px;right:12px;width:325px;background:rgba(10,15,28,.9);border:1.5px solid #38bdf8;border-radius:14px;padding:12px;color:#f8fafc;z-index:20}
-    #bars-wrap{position:fixed;bottom:16px;left:12px;width:215px;background:rgba(10,15,28,.9);border:1.5px solid #475569;border-radius:12px;padding:8px 11px;color:#f8fafc;z-index:20;display:flex;flex-direction:column;gap:5px}
-    .bar-bg{width:100%;height:7px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:2px}
-    #interact-btn{display:none;position:fixed;top:58%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fff;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:800;cursor:pointer;z-index:25}
-    #dialog-box{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:640px;max-width:52vw;background:rgba(7,10,16,.94);border:1.5px solid #38bdf8;border-radius:15px;padding:11px 16px;color:#f8fafc;z-index:20}
-    #dlg-speaker{font-size:11.5px;font-weight:800;color:#fbbf24;margin-bottom:2px}
-    #dlg-text{font-size:13px;line-height:1.45}
-    .modal{position:fixed;inset:0;background:radial-gradient(circle,rgba(15,23,42,.95),#04060b);display:none;flex-direction:column;justify-content:center;align-items:center;color:#fff;z-index:50;text-align:center;padding:20px}
-    .menu-btn{margin-top:12px;width:260px;padding:13px 24px;font-size:16px;font-weight:800;border:none;border-radius:99px;cursor:pointer;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#0f172a}
-    .card-box{background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;padding:20px;width:470px;max-width:94vw;text-align:left}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+    body{background:#fff;color:#1f1f1f;display:flex;height:100vh;overflow:hidden}
+    #sidebar{width:260px;background:#f0f4f9;border-right:1px solid #dde3ea;display:flex;flex-direction:column;padding:12px;transition:width .25s,padding .25s;flex-shrink:0}
+    #sidebar.closed{width:0;padding:0;overflow:hidden;border:none}
+    .sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:14px;color:#1f1f1f;text-align:left}
+    .sb-btn:hover{background:#e2e7ed}
+    .thread-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#334155;margin-bottom:3px}
+    .thread-item:hover,.thread-item.active{background:#dde3ea;font-weight:700;color:#0284c7}
+    .main{flex:1;display:flex;flex-direction:column;height:100vh;min-width:0;position:relative}
+    header{padding:12px 18px;border-bottom:1px solid #f0f4f9;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+    .icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f0f4f9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+    .icon-btn:hover{background:#e2e7ed}
+    #chat{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px;max-width:840px;width:100%;margin:0 auto}
+    @property --border-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+    @keyframes sweepTwoRounds{0%{--border-ang:0deg;opacity:1}90%{--border-ang:720deg;opacity:1}100%{--border-ang:720deg;opacity:.75}}
+    .welcome-clean{position:relative;margin:auto;padding:18px 34px;border-radius:999px;font-size:23px;font-weight:700;color:#1e293b;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:3px solid transparent;background-image:linear-gradient(#fff,#fff),conic-gradient(from var(--border-ang),#ff0000,#ff8800,#ffee00,#00dd55,#00aaff,#6633ff,#ff00aa,#ff0000);background-origin:border-box;background-clip:padding-box,border-box;animation:sweepTwoRounds 2.6s cubic-bezier(.25,1,.5,1) forwards}
+    .msg{padding:13px 17px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+    .user{background:#e8f0fe;color:#0f172a;align-self:flex-end;max-width:78%;border-bottom-right-radius:4px}
+    .ai{background:#f8fafc;color:#1f1f1f;border:1px solid #e2e8f0;align-self:flex-start;width:100%}
+    .wait-clean{background:transparent !important;border:none !important;padding:6px 2px !important;align-self:flex-start}
+    @keyframes snowBounceSpin{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(180deg)}}
+    .snow-wait{display:inline-flex;gap:6px;align-items:center}
+    .snow-wait span{display:inline-block;font-size:20px;animation:snowBounceSpin .95s ease-in-out infinite}
+    .snow-wait span:nth-child(2){animation-delay:.16s}
+    .snow-wait span:nth-child(3){animation-delay:.32s}
+    .gray-code{background:#0f172a;border:1px solid #334155;border-radius:14px;margin:10px 0;overflow:hidden;color:#f8fafc;font-family:Consolas,monospace;font-size:13.5px}
+    .gray-code pre{padding:14px;overflow-x:auto;margin:0;white-space:pre}
+    .gray-foot{background:#1e293b;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1}
+    .gray-copy{background:#38bdf8;color:#0f172a;border:none;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
+    .bar-wrap{position:relative;max-width:840px;width:95%;margin:10px auto 16px}
+    .bar{display:flex;align-items:center;gap:8px;background:#f0f4f9;border-radius:26px;padding:6px 10px;border:1px solid #dde3ea}
+    .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none;color:#0f172a}
+    .menu-box{display:none;position:absolute;bottom:56px;left:0;background:#fff;border:1px solid #dde3ea;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;width:210px;z-index:20}
+    .menu-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px}
+    .menu-item:hover{background:#f0f4f9}
   </style>
 </head>
 <body>
-  <div id="crosshair"></div>
-  <div id="hud-left">
-    <b>🎮 Điều khiển (Đi: 5km/h | Chạy: 12km/h):</b><br>• <b>W A S D</b>: Đi | <b>Shift</b>: Chạy | <b>Space</b>: Nhảy<br>• <b>Q</b>: Đèn Pin | <b>E</b>: Tương tác | <b>F / Chuột</b>: Chặt/Đánh<br>
-    <button class="mini-btn" onclick="openBag()">🎒 Balo [Tab]</button>
-    <button class="mini-btn" id="q-btn" onclick="toggleFlashlight()">🔦 Đèn pin [Q]: TẮT</button>
-  </div>
-  <div id="compass-box"><span id="comp-dir">🧭 Hướng: BẮC</span><span>|</span><span id="comp-km">🥾 Đã đi: 0.00 / 100.0 km</span></div>
-  <div id="quest-box"><div style="font-size:11px;font-weight:800;color:#38bdf8" id="q-chap">CHƯƠNG 1 — PHẦN 1</div><div style="font-size:14.5px;font-weight:700;color:#fbbf24;margin:3px 0" id="q-title">Vượt Rừng 2KM Tới Ngôi Nhà To</div><div id="q-list" style="font-size:12px;line-height:1.5"></div></div>
-  <button id="interact-btn" onclick="triggerInteract()">🖐️ [E] Tương tác</button>
-  <div id="dialog-box"><div id="dlg-speaker">🕵️ THÁM TỬ NHÍ</div><div id="dlg-text">Mình tỉnh dậy trong căn nhà gỗ nhỏ. Trên bàn thấp có Đèn pin [Q], Rìu chặt gỗ và Quyển sổ rách...</div></div>
+  <aside id="sidebar">
+    <div style="font-size:18px;font-weight:800;color:#0284c7;padding:8px 10px;cursor:pointer;margin-bottom:6px" onclick="newThread()">✨ Nova AI</div>
+    <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
+    <div style="font-size:12px;font-weight:700;color:#64748b;margin:14px 0 6px 10px">Gần đây</div>
+    <div id="thread-list" style="flex:1;overflow-y:auto"></div>
+  </aside>
 
-  <div class="modal" id="overlay" style="display:flex">
-    <h1 style="font-size:30px;color:#fbbf24;margin-bottom:8px">🕵️ THÁM TỬ NHÍ 3D: ĐẠI NGÀN 100KM</h1>
-    <p style="max-width:540px;color:#cbd5e1;font-size:14px;line-height:1.55;margin-bottom:10px"><b>Chương 1:</b> Thoát nhà gỗ, đi 2km tới Ngôi Nhà To giữa rừng 100km, chặt 50 khúc gỗ, săn 5 sói hoang, tìm thư trong 10 căn phòng mở két lấy 3 mảnh chìa khóa cứu cậu bé & chạy tiếp 5km giao cho Cảnh sát.<br><b>Chương 2:</b> Bị đánh ngất xuống ngục tù & vạch trần bí mật Đức Vua.</p>
-    <button class="menu-btn" onclick="startGame()">▶️ BẮT ĐẦU CHƯƠNG 1</button>
+  <div class="main">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
+        <span>Nova AI</span>
+      </div>
+    </header>
+    <div id="chat"></div>
+    <div class="bar-wrap">
+      <div class="menu-box" id="plus-menu"><div class="menu-item" onclick="pickImage()">🖼️ Thêm hình ảnh</div></div>
+      <form class="bar" id="form">
+        <button type="button" class="icon-btn" style="background:#e2e8f0;font-weight:700" onclick="toggleMenu()">+</button>
+        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
+        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff">➤</button>
+      </form>
+      <div id="img-preview" style="display:none;margin-top:8px;align-items:center;gap:8px">
+        <img id="prev-thumb" style="height:54px;border-radius:8px;border:1px solid #cbd5e1" />
+        <button type="button" onclick="clearImage()" style="border:none;background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700">✕ Xóa ảnh</button>
+      </div>
+    </div>
   </div>
 
-  <div class="modal" id="bag-modal"><div class="card-box"><div style="display:flex;justify-content:space-between"><b style="color:#fbbf24">🎒 BALO VẬT PHẨM & MANH MỐI</b><button class="mini-btn" onclick="closeModal('bag-modal')">✕ Đóng</button></div><div id="bag-items" style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div id="bag-detail" style="background:#1e293b;padding:10px;border-radius:8px;font-size:13px">Bấm vào vật phẩm để xem chi tiết.</div></div></div>
-  <div class="modal" id="puzzle-modal"><div class="card-box"><b style="color:#fbbf24" id="pz-title">🔐 NHẬP MÃ</b><p id="pz-desc" style="font-size:13px;color:#cbd5e1;margin:8px 0"></p><div id="pz-body"></div><button class="mini-btn" style="margin-top:10px" onclick="closeModal('puzzle-modal')">Đóng</button></div></div>
-  <script src="three.min.js"></script>
+  <div id="pass2-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;align-items:center;justify-content:center;padding:12px">
+    <div style="background:#fff;border-radius:16px;width:360px;max-width:94vw;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center">
+      <div style="font-size:28px;margin-bottom:6px">🔐</div>
+      <b style="font-size:16px;color:#0f172a" id="p2-title">Xác Thực Mật Khẩu Cấp 2</b>
+      <p style="font-size:13px;color:#64748b;margin:6px 0 12px">Nhập mật khẩu cấp 2 (Admin Chính: <b>ai hỏi</b> | Admin Phụ: <b>minhnhat</b>)</p>
+      <input id="p2-inp" type="password" placeholder="Nhập mật khẩu thứ 2..." style="width:100%;padding:10px;border:1.5px solid #38bdf8;border-radius:10px;font-size:14px;outline:none;margin-bottom:10px" />
+      <div style="display:flex;gap:8px">
+        <button type="button" onclick="document.getElementById('pass2-modal').style.display='none'" style="flex:1;padding:9px;border:none;background:#f1f5f9;border-radius:8px;font-weight:700;cursor:pointer">Hủy</button>
+        <button type="button" onclick="submitPass2()" style="flex:1;padding:9px;border:none;background:#0284c7;color:#fff;border-radius:8px;font-weight:700;cursor:pointer">Mở khóa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:99;align-items:center;justify-content:center;padding:10px">
+    <div style="background:#fff;border-radius:18px;width:660px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px">
+        <b style="font-size:17px;color:#0284c7" id="adm-title">🛠️ Trạm Kỹ Sư Nova AI (12 Mô-đun)</b>
+        <button type="button" onclick="document.getElementById('admin-modal').style.display='none'" style="border:none;background:#fee2e2;color:#dc2626;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700">✕ Đóng</button>
+      </div>
+      <div id="adm-stats" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:9px;margin-bottom:10px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div><b>👑 Nhà sáng tạo:</b><input id="adm-creator" style="width:100%;margin-top:3px;padding:6px;border:1px solid #cbd5e1;border-radius:7px" /></div>
+        <div><b>🧠 Mô hình ưu tiên:</b><select id="adm-model" style="width:100%;margin-top:3px;padding:6px;border:1px solid #cbd5e1;border-radius:7px"><option value="auto">Tự động</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option><option value="gemini-2.5-flash">gemini-2.5-flash</option></select></div>
+        <div><b>📢 Thông báo đầu trang:</b><input id="adm-bcast" style="width:100%;margin-top:3px;padding:6px;border:1px solid #cbd5e1;border-radius:7px" /></div>
+        <div><b>🛡️ Từ khóa cấm:</b><input id="adm-banned" style="width:100%;margin-top:3px;padding:6px;border:1px solid #cbd5e1;border-radius:7px" /></div>
+      </div>
+      <textarea id="adm-prompt" rows="2" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:7px;margin-bottom:10px"></textarea>
+      <div style="display:flex;gap:12px;margin-bottom:10px">
+        <label><input type="checkbox" id="adm-maint" /> 🚧 Bảo trì</label>
+        <label><input type="checkbox" id="adm-sub-on" /> 🔑 Quyền Admin Phụ</label>
+        <input id="adm-sub-name" placeholder="Tên Phụ" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px" />
+      </div>
+      <button type="button" onclick="saveAdminCfg()" style="background:#0284c7;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:10px">💾 Lưu cấu hình</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><b>💬 Chat nội bộ Admin:</b><div id="adm-chat-box" style="height:100px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;padding:6px;margin:4px 0"></div><div style="display:flex;gap:4px"><input id="adm-chat-inp" style="flex:1;padding:5px;border:1px solid #cbd5e1;border-radius:6px" /><button type="button" onclick="sendAdminChat()" style="background:#4f46e5;color:#fff;border:none;padding:0 10px;border-radius:6px">Gửi</button></div></div>
+        <div><b>📋 Nhật ký truy vấn:</b><div id="adm-logs-box" style="height:130px;overflow-y:auto;background:#0f172a;color:#38bdf8;padding:6px;margin-top:4px;font-family:Consolas,monospace;font-size:11px"></div></div>
+      </div>
+    </div>
+  </div>
   <script>
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050a12);
-    scene.fog = new THREE.FogExp2(0x050a12, 0.015);
+    const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
+    const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
+    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]'), curId = null, history = [], pendingImg = null;
+    let pendingPass1 = '', currentAdminPass = '', currentAdminPass2 = '';
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 220);
-    camera.position.set(0, 1.65, 3);
+    function toggleMenu() { plusMenu.style.display = plusMenu.style.display === 'block' ? 'none' : 'block'; }
+    document.addEventListener('click', e => { if (!e.target.closest('.bar-wrap')) plusMenu.style.display = 'none'; });
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.AmbientLight(0x334155, 0.8));
-    const moon = new THREE.DirectionalLight(0x93c5fd, 0.7); moon.position.set(30, 60, -40); scene.add(moon);
-    const cabinLamp = new THREE.PointLight(0xfbbf24, 1.3, 14); cabinLamp.position.set(0, 3.1, 1.5); scene.add(cabinLamp);
-
-    const flashLight = new THREE.SpotLight(0xfffbeb, 2.8, 45, Math.PI / 5, 0.35, 1);
-    flashLight.visible = false;
-    camera.add(flashLight); camera.add(flashLight.target); flashLight.target.position.set(0, -0.2, -10);
-    scene.add(camera);
-
-    // Bàn tay 3D + Rìu/Kiếm cầm trên tay
-    const handGroup = new THREE.Group();
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.62), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
-    arm.position.set(0.36, -0.32, -0.45);
-    const toolBlade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 }));
-    toolBlade.position.set(0.36, -0.08, -0.72); toolBlade.visible = false;
-    handGroup.add(arm, toolBlade);
-    camera.add(handGroup);
-
-    // Mặt đất thiên nhiên trải rộng tượng trưng cho đại ngàn 100km (1 đơn vị = 20m -> 2km = 100 đơn vị)
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 1200), new THREE.MeshStandardMaterial({ color: 0x13381e, roughness: 0.95 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.01, -300); scene.add(ground);
-
-    function box3D(parent, x, y, z, w, h, d, color) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
-      m.position.set(x, y, z); parent.add(m); return m;
+    function pickImage() {
+      plusMenu.style.display = 'none';
+      const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+      f.onchange = () => {
+        if (!f.files || !f.files[0]) return;
+        const r = new FileReader();
+        r.onload = () => { pendingImg = r.result; document.getElementById('prev-thumb').src = pendingImg; document.getElementById('img-preview').style.display = 'flex'; };
+        r.readAsDataURL(f.files[0]);
+      };
+      f.click();
     }
-    function lowTable(parent, x, z) {
-      box3D(parent, x, 0.74, z, 2.0, 0.08, 1.0, 0x854d0e);
-      [[-0.85,-0.38],[0.85,-0.38],[-0.85,0.38],[0.85,0.38]].forEach(p => box3D(parent, x+p[0], 0.37, z+p[1], 0.09, 0.74, 0.09, 0x5c3419));
-    }
+    function clearImage() { pendingImg = null; document.getElementById('img-preview').style.display = 'none'; }
 
-    // 1. NHÀ GỖ KHỞI ĐẦU (z = -2 đến +5)
-    const ch1Group = new THREE.Group(); scene.add(ch1Group);
-    box3D(ch1Group, 0, 0.03, 1.5, 8, 0.06, 7, 0x5c3419);
-    box3D(ch1Group, 0, 3.6, 1.5, 8.2, 0.15, 7.2, 0x4a2810);
-    box3D(ch1Group, -4, 1.8, 1.5, 0.25, 3.6, 7, 0x4a2810);
-    box3D(ch1Group, 4, 1.8, 1.5, 0.25, 3.6, 7, 0x4a2810);
-    box3D(ch1Group, 0, 1.8, 5, 8, 3.6, 0.25, 0x4a2810);
-    box3D(ch1Group, -2.5, 1.8, -2, 3, 3.6, 0.25, 0x4a2810);
-    box3D(ch1Group, 2.5, 1.8, -2, 3, 3.6, 0.25, 0x4a2810);
-    const startDoor = box3D(ch1Group, 0, 1.55, -2, 2.0, 3.1, 0.18, 0x78350f);
-    lowTable(ch1Group, -2.2, 2.0);
-
-    // 2. RỪNG CÂY THÔNG & CÂY LẤY GỖ (Mỗi cây chặt rơi ra 5 khúc gỗ)
-    const chopTrees = [];
-        function spawnTree(x, z) {
-      const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c3419 }));
-      trunk.position.y = 1.1; g.add(trunk);
-      [2.5, 3.8, 5.0].forEach((py, idx) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6 - idx * 0.32, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-        cone.position.y = py; g.add(cone);
-      });
-      g.position.set(x, 0, z); ch1Group.add(g);
-      chopTrees.push({ mesh: g, hits: 0, chopped: false });
+    function askPass2(p1) {
+      pendingPass1 = p1;
+      document.getElementById('p2-title').textContent = p1.toLowerCase() === 'admin2014' ? '👑 Admin Chính — Mật Khẩu 2' : '🛡️ Admin Phụ — Mật Khẩu 2';
+      document.getElementById('p2-inp').value = '';
+      document.getElementById('pass2-modal').style.display = 'flex';
     }
-    for (let i = 0; i < 180; i++) {
-      const tx = (Math.random() - 0.5) * 180;
-      const tz = -8 - Math.random() * 340;
-      if (Math.abs(tx) < 5.5 && tz > -118 && tz < -88) continue;
-      spawnTree(tx, tz);
+    async function submitPass2() {
+      const p2 = document.getElementById('p2-inp').value.trim(); if (!p2) return;
+      const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: pendingPass1, pass2: p2 }) });
+      const d = await r.json();
+      if (!d.ok) return alert('❌ Sai mật khẩu cấp 2!');
+      currentAdminPass = pendingPass1; currentAdminPass2 = p2;
+      document.getElementById('pass2-modal').style.display = 'none';
+      document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
+      document.getElementById('adm-stats').innerHTML = `Trực tuyến: <b>${d.cluster.online}</b> | Tổng khách: <b>${d.cluster.totalUsers}</b> | API Key: <b>${d.cluster.keysCount}</b> | RAM: <b>${d.cluster.memMB} MB</b>`;
+      document.getElementById('adm-creator').value = d.config.creator || '';
+      document.getElementById('adm-model').value = d.config.preferredModel || 'auto';
+      document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
+      document.getElementById('adm-banned').value = d.config.bannedWords || '';
+      document.getElementById('adm-prompt').value = d.config.prompt || '';
+      document.getElementById('adm-maint').checked = Boolean(d.config.maintenanceMode);
+      document.getElementById('adm-sub-on').checked = Boolean(d.config.subAdminEnabled);
+      document.getElementById('adm-sub-name').value = d.config.subAdminName || '';
+      document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div><b>${m.sender}:</b> ${m.text}</div>`).join('');
+      document.getElementById('adm-logs-box').innerHTML = (d.config.recentLogs || []).map(l => `<div>[${l.time}] ${l.q}</div>`).join('');
+      document.getElementById('admin-modal').style.display = 'flex';
+    }
+    async function saveAdminCfg() {
+      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, creator: document.getElementById('adm-creator').value, preferredModel: document.getElementById('adm-model').value, broadcastMsg: document.getElementById('adm-bcast').value, bannedWords: document.getElementById('adm-banned').value, prompt: document.getElementById('adm-prompt').value, maintenanceMode: document.getElementById('adm-maint').checked, subAdminEnabled: document.getElementById('adm-sub-on').checked, subAdminName: document.getElementById('adm-sub-name').value }) });
+      alert('✅ Đã lưu cấu hình!');
+    }
+    async function sendAdminChat() {
+      const i = document.getElementById('adm-chat-inp'), text = i.value.trim(); if (!text) return; i.value = '';
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, text }) });
+      const d = await r.json(); if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div><b>${m.sender}:</b> ${m.text}</div>`).join('');
     }
 
-    // 3. NGÔI NHÀ TO CÁCH 2KM (z = -100, tương đương 100 đơn vị × 20m = 2.000m = 2km)
-    const bigHouseZ = -100;
-    const mansionLight = new THREE.PointLight(0xfde68a, 1.6, 32); mansionLight.position.set(0, 4.5, bigHouseZ - 6); ch1Group.add(mansionLight);
-    box3D(ch1Group, 0, 0.05, bigHouseZ - 8, 22, 0.1, 18, 0x475569); // Sàn đá ngôi nhà to
-    box3D(ch1Group, 0, 5.2, bigHouseZ - 8, 23, 0.3, 19, 0x334155);  // Mái nhà to
-    box3D(ch1Group, -11, 2.6, bigHouseZ - 8, 0.4, 5.2, 18, 0x64748b);
-    box3D(ch1Group, 11, 2.6, bigHouseZ - 8, 0.4, 5.2, 18, 0x64748b);
-    box3D(ch1Group, 0, 2.6, bigHouseZ - 17, 22, 5.2, 0.4, 0x64748b);
-
-    // Két sắt + Thùng chứa 50 khúc gỗ + Lồng sắt giam cậu bé đặt cạnh nhau trong Ngôi Nhà To
-    const safeBox = box3D(ch1Group, -4.5, 0.65, bigHouseZ - 4, 1.2, 1.3, 1.1, 0x1e293b);
-    const woodBin = box3D(ch1Group, -2.6, 0.45, bigHouseZ - 4, 1.5, 0.9, 1.2, 0x92400e);
-    // Lồng sắt giam cậu bé
-    const cageGroup = new THREE.Group(); cageGroup.position.set(0, 0, bigHouseZ - 4); ch1Group.add(cageGroup);
-    [-0.9, -0.45, 0, 0.45, 0.9].forEach(bx => {
-      box3D(cageGroup, bx, 1.1, -0.9, 0.06, 2.2, 0.06, 0x94a3b8);
-      box3D(cageGroup, bx, 1.1, 0.9, 0.06, 2.2, 0.06, 0x94a3b8);
-    });
-    box3D(cageGroup, 0, 2.2, 0, 2.0, 0.1, 2.0, 0x64748b);
-
-    // 4. HÀNH LANG 10 CÁNH CỬA (Bên phải Ngôi Nhà To) & Mũi tên vàng chỉ phòng ngẫu nhiên
-    const randomDoorIdx = Math.floor(Math.random() * 10);
-    const secretCode = String(1000 + Math.floor(Math.random() * 8999));
-    const roomDoors = [];
-    for (let d = 0; d < 10; d++) {
-      const rx = -9 + d * 2.0, rz = bigHouseZ - 12;
-      const doorM = box3D(ch1Group, rx, 1.4, rz, 1.3, 2.8, 0.15, 0x7c2d12);
-      roomDoors.push(doorM);
-    }
-    lowTable(ch1Group, -9 + randomDoorIdx * 2.0, bigHouseZ - 14.5);
-    const arrowMarker = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-    arrowMarker.rotation.x = Math.PI;
-    arrowMarker.position.set(-9 + randomDoorIdx * 2.0, 3.4, bigHouseZ - 11.2);
-    arrowMarker.visible = false;
-    ch1Group.add(arrowMarker);
-
-    // 5. NHÓM CHƯƠNG 2 (NGỤC TÙ & LÂU ĐÀI ĐỨC VUA - ẨN HOÀN TOÀN KHI CHƠI CHƯƠNG 1)
-    const ch2Group = new THREE.Group(); ch2Group.visible = false; scene.add(ch2Group);
-    box3D(ch2Group, 0, 0.05, -10, 22, 0.1, 24, 0x334155);
-    box3D(ch2Group, -11, 3, -10, 0.4, 6, 24, 0x1e293b);
-    box3D(ch2Group, 11, 3, -10, 0.4, 6, 24, 0x1e293b);
-    for (let s = 0; s < 6; s++) box3D(ch2Group, 0, 0.2 + s * 0.35, -14 - s * 0.8, 4.5, 0.35, 0.9, 0x64748b);
-    box3D(ch2Group, 0, 2.1, -20, 14, 0.3, 6, 0x475569);
-    lowTable(ch2Group, -3.5, -21); lowTable(ch2Group, 3.5, -21);
-    function makeHuman3D(parent, shirt, pants, hat) {
-      const g = new THREE.Group();
-      const legL = box3D(g, -0.11, 0.33, 0, 0.16, 0.66, 0.16, pants);
-      const legR = box3D(g, 0.11, 0.33, 0, 0.16, 0.66, 0.16, pants);
-      box3D(g, 0, 0.98, 0, 0.44, 0.66, 0.22, shirt);
-      box3D(g, -0.31, 0.98, 0, 0.14, 0.58, 0.14, shirt);
-      box3D(g, 0.31, 0.98, 0, 0.14, 0.58, 0.14, shirt);
-      box3D(g, 0, 1.5, 0, 0.32, 0.32, 0.32, 0xfdba74);
-      if (hat) box3D(g, 0, 1.7, 0, 0.36, 0.12, 0.36, 0x1e3a8a);
-      parent.add(g); return g;
-    }
-
-    // Tạo Sói Hoang 3D thon gọn, có mõm nhọn, tai nhọn, đuôi & AI tự đi lang thang / đuổi 10m / dừng 20m
-    function makeWolf3D(x, z) {
-      const g = new THREE.Group();
-      box3D(g, 0, 0.52, 0, 0.32, 0.34, 1.15, 0x3f3f46); // Thân thuôn dài
-      box3D(g, 0, 0.72, 0.62, 0.28, 0.28, 0.36, 0x27272a); // Đầu
-      box3D(g, 0, 0.66, 0.88, 0.16, 0.15, 0.28, 0x18181b); // Mõm nhọn
-      box3D(g, -0.09, 0.92, 0.58, 0.07, 0.14, 0.06, 0x27272a); // Tai trái
-      box3D(g, 0.09, 0.92, 0.58, 0.07, 0.14, 0.06, 0x27272a); // Tai phải
-      box3D(g, 0, 0.58, -0.68, 0.09, 0.09, 0.45, 0x27272a); // Đuôi
-      const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-      e1.position.set(-0.08, 0.76, 0.81); const e2 = e1.clone(); e2.position.x = 0.08; g.add(e1, e2);
-      [[-0.11,-0.38],[0.11,-0.38],[-0.11,0.38],[0.11,0.38]].forEach(p => box3D(g, p[0], 0.18, p[1], 0.09, 0.36, 0.09, 0x27272a));
-      g.position.set(x, 0, z); ch1Group.add(g);
-      return { mesh: g, hp: 100, dead: false, collected: false, wanderAng: Math.random() * Math.PI * 2, timer: 0 };
-    }
-
-    const kidNpc = makeHuman3D(ch1Group, 0x38bdf8, 0x1e293b, false); kidNpc.position.set(0, 0, bigHouseZ - 4);
-    const copNpc = makeHuman3D(ch1Group, 0x1d4ed8, 0x172554, true); copNpc.position.set(0, 0, -350); // Cách ngôi nhà to 5km (250 đơn vị × 20m = 5.000m = 5km)
-
-    const wolves = [];
-    for (let w = 0; w < 12; w++) {
-      wolves.push(makeWolf3D((Math.random() - 0.5) * 70, -25 - Math.random() * 140));
-    }
-    let guards = [];
-
-    function makeProp(parent, x, y, z, w, h, d, color) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 }));
-      m.position.set(x, y, z); parent.add(m); return m;
-    }
-
-    const items = [
-      { id: 'torch', name: '🔦 Đèn Pin', desc: 'Nhấn [Q] bật/tắt đèn pin soi sáng rừng đêm.', label: '🔦 [E] Nhặt Đèn Pin trên bàn', mesh: makeProp(ch1Group, -2.7, 0.84, 2.0, 0.12, 0.1, 0.3, 0xfbbf24), done: false, ch: 1 },
-      { id: 'axe', name: '🪓 Rìu Chặt Gỗ', desc: 'Dùng phím [F] hoặc Chuột trái để chặt cây (1 cây = 5 khúc gỗ) và săn sói hoang!', label: '🪓 [E] Nhặt Rìu trên bàn', mesh: makeProp(ch1Group, -2.2, 0.84, 2.0, 0.15, 0.1, 0.55, 0x94a3b8), done: false, ch: 1 },
-      { id: 'book1', name: '📕 Quyển Sổ Rách', desc: 'Bí mật: Cậu bé đang bị giam trong Ngôi Nhà To cách đây 2km về phía Bắc! Muốn mở két sắt lấy 3 mảnh chìa khóa cứu cậu bé, hãy hoàn thành 3 thử thách: (1) Nộp 50 khúc gỗ vào thùng, (2) Săn nộp 5 con sói, (3) Tìm bức thư mật mã trong 10 căn phòng của cha!', label: '📕 [E] Đọc Quyển Sổ Rách trên bàn', mesh: makeProp(ch1Group, -1.7, 0.83, 2.0, 0.32, 0.06, 0.42, 0x92400e), done: false, ch: 1 },
-      { id: 'start_door', label: '🚪 [E] Mở Cửa bước vào Rừng 100KM', mesh: startDoor, done: false, ch: 1 },
-      { id: 'bin', label: '🪵 [E] Bỏ Gỗ vào Thùng chứa (Cần 50 khúc)', mesh: woodBin, done: false, ch: 1 },
-      { id: 'safe', label: '🔐 [E] Két Sắt (Nộp 5 sói & Nhập mật mã)', mesh: safeBox, done: false, ch: 1 },
-      { id: 'father_letter', name: '✉️ Bức Thư Của Cha', desc: 'Bức thư nằm trên bàn trong căn phòng bí mật ghi rõ mật mã két sắt là: ' + secretCode, label: '✉️ [E] Đọc Bức Thư Mật Mã trên bàn', mesh: makeProp(ch1Group, -9 + randomDoorIdx * 2.0, 0.83, bigHouseZ - 14.5, 0.38, 0.05, 0.28, 0xfef08a), done: false, ch: 1 },
-      { id: 'cage', label: '🧒 [E] Dùng 3 mảnh chìa khóa mở Lồng Cứu Cậu Bé', mesh: cageGroup, done: false, ch: 1 },
-      { id: 'cop', label: '👮‍♂️ [E] Giao Cậu Bé cho Chú Cảnh Sát (Hoàn thành Ch.1)', mesh: copNpc, done: false, ch: 1 },
-      // Chương 2
-      { id: 'sword2', name: '⚔️ Kiếm Ngục Tù', desc: 'Hạ 5 tên lính ngục và lên tầng 2 điều tra cái chết Đức Vua.', label: '⚔️ [E] Nhặt Kiếm Ngục Tù', mesh: makeProp(ch2Group, -3, 0.4, -4, 0.16, 0.08, 0.75, 0xe2e8f0), done: false, ch: 2 },
-      { id: 'book2', name: '📘 Sổ Bí Mật Đức Vua', desc: 'Chính Người Con Trai đã sát hại Đức Vua! Sang bàn bên kia viết tội trạng lên giấy.', label: '📘 [E] Đọc Sổ Bí Mật Đức Vua', mesh: makeProp(ch2Group, -3.5, 2.9, -21, 0.38, 0.07, 0.48, 0x38bdf8), done: false, ch: 2 },
-      { id: 'paper2', label: '✍️ [E] Viết tội Người Con Trai lên tờ giấy', mesh: makeProp(ch2Group, 3.5, 2.9, -21, 0.42, 0.05, 0.32, 0xf8fafc), done: false, ch: 2 }
-    ];
-    let chapter = 1, hasTorch = false, hasAxe = false, doorOpen = false;
-    let woodBag = 0, woodInBin = 0, wolvesCarried = 0, wolvesTurnedIn = 0, foundLetter = false, has3Keys = false, kidRescued = false;
-    let hasSword2 = false, guardsKilled = 0, stamina = 100, currentTarget = null, handSwing = 0, walkBob = 0, cutscene = 0, bag = [];
-
-    function say(w, t) { document.getElementById('dlg-speaker').textContent = w; document.getElementById('dlg-text').textContent = t; }
-    function toggleFlashlight() {
-      if (!hasTorch) return say('🕵️ THÁM TỬ NHÍ', 'Mình chưa nhặt đèn pin trên bàn!');
-      flashLight.visible = !flashLight.visible;
-      document.getElementById('q-btn').textContent = flashLight.visible ? '🔦 Đèn pin [Q]: BẬT' : '🔦 Đèn pin [Q]: TẮT';
-    }
-
-    function updateQuest() {
-      const qc = document.getElementById('q-chap'), qt = document.getElementById('q-title'), ql = document.getElementById('q-list');
-      if (chapter === 1) {
-        qc.textContent = 'CHƯƠNG 1 — GIẢI CỨU CẬU BÉ';
-        if (!kidRescued) {
-          qt.textContent = '3 Thử Thách Tại Ngôi Nhà To (2KM)';
-          ql.innerHTML = '• Nộp 50 khúc gỗ (' + woodInBin + '/50 | Túi: ' + woodBag + ')<br>• Săn nộp 5 sói (' + wolvesTurnedIn + '/5 | Mang: ' + wolvesCarried + ')<br>• Tìm thư 10 phòng (' + (foundLetter?'1/1':'0/1') + ') & Mở két lấy 3 khóa<br>• Mở lồng sắt cứu cậu bé';
-        } else {
-          qt.textContent = 'Đưa Cậu Bé Về Cho Cảnh Sát (5KM)';
-          ql.innerHTML = '• Dẫn cậu bé chạy tiếp 5km về phía Bắc gặp Chú Cảnh Sát!';
-        }
-      } else {
-        qc.textContent = 'CHƯƠNG 2 — NGỤC TÙ & ĐỨC VUA'; qt.textContent = 'Bí Mật Trong Lâu Đài Cổ';
-        ql.innerHTML = '• Hạ 5 tên lính ngục (' + guardsKilled + '/5)<br>• Lên tầng 2 đọc sổ & viết tội Người Con Trai';
+    function fmt(t) {
+      let s = String(t || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').trim();
+      const bt = String.fromCharCode(96, 96, 96);
+      if ((s.split(bt).length - 1) % 2 === 1) s += '\n' + bt;
+      const blocks = []; let st = s.indexOf(bt);
+      while (st !== -1) {
+        let en = s.indexOf(bt, st + 3); if (en === -1) break;
+        let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
+        let safe = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="navigator.clipboard.writeText(this.parentElement.previousElementSibling.textContent);this.textContent=\'✅ Đã chép\'">📋 Sao chép</button></div></div>');
+        s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
+      s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
+      return s;
     }
 
-    function startGame() { document.getElementById('overlay').style.display = 'none'; try { renderer.domElement.requestPointerLock(); } catch(e) {} updateQuest(); }
-    function openBag() { if (document.pointerLockElement) document.exitPointerLock(); document.getElementById('bag-items').innerHTML = bag.map((b, i) => '<div style="background:#1e293b;padding:8px;border-radius:8px;cursor:pointer" onclick="document.getElementById(\'bag-detail\').textContent=bag[' + i + '].desc"><b>' + b.name + '</b></div>').join('') || 'Balo trống.'; document.getElementById('bag-modal').style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; try { renderer.domElement.requestPointerLock(); } catch(e) {} }
+    function saveThreads() { localStorage.setItem('nova_threads', JSON.stringify(threads)); renderThreads(); }
+    function renderThreads() { threadList.innerHTML = threads.map(th => '<div class="thread-item ' + (th.id === curId ? 'active' : '') + '" onclick="loadThread(\'' + th.id + '\')"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + th.title.replace(/</g,'&lt;') + '</span><span onclick="event.stopPropagation();delThread(\'' + th.id + '\')" style="opacity:.6;padding:0 4px">✕</span></div>').join(''); }
+    function delThread(id) { threads = threads.filter(x => x.id !== id); if (!threads.length) newThread(); else { saveThreads(); if (curId === id) loadThread(threads[0].id); } }
+    function loadThread(id) {
+      const th = threads.find(x => x.id === id); if (!th) return; curId = th.id; history = th.history || []; chat.innerHTML = '';
+      if (!history.length) chat.innerHTML = '<div class="welcome-clean"><span>✨</span><span>Xin chào, bạn cần giúp gì?</span></div>';
+      else history.forEach(m => { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai'); const txt = (m.parts || []).map(p => p.text || '').join('\n'); if (m.role === 'user') d.textContent = txt; else d.innerHTML = fmt(txt); chat.appendChild(d); });
+      renderThreads(); chat.scrollTop = chat.scrollHeight;
+    }
+    function newThread() {
+      const em = threads.find(x => !x.history || !x.history.length); if (em) { loadThread(em.id); return; }
+      curId = 't_' + Date.now(); history = []; threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', history });
+      chat.innerHTML = '<div class="welcome-clean"><span>✨</span><span>Xin chào, bạn cần giúp gì?</span></div>'; saveThreads();
+    }
 
-    window.checkSafe1 = () => {
-      if (document.getElementById('pz-in').value.trim() === secretCode) {
-        closeModal('puzzle-modal'); has3Keys = true; items.find(x => x.id === 'safe').done = true;
-        bag.push({ name: '🗝️ 3 Mảnh Chìa Khóa Lồng', desc: 'Dùng mở lồng sắt cứu cậu bé!' });
-        say('🕵️ THÁM TỬ NHÍ', 'Két sắt mở rồi! Đã lấy đủ 3 mảnh chìa khóa — mau mở lồng cứu cậu bé!'); updateQuest();
-      } else alert('❌ Sai mật mã! Hãy vào căn phòng có mũi tên vàng chỉ xuống để đọc bức thư của cha!');
+    form.onsubmit = async (e) => {
+      e.preventDefault(); const q = inp.value.trim(); if (!q && !pendingImg) return; inp.value = '';
+      if (q.toLowerCase() === 'admin2014' || q.toLowerCase() === 'minhnhat2014') { askPass2(q); return; }
+      const wel = chat.querySelector('.welcome-clean'); if (wel) wel.remove();
+      const uDiv = document.createElement('div'); uDiv.className = 'msg user'; uDiv.textContent = q || '[Hình ảnh]';
+      if (pendingImg) { const im = document.createElement('img'); im.src = pendingImg; im.style.cssText = 'max-width:220px;border-radius:10px;display:block;margin-top:6px'; uDiv.appendChild(im); }
+      chat.appendChild(uDiv);
+      const parts = []; if (q) parts.push({ text: q });
+      if (pendingImg) { const m = pendingImg.match(/^data:([^;]+);base64,(.+)$/); if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } }); }
+      clearImage(); history.push({ role: 'user', parts });
+      const curTh = threads.find(x => x.id === curId); if (curTh) { curTh.history = history; if (curTh.title === 'Cuộc trò chuyện mới') curTh.title = (q || 'Hình ảnh').slice(0, 28); }
+      saveThreads();
+      const wait = document.createElement('div'); wait.className = 'wait-clean'; wait.innerHTML = '<div class="snow-wait"><span>❄️</span><span>❄️</span><span>❄️</span></div>';
+      chat.appendChild(wait); chat.scrollTop = chat.scrollHeight;
+      try {
+        const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) });
+        const d = JSON.parse(await r.text()); wait.className = 'msg ai'; wait.innerHTML = fmt(d.reply);
+        history.push({ role: 'model', parts: [{ text: d.reply }] }); if (curTh) curTh.history = history; saveThreads();
+      } catch (err) { wait.className = 'msg ai'; wait.textContent = '⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi gửi lại nhé!'; }
+      chat.scrollTop = chat.scrollHeight;
     };
-
-    window.submitCrime2 = () => {
-      if (document.getElementById('pz-in').value.toLowerCase().includes('con trai')) {
-        closeModal('puzzle-modal'); cutscene = 360;
-        say('🌲 CHƯƠNG 2 — RỪNG SÂU', 'Viết xong kết luận & lấy chìa khóa! Cậu chạy bạt mạng vào rừng sâu...');
-      } else alert('❌ Hãy ghi rõ: Người con trai đã giết Đức Vua.');
-    };
-    window.triggerInteract = () => {
-      if (!currentTarget) return;
-      handSwing = 1;
-      const id = currentTarget.id;
-      if (id === 'torch') { currentTarget.done = true; currentTarget.mesh.visible = false; hasTorch = true; bag.push(currentTarget); say('🕵️ THÁM TỬ NHÍ', 'Đã nhặt Đèn Pin! Nhấn [Q] để bật sáng.'); }
-      else if (id === 'axe') { currentTarget.done = true; currentTarget.mesh.visible = false; hasAxe = true; toolBlade.visible = true; bag.push(currentTarget); say('🕵️ THÁM TỬ NHÍ', 'Đã cầm Rìu! Bấm Chuột trái hoặc [F] để chặt cây (5 khúc/cây) và săn sói!'); }
-      else if (id === 'book1') { currentTarget.done = true; currentTarget.mesh.visible = false; bag.push(currentTarget); say('📕 QUYỂN SỔ RÁCH', currentTarget.desc); }
-      else if (id === 'start_door') { currentTarget.done = true; doorOpen = true; startDoor.position.x = -2.1; say('🌲 RỪNG ĐẠI NGÀN 100KM', 'Cánh cửa mở ra! Đi thẳng về hướng BẮC 2km tới Ngôi Nhà To!'); }
-      else if (id === 'bin') {
-        if (woodBag <= 0) return say('🪵 THÙNG GỖ', 'Trong túi chưa có gỗ! Hãy dùng Rìu chặt cây ngoài rừng (5 khúc/cây).');
-        woodInBin = Math.min(50, woodInBin + woodBag); woodBag = 0;
-        say('🪵 THÙNG GỖ', woodInBin >= 50 ? 'Đã đủ 50/50 khúc gỗ! Tiếp theo hãy săn nộp 5 con sói.' : 'Đã bỏ gỗ vào thùng (' + woodInBin + '/50 khúc).');
-      } else if (id === 'safe') {
-        if (woodInBin < 50) return say('🔐 KÉT SẮT', 'Cần nộp đủ 50 khúc gỗ vào thùng bên cạnh trước (' + woodInBin + '/50)!');
-        if (wolvesTurnedIn < 5) {
-          if (wolvesCarried > 0) {
-            wolvesTurnedIn = Math.min(5, wolvesTurnedIn + wolvesCarried); wolvesCarried = 0;
-            if (wolvesTurnedIn >= 5) { arrowMarker.visible = true; say('🔐 KÉT SẮT', 'Đủ 5/5 sói! Mũi tên vàng đã hiện lên chỉ vào phòng của cha trong 10 cánh cửa!'); }
-            else say('🔐 KÉT SẮT', 'Đã nộp sói (' + wolvesTurnedIn + '/5 con).');
-            updateQuest(); return;
-          }
-          return say('🔐 KÉT SẮT', 'Cần săn và mang đủ 5 con sói về đây (' + wolvesTurnedIn + '/5)!');
-        }
-        if (!foundLetter) return say('🔐 KÉT SẮT', 'Hãy đi theo mũi tên vàng vào phòng của cha lấy bức thư mật mã!');
-        if (document.pointerLockElement) document.exitPointerLock();
-        document.getElementById('pz-title').textContent = '🔐 NHẬP MẬT MÃ KÉT SẮT';
-        document.getElementById('pz-desc').textContent = 'Nhập mật mã 4 chữ số trong bức thư của cha (xem Balo [Tab]):';
-        document.getElementById('pz-body').innerHTML = '<input id="pz-in" style="width:100%;padding:9px;border-radius:8px;margin-bottom:8px"/><button class="mini-btn" onclick="checkSafe1()">Mở Két Sắt</button>';
-        document.getElementById('puzzle-modal').style.display = 'flex';
-      } else if (id === 'father_letter') {
-        if (wolvesTurnedIn < 5) return say('🕵️ THÁM TỬ NHÍ', 'Phải hoàn thành nộp 50 gỗ và 5 con sói trước!');
-        currentTarget.done = true; currentTarget.mesh.visible = false; foundLetter = true; bag.push(currentTarget);
-        roomDoors[randomDoorIdx].position.y = 4.5; say('✉️ BỨC THƯ CỦA CHA', currentTarget.desc);
-      } else if (id === 'cage') {
-        if (!has3Keys) return say('🧒 CẬU BÉ TRONG LỒNG', 'Anh ơi cứu em với! Cần mở két sắt lấy đủ 3 mảnh chìa khóa...');
-        currentTarget.done = true; cageGroup.visible = false; kidRescued = true;
-        say('🧒 CẬU BÉ', 'Em thoát ra được rồi! Mau dẫn em chạy tiếp 5km về phía Bắc gặp chú cảnh sát!');
-      } else if (id === 'cop') {
-        if (!kidRescued) return say('👮‍♂️ CHÚ CẢNH SÁT', 'Cậu bé vẫn đang bị nhốt trong Ngôi Nhà To, hãy quay lại cứu cháu bé!');
-        currentTarget.done = true; say('👮‍♂️ CHÚ CẢNH SÁT', 'Tuyệt vời thám tử nhí! Cậu bé an toàn rồi... KHOAN ĐÃ, CÓ KẺ ĐÁNH LÉN!!');
-        setTimeout(() => {
-          chapter = 2; ch1Group.visible = false; ch2Group.visible = true; camera.position.set(0, 1.65, -1);
-          guards = [-5,-2,1,4,7].map(gx => ({ mesh: makeHuman3D(ch2Group, 0x991b1b, 0x0f172a, false), x: gx, z: -8, hp: 100 }));
-          guards.forEach(g => g.mesh.position.set(g.x, 0, g.z));
-          say('⛓️ CHƯƠNG 2 — NGỤC TÙ & LÂU ĐÀI', 'Cậu bị đánh ngất đưa xuống ngục tù! Nhặt Kiếm hạ 5 lính ngục và lên tầng 2 điều tra cái chết Đức Vua!');
-          updateQuest();
-        }, 2800);
-      } else if (id === 'sword2') { currentTarget.done = true; currentTarget.mesh.visible = false; hasSword2 = true; say('🕵️ THÁM TỬ NHÍ', 'Đã cầm Kiếm! Hạ 5 tên lính ngục nào!'); }
-      else if (id === 'book2') { currentTarget.done = true; currentTarget.mesh.visible = false; bag.push(currentTarget); say('📘 SỔ BÍ MẬT ĐỨC VUA', currentTarget.desc); }
-      else if (id === 'paper2') {
-        if (document.pointerLockElement) document.exitPointerLock();
-        document.getElementById('pz-title').textContent = '✍️ VIẾT KẾT LUẬN VỤ ÁN';
-        document.getElementById('pz-desc').textContent = 'Ghi rõ ai đã sát hại Đức Vua:';
-        document.getElementById('pz-body').innerHTML = '<input id="pz-in" placeholder="Người con trai..." style="width:100%;padding:9px;border-radius:8px;margin-bottom:8px"/><button class="mini-btn" onclick="submitCrime2()">Ký & Lấy Chìa Khóa</button>';
-        document.getElementById('puzzle-modal').style.display = 'flex';
-      }
-      updateQuest();
-    };
-
-    function swingWeapon() {
-      if (handSwing > 0) return;
-      handSwing = 1;
-            if (chapter === 1 && hasAxe) {
-        let bestTree = null, bestDist = 5.0;
-        for (const tr of chopTrees) {
-          if (!tr.chopped) {
-            const d = Math.hypot(camera.position.x - tr.mesh.position.x, camera.position.z - tr.mesh.position.z);
-            if (d <= bestDist) { bestDist = d; bestTree = tr; }
-          }
-        }
-        if (bestTree) {
-          bestTree.hits++;
-          bestTree.mesh.rotation.z = (bestTree.hits % 2 === 0 ? 1 : -1) * 0.06;
-          if (bestTree.hits >= 5) {
-            bestTree.chopped = true; bestTree.mesh.visible = false; woodBag += 5;
-            say('🪓 CHẶT GỖ (5/5)', 'RẦM! Cây đổ xuống rơi ra 5 khúc gỗ (Túi đang có: ' + woodBag + ' khúc).');
-            updateQuest();
-          } else {
-            say('🪓 CHẶT GỖ', 'Cốp! Đã chặt nhát ' + bestTree.hits + '/5 vào thân cây...');
-          }
-          return;
-        }
-        for (const w of wolves) {
-          if (!w.collected && camera.position.distanceTo(w.mesh.position) < 2.8) {
-            if (!w.dead) {
-              w.hp -= 50;
-              if (w.hp <= 0) { w.dead = true; w.mesh.rotation.z = Math.PI / 2; say('🐺 SĂN SÓI', 'Đã hạ 1 con sói! Bấm đánh thêm 1 cái để vác xác sói lên (vác được cả 5 con cùng lúc).'); }
-              else say('🐺 SĂN SÓI', 'Chém trúng sói! Máu sói còn ' + w.hp + '/100.');
-            } else {
-              w.collected = true; w.mesh.visible = false; wolvesCarried++;
-              say('🐺 THU THẬP SÓI', 'Đã vác lên người ' + wolvesCarried + ' con sói! Mang về Két sắt để nộp.'); updateQuest();
-            }
-            return;
-          }
-        }
-      } else if (chapter === 2 && hasSword2) {
-        guards.forEach(g => { if (g.hp > 0 && camera.position.distanceTo(g.mesh.position) < 2.8) { g.hp -= 50; if (g.hp <= 0) { g.mesh.visible = false; guardsKilled++; updateQuest(); } } });
-      }
-    }
-    const keys = {}; let yaw = 0, pitch = 0, vy = 0, grounded = true, lastTime = performance.now();
-    document.addEventListener('keydown', e => {
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)) e.preventDefault();
-      if (e.code === 'Tab') { for (const k in keys) keys[k] = false; openBag(); return; }
-      keys[e.code] = true;
-      if (e.code === 'KeyQ') toggleFlashlight();
-      if (e.code === 'KeyE') triggerInteract();
-      if (e.code === 'KeyF') swingWeapon();
-      if (e.code === 'Space' && grounded) { vy = 0.16; grounded = false; }
-    });
-    document.addEventListener('keyup', e => { keys[e.code] = false; });
-    renderer.domElement.addEventListener('mousedown', () => {
-      if (document.getElementById('overlay').style.display !== 'none') return;
-      if (document.pointerLockElement !== renderer.domElement) { try { renderer.domElement.requestPointerLock(); } catch(e) {} }
-      else swingWeapon();
-    });
-    document.addEventListener('mousemove', e => { if (document.pointerLockElement === renderer.domElement && cutscene === 0) { yaw -= e.movementX * 0.0024; pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0024)); camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; } });
-
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
-
-      if (cutscene > 0) {
-        cutscene--; camera.position.z -= 2.0 * dt; walkBob += 0.25;
-        if (cutscene === 65) say('💥 BỐP!!', 'Một bóng đen bất ngờ lao ra từ rừng sâu đánh ngất cậu...');
-        if (cutscene === 0) { if (document.pointerLockElement) document.exitPointerLock(); const ov = document.getElementById('overlay'); ov.style.display = 'flex'; ov.innerHTML = '<h1 style="color:#ef4444">😵 CẬU ĐÃ BỊ ĐÁNH NGẤT GIỮA RỪNG SÂU!</h1><p style="margin:10px 0;color:#38bdf8">🔒 Chương 3 & Chương 4: Sắp ra mắt!</p><button class="menu-btn" onclick="location.reload()">🔄 CHƠI LẠI</button>'; }
-      } else if (document.getElementById('overlay').style.display === 'none') {
-        const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && stamina > 0;
-        const step = (sprint ? 9.0 : 4.5) * dt;
-        const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-        let mv = false;
-        if (keys['KeyW']) { camera.position.addScaledVector(fwd, step); mv = true; }
-        if (keys['KeyS']) { camera.position.addScaledVector(fwd, -step); mv = true; }
-        if (keys['KeyA']) { camera.position.addScaledVector(rgt, -step); mv = true; }
-        if (keys['KeyD']) { camera.position.addScaledVector(rgt, step); mv = true; }
-
-        if (!doorOpen && chapter === 1 && camera.position.z < -1.5 && camera.position.z > -2.5) camera.position.z = -1.5;
-
-        let floorY = 1.65;
-        if (chapter === 2 && camera.position.z < -13 && camera.position.z > -24 && Math.abs(camera.position.x) < 7) {
-          floorY = 1.65 + Math.min(2.1, Math.max(0, (-13 - camera.position.z) * 0.38));
-        }
-        if (!grounded || camera.position.y > floorY) { camera.position.y += vy; vy -= 0.01; if (camera.position.y <= floorY) { camera.position.y = floorY; vy = 0; grounded = true; } } else camera.position.y = floorY;
-
-        const km = Math.min(100, Math.max(0, (-2 - camera.position.z) * 0.02)).toFixed(2);
-        document.getElementById('comp-km').textContent = '🥾 Đã đi: ' + km + ' / 100.0 km';
-        const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
-        document.getElementById('comp-dir').textContent = '🧭 Hướng: ' + ((deg < 45 || deg >= 315) ? 'BẮC' : (deg < 135 ? 'TÂY' : (deg < 225 ? 'NAM' : 'ĐÔNG')));
-
-        if (chapter === 1) {
-          wolves.forEach(w => {
-            if (w.dead) return;
-            const distMeters = w.mesh.position.distanceTo(camera.position) * 20;
-            if (distMeters <= 10) w.chasing = true;
-            else if (distMeters > 20) w.chasing = false;
-            if (w.chasing) {
-              const ang = Math.atan2(camera.position.x - w.mesh.position.x, camera.position.z - w.mesh.position.z);
-              w.mesh.rotation.y = ang;
-              w.mesh.position.x += Math.sin(ang) * 6.2 * dt;
-              w.mesh.position.z += Math.cos(ang) * 6.2 * dt;
-            } else {
-              w.timer -= dt;
-              if (w.timer <= 0) { w.wanderAng = Math.random() * Math.PI * 2; w.timer = 2 + Math.random() * 3; }
-              w.mesh.rotation.y = w.wanderAng;
-              w.mesh.position.x += Math.sin(w.wanderAng) * 1.8 * dt;
-              w.mesh.position.z += Math.cos(w.wanderAng) * 1.8 * dt;
-            }
-          });
-        }
-
-        if (kidRescued) kidNpc.position.set(camera.position.x + 1.0, 0, camera.position.z + 1.0);
-        if (mv) walkBob += sprint ? 0.22 : 0.13;
-      }
-
-      if (handSwing > 0) { handGroup.rotation.x = -Math.sin(handSwing * Math.PI) * 0.65; handSwing = Math.max(0, handSwing - 0.06); }
-      handGroup.position.y = Math.sin(walkBob * 2) * 0.02;
-      if (arrowMarker.visible) arrowMarker.position.y = 3.4 + Math.sin(now * 0.006) * 0.25;
-
-      currentTarget = null;
-      for (const it of items) { if (it.ch === chapter && !it.done && camera.position.distanceTo(it.mesh.position) < 3.2) { currentTarget = it; break; } }
-      const btn = document.getElementById('interact-btn');
-      if (currentTarget) { btn.style.display = 'block'; btn.textContent = currentTarget.label; } else btn.style.display = 'none';
-
-      renderer.render(scene, camera);
-    }
-    requestAnimationFrame(animate);
+    newThread();
   </script>
 </body>
 </html>
-
-
