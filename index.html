@@ -60,7 +60,11 @@
     </header>
     <div id="chat"></div>
     <div class="bar-wrap">
-      <div class="menu-box" id="plus-menu"><div class="menu-item" onclick="pickImage()">🖼️ Thêm hình ảnh</div></div>
+      <div class="menu-box" id="plus-menu">
+        <div class="menu-item" onclick="pickImage()">🖼️ Thêm hình ảnh</div>
+        <div class="menu-item" onclick="pickFile()">📎 Thêm tệp</div>
+        <div class="menu-item" onclick="askDrawImage()">🎨 Tạo hình ảnh</div>
+      </div>
       <form class="bar" id="form">
         <button type="button" class="icon-btn" style="background:#e2e8f0;font-weight:700" onclick="toggleMenu()">+</button>
         <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
@@ -131,6 +135,29 @@
         r.readAsDataURL(f.files[0]);
       };
       f.click();
+    }
+        function pickFile() {
+      plusMenu.style.display = 'none';
+      const f = document.createElement('input'); f.type = 'file';
+      f.accept = '.txt,.js,.html,.css,.json,.csv,.md,.py,.xml,.log';
+      f.onchange = () => {
+        if (!f.files || !f.files[0]) return;
+        const file = f.files[0];
+        const r = new FileReader();
+        r.onload = () => {
+          const content = String(r.result || '').slice(0, 12000);
+          inp.value = `[Tệp đính kèm: ${file.name}]\n` + content + (inp.value ? '\n' + inp.value : '');
+          inp.focus();
+        };
+        r.readAsText(file);
+      };
+      f.click();
+    }
+
+    function askDrawImage() {
+      plusMenu.style.display = 'none';
+      inp.value = 'Hãy vẽ hình ảnh: ';
+      inp.focus();
     }
     function clearImage() { pendingImg = null; document.getElementById('img-preview').style.display = 'none'; }
 
@@ -228,3 +255,4 @@
   </script>
 </body>
 </html>
+
