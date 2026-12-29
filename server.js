@@ -146,7 +146,7 @@ app.post('/ask', async (req, res) => {
   res.setHeader('Transfer-Encoding', 'chunked');
   res.setHeader('Cache-Control', 'no-cache');
 
-  const keys = (process.env.GEMINI_KEYS || '').split(',').map(k => k.trim()).filter(Boolean);
+  const rawKeys = process.env.GEMINI_KEYS || process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY || ''; const keys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
   if (!keys.length) return res.end('⚠️ Chưa cấu hình GEMINI_KEYS trên Render.');
 
   const recentHistory = (req.body?.history || []).slice(-12);
@@ -234,6 +234,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
