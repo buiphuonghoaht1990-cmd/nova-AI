@@ -88,15 +88,16 @@
     let handSwing = 0, walkBob = 0, stamina = 100, currentTarget = null, tick = 0, cutscene = 0, bag = [], enemies = [];
     const items = [
       { id: 'b1', name: '📕 Quyển sổ rách', desc: 'Kẻ bí ẩn thử thách bạn giải đố trên bàn đối diện để mở két sắt, sau đó tìm 4 mảnh chìa khóa trong rừng cứu đứa trẻ!', label: '🖐️ [E] Đọc Quyển sổ rách', x: 2.5, y: 2.5, onTable: true, done: false },
-      { id: 'c1', name: '📜 Giấy giải đố (8314)', desc: 'Số chân nhện (8) - cạnh tam giác (3) - mặt trời (1) - số mùa (4) => Mã két sắt: 8314.', label: '📜 [E] Đọc Giấy giải đố', x: 7.5, y: 2.5, onTable: true, done: false },
-      { id: 's1', label: '🔐 [E] Nhập mã mở Két sắt', x: 15.5, y: 2.5, isWall: true, done: false },
+      { id: 'c1', name: '📜 Giấy giải đố bí ẩn', desc: 'Số chân nhện (8) - cạnh tam giác (3) - mặt trời (1) - số mùa (4) => Hãy tự ghép 4 con số theo thứ tự đó!', label: '📜 [E] Đọc Giấy giải đố', x: 7.5, y: 2.5, onTable: true, done: false },
+          { id: 's1', label: '🔐 [E] Nhập mã mở Két sắt', x: 15.5, y: 2.5, isWall: true, done: false },
+    { id: 'd1', label: '🚪 [E] Dùng Chìa khóa mở Cửa ra Rừng', x: 7.5, y: 4.5, isWall: true, done: false },
       { id: 'k1', name: '🗝️ Mảnh chìa khóa 1/4', desc: 'Mảnh 1/4 dưới gốc cây.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (1/4)', x: 2.5, y: 6.5, done: false },
       { id: 'k2', name: '🗝️ Mảnh chìa khóa 2/4', desc: 'Mảnh 2/4 giữa rừng.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (2/4)', x: 14.5, y: 5.8, done: false },
       { id: 'k3', name: '🗝️ Mảnh chìa khóa 3/4', desc: 'Mảnh 3/4 trong bụi rậm.', label: '🗝️ [E] Nhặt Mảnh chìa khóa (3/4)', x: 6.5, y: 8.5, done: false },
       { id: 'k4', name: '🗝️ Mảnh chìa khóa 4/4', desc: 'Mảnh 4/4 cuối cùng!', label: '🗝️ [E] Nhặt Mảnh chìa khóa (4/4)', x: 15.2, y: 8.4, done: false },
       { id: 'kid', label: '🧒 [E] Cứu đứa trẻ & Giao Cảnh sát', x: 7.5, y: 9.5, isWall: true, done: false },
       { id: 'sw', name: '⚔️ Thanh Kiếm Thép', desc: 'Bấm Chuột trái hoặc F để chém hạ 5 tên địch!', label: '⚔️ [E] Nhặt Thanh Kiếm Thép', x: 2.5, y: 11.5, onTable: true, done: false },
-      { id: 'b2', name: '📘 Cuốn sổ thứ 2', desc: 'Đức Vua bị sát hại! Mở Nhà Kho lâu đài bằng mã: 2000.', label: '📘 [E] Đọc Cuốn sổ thứ 2', x: 15.5, y: 11.5, onTable: true, done: false },
+      { id: 'b2', name: '📘 Cuốn sổ thứ 2', desc: 'Đức Vua bị sát hại! Mở Nhà Kho lâu đài bằng con số: (Số mùa trong năm × 500).', label: '📘 [E] Đọc Cuốn sổ thứ 2', x: 15.5, y: 11.5, onTable: true, done: false },
       { id: 'dc', label: '🏰 [E] Nhập mã mở Nhà Kho', x: 7.5, y: 13.5, isWall: true, done: false },
       { id: 'b3', name: '📙 Sổ về Người Con Trai', desc: 'Hoàng tử thú nhận đã tráo thuốc của Đức Vua!', label: '📙 [E] Đọc Sổ Người Con Trai', x: 2.5, y: 15.5, onTable: true, done: false },
       { id: 'wp', label: '✍️ [E] Viết kết luận lên giấy', x: 15.5, y: 15.5, onTable: true, done: false },
@@ -298,6 +299,7 @@
   </script>
 </body>
 </html>
+
 
 
 
