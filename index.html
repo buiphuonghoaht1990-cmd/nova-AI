@@ -168,12 +168,13 @@
       }
       updateQuest();
     };
-        const keys = {};
+                const keys = {};
     function clearKeys() { for (const k in keys) keys[k] = false; }
     window.addEventListener('blur', clearKeys);
-    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) clearKeys(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
     document.addEventListener('keydown', e => {
-      if (e.code === 'Tab') { e.preventDefault(); clearKeys(); openBag(); return; }
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)) e.preventDefault();
+      if (e.code === 'Tab') { clearKeys(); openBag(); return; }
       keys[e.code] = true;
       if (e.code === 'KeyE') triggerInteract();
       if (e.code === 'KeyF' && hasSword) { handSwing = 1; enemies.forEach(en => { if (en.hp > 0 && Math.hypot(en.x - player.x, en.y - player.y) < 1.8) { en.hp -= 50; if (en.hp <= 0) { enemiesKilled++; updateQuest(); } } }); }
@@ -216,8 +217,10 @@
         if (keys['KeyA']) { nx += Math.sin(player.dir)*spd; ny -= Math.cos(player.dir)*spd; mv = true; }
         if (keys['KeyD']) { nx -= Math.sin(player.dir)*spd; ny += Math.cos(player.dir)*spd; mv = true; }
 
-        if (map[Math.floor(player.y)][Math.floor(nx)] === 0) player.x = nx;
-        if (map[Math.floor(ny)][Math.floor(player.x)] === 0) player.y = ny;
+                const pad = 0.24;
+        const free = (x, y) => map[Math.floor(y - pad)]?.[Math.floor(x - pad)] === 0 && map[Math.floor(y - pad)]?.[Math.floor(x + pad)] === 0 && map[Math.floor(y + pad)]?.[Math.floor(x - pad)] === 0 && map[Math.floor(y + pad)]?.[Math.floor(x + pad)] === 0;
+        if (free(nx, player.y)) player.x = nx;
+        if (free(player.x, ny)) player.y = ny;
         if (mv && sprint) stamina = Math.max(0, stamina - 0.5); else stamina = Math.min(100, stamina + 0.35);
         document.getElementById('stam-bar').style.width = Math.round(stamina) + '%';
         document.getElementById('stam-txt').textContent = Math.round(stamina) + '%';
@@ -295,4 +298,6 @@
   </script>
 </body>
 </html>
+
+
 
