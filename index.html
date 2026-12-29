@@ -2,377 +2,399 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nova AI</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAyODRjNyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRmNDZlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTE2IDQ4VjE4aDdsMTQgMjBWMThoN3YzMGgtN0wyMyAyOHYyMGgtN3oiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNNTAgNGwyLjUgNi41TDU5IDEzbC02LjUgMi41TDUwIDIybC0yLjUtNi41TDQxIDEzbDYuNS0yLjV6IiBmaWxsPSIjZmRlMDQ3Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI5IiByPSIyIiBmaWxsPSIjZmVmMDhhIi8+PC9zdmc+">
+  <title>Thám Tử Nhí 3D: Ngôi Nhà Bí Ẩn</title>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-    body{background:#fff;color:#1f1f1f;display:flex;height:100vh;overflow:hidden}
-    #sidebar{width:260px;background:#f0f4f9;border-right:1px solid #dde3ea;display:flex;flex-direction:column;padding:12px;transition:width .25s,padding .25s;flex-shrink:0}
-    #sidebar.closed{width:0;padding:0;overflow:hidden;border:none}
-    .sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:14px;color:#1f1f1f;text-align:left}
-    .sb-btn:hover{background:#e2e7ed}
-    .thread-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#334155;margin-bottom:3px}
-    .thread-item:hover,.thread-item.active{background:#dde3ea;font-weight:700;color:#0284c7}
-    .main{flex:1;display:flex;flex-direction:column;height:100vh;min-width:0;position:relative}
-    header{padding:12px 18px;border-bottom:1px solid #f0f4f9;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-    .icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f0f4f9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
-    .icon-btn:hover{background:#e2e7ed}
-    #chat{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px;max-width:840px;width:100%;margin:0 auto}
-    .welcome-clean{margin:auto;font-size:22px;font-weight:600;color:#334155;text-align:center}
-    .msg{padding:13px 17px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
-    .user{background:#e8f0fe;color:#0f172a;align-self:flex-end;max-width:78%;border-bottom-right-radius:4px}
-    .ai{background:#f8fafc;color:#1f1f1f;border:1px solid #e2e8f0;align-self:flex-start;width:100%}
-    .wait-clean{background:transparent !important;border:none !important;padding:6px 2px !important;align-self:flex-start}
-    @keyframes snowBounceSpin{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(180deg)}}
-    .snow-wait{display:inline-flex;gap:6px;align-items:center}
-    .snow-wait span{display:inline-block;font-size:20px;animation:snowBounceSpin .95s ease-in-out infinite}
-    .snow-wait span:nth-child(2){animation-delay:.16s}
-    .snow-wait span:nth-child(3){animation-delay:.32s}
-    .gray-code{background:#0f172a;border:1px solid #334155;border-radius:14px;margin:10px 0;overflow:hidden;color:#f8fafc;font-family:Consolas,monospace;font-size:13.5px}
-    .gray-code pre{padding:14px;overflow-x:auto;margin:0;white-space:pre}
-    .gray-foot{background:#1e293b;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1}
-    .gray-copy{background:#38bdf8;color:#0f172a;border:none;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
-    .bar-wrap{position:relative;max-width:840px;width:95%;margin:10px auto 16px}
-    .bar{display:flex;align-items:center;gap:8px;background:#f0f4f9;border-radius:26px;padding:6px 10px;border:1px solid #dde3ea}
-    .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none;color:#0f172a}
-    .menu-box{display:none;position:absolute;bottom:56px;left:0;background:#fff;border:1px solid #dde3ea;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;width:210px;z-index:20}
-    .menu-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px}
-    .menu-item:hover{background:#f0f4f9}
-    
-    
-    @property --border-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-    @keyframes sweepTwoRounds {
-      0% { --border-ang: 0deg; opacity: 1; }
-      90% { --border-ang: 720deg; opacity: 1; }
-      100% { --border-ang: 720deg; opacity: 0.75; }
-    }
-    .welcome-clean {
-      position: relative;
-      margin: auto;
-      padding: 18px 34px;
-      border-radius: 999px;
-      font-size: 23px;
-      font-weight: 700;
-      color: #1e293b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: #ffffff;
-      border: 3px solid transparent;
-      background-image: linear-gradient(#ffffff, #ffffff), conic-gradient(from var(--border-ang), #ff0000, #ff8800, #ffee00, #00dd55, #00aaff, #6633ff, #ff00aa, #ff0000);
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      animation: sweepTwoRounds 2.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;user-select:none}
+    html,body{width:100vw;height:100vh;overflow:hidden;background:#070a10}
+    canvas{display:block;width:100vw;height:100vh}
+    #crosshair{position:fixed;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border:2px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;z-index:10}
+    #quest-box{position:fixed;top:16px;right:16px;width:300px;background:rgba(10,15,28,.86);border:1.5px solid #38bdf8;border-radius:14px;padding:14px;color:#f8fafc;z-index:20}
+    #quest-chap{font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:4px}
+    #quest-title{font-size:15px;font-weight:700;color:#fbbf24;margin-bottom:8px}
+    #quest-list{font-size:13px;line-height:1.6}
+    .q-done{text-decoration:line-through;color:#4ade80}
+    #hud-left{position:fixed;top:16px;left:16px;background:rgba(10,15,28,.82);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;color:#cbd5e1;font-size:12px;z-index:20;line-height:1.55}
+    .top-btns{display:flex;gap:6px;margin-top:8px}
+    .mini-btn{padding:5px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer}
+    .mini-btn:hover{background:#334155}
+    #stam-wrap{position:fixed;bottom:22px;left:16px;width:210px;background:rgba(10,15,28,.88);border:1.5px solid #38bdf8;border-radius:12px;padding:9px 12px;color:#f8fafc;z-index:20}
+    #interact-btn{display:none;position:fixed;top:58%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fff;padding:10px 22px;border-radius:99px;font-size:14.5px;font-weight:800;cursor:pointer;z-index:25;box-shadow:0 6px 20px rgba(245,158,11,.55)}
+    #story-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:620px;max-width:50vw;background:rgba(7,10,16,.92);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 18px;color:#f8fafc;font-size:13.5px;text-align:center;z-index:20}
+    #overlay,#loader-screen,#bag-modal{position:fixed;inset:0;background:radial-gradient(circle,rgba(15,23,42,.95),#04060b);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;z-index:50;text-align:center;padding:20px}
+    #loader-screen,#bag-modal{display:none}
+    .menu-btn{margin-top:12px;width:260px;padding:13px 24px;font-size:16px;font-weight:800;border:none;border-radius:99px;cursor:pointer;transition:transform .15s}
+    .menu-btn:hover{transform:scale(1.04)}
+    .btn-new{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#0f172a}
+    .btn-cont{background:linear-gradient(90deg,#16a34a,#4ade80);color:#052e16;display:none}
+    .btn-snd{background:#1e293b;color:#f8fafc;border:1px solid #475569}
+    .spinner{width:54px;height:54px;border:5px solid rgba(56,189,248,.2);border-top-color:#38bdf8;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .bag-card{background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;padding:20px;width:460px;max-width:92vw;text-align:left}
+    .bag-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+    .bag-slot{background:#1e293b;border:1px solid #475569;border-radius:12px;padding:10px;cursor:pointer;font-size:13px}
+    .bag-slot:hover{border-color:#fbbf24;background:#263449}
   </style>
 </head>
 <body>
-  <aside id="sidebar">
-    <div style="font-size:18px;font-weight:800;color:#0284c7;padding:8px 10px;cursor:pointer;margin-bottom:6px" onclick="newThread()">✨ Nova AI</div>
-    <button class="sb-btn" onclick="newThread()">✏️ Cuộc trò chuyện mới</button>
-    <div style="font-size:12px;font-weight:700;color:#64748b;margin:14px 0 6px 10px">Gần đây</div>
-    <div id="thread-list" style="flex:1;overflow-y:auto"></div>
-  </aside>
-
-  <div class="main">
-    <header>
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('closed')">☰</button>
-        <span>Nova AI</span>
-      </div>
-    </header>
-
-    <div id="chat"></div>
-
-    <div class="bar-wrap">
-      <div class="menu-box" id="plus-menu">
-        <div class="menu-item" onclick="pickImage()">🖼️ Thêm hình ảnh</div>
-      </div>
-      <form class="bar" id="form">
-        <button type="button" class="icon-btn" style="background:#e2e8f0;font-weight:700" onclick="toggleMenu()">+</button>
-        <input id="inp" placeholder="Hỏi Nova AI..." autocomplete="off" />
-        <button type="submit" class="icon-btn" style="background:#0284c7;color:#fff">➤</button>
-      </form>
-      <div id="img-preview" style="display:none;margin-top:8px;align-items:center;gap:8px">
-        <img id="prev-thumb" style="height:54px;border-radius:8px;border:1px solid #cbd5e1" />
-        <button type="button" onclick="clearImage()" style="border:none;background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700">✕ Xóa ảnh</button>
-      </div>
+  <canvas id="game"></canvas>
+  <div id="crosshair"></div>
+  <div id="hud-left">
+    <b>🎮 Điều khiển:</b><br>
+    • <b>W A S D</b>: Đi bộ | <b>Shift</b>: Chạy | <b>Space</b>: Nhảy<br>
+    • <b>Chuột / Mũi tên</b>: Nhìn | <b>E</b>: Tương tác | <b>Tab</b>: Balo
+    <div class="top-btns">
+      <button class="mini-btn" onclick="openBag()">🎒 Balo [Tab]</button>
+      <button class="mini-btn" id="hud-snd-btn" onclick="toggleAudio()">🔊 Nhạc: BẬT</button>
+      <button class="mini-btn" onclick="pauseToMenu()">⏸️ Menu</button>
     </div>
   </div>
-    <script>
-            let pendingPass1 = '', currentAdminPass = '', currentAdminPass2 = '', pgTemp = 0.45, pgTopP = 0.95;
+  <div id="stam-wrap">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:5px;color:#38bdf8"><span>⚡ THỂ LỰC (SHIFT)</span><span id="stam-txt">100%</span></div>
+    <div style="width:100%;height:9px;background:#1e293b;border-radius:99px;overflow:hidden"><div id="stam-bar" style="width:100%;height:100%;background:linear-gradient(90deg,#22d3ee,#38bdf8)"></div></div>
+  </div>
+  <div id="quest-box"><div id="quest-chap">CHƯƠNG 1 / 4</div><div id="quest-title">Đêm Mưa Tìm Dấu Vết</div><div id="quest-list"></div></div>
+  <button id="interact-btn" onclick="triggerInteract()">🖐️ [E] Tương tác</button>
+  <div id="story-bar">🌧️ Đêm mưa lạnh lẽo, cậu bé thám tử nhí bước vào ngôi nhà bỏ hoang cuối phố...</div>
 
-    function askPass2(p1) {
-      pendingPass1 = p1;
-      document.getElementById('p2-title').textContent = (p1.toLowerCase() === 'admin2014') ? '👑 Admin Chính — Nhập Mật Khẩu 2' : '🛡️ Admin Phụ — Nhập Mật Khẩu 2';
-      const p2i = document.getElementById('p2-inp');
-      p2i.value = '';
-      document.getElementById('pass2-modal').style.display = 'flex';
-      setTimeout(() => p2i.focus(), 50);
-    }
+  <div id="overlay">
+    
+    <h1 style="font-size:34px;color:#fbbf24;margin-bottom:8px">🕵️ THÁM TỬ NHÍ: NGÔI NHÀ BÍ ẨN</h1>
+    <p style="max-width:500px;color:#cbd5e1;font-size:14.5px;line-height:1.55;margin-bottom:10px">Khám phá ngôi nhà 3D chân thực, thu thập manh mối vào balo và cùng chú cảnh sát giải cứu người bạn bị lạc.</p>
+    <button class="menu-btn btn-cont" id="btn-continue" onclick="startWithLoader(true)">▶️ CHƠI TIẾP</button>
+    <button class="menu-btn btn-new" onclick="startWithLoader(false)">🆕 TRÒ CHƠI MỚI</button>
+    <button class="menu-btn btn-snd" id="menu-snd-btn" onclick="toggleAudio()">🔊 ÂM THANH: ĐANG BẬT</button>
+  </div>
 
-    document.getElementById('p2-inp')?.addEventListener('keydown', e => { if (e.key === 'Enter') submitPass2(); });
+  <div id="loader-screen">
+    <div class="spinner"></div>
+    <div style="font-size:17px;font-weight:800;color:#38bdf8">Đang tải không gian 3D & âm thanh...</div>
+  </div>
 
-    async function submitPass2() {
-      const p2 = document.getElementById('p2-inp').value.trim();
-      if (!p2) return;
-      const ok = await openAdminModal(pendingPass1, p2);
-      if (ok) {
-        document.getElementById('pass2-modal').style.display = 'none';
-      } else {
-        alert('❌ Mật khẩu cấp 2 không chính xác!');
+  <div id="bag-modal">
+    <div class="bag-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:17px;color:#fbbf24">🎒 BALO MANH MỐI CỦA THÁM TỬ</b>
+        <button class="mini-btn" onclick="closeBag()">✕ Đóng [Tab]</button>
+      </div>
+      <div class="bag-grid" id="bag-items"></div>
+      <div id="bag-detail" style="background:#1e293b;padding:10px;border-radius:10px;font-size:13px;color:#e2e8f0;min-height:46px">Bấm vào vật phẩm trong balo để xem chi tiết manh mối.</div>
+    </div>
+  </div>
+  <script>
+    // 1. HỆ THỐNG NHẠC NỀN ÂM U & TIẾNG HIỆU ỨNG (KHÔNG CẦN FILE NGOÀI)
+    let audioCtx = null, audioOn = true, bgmTimer = null;
+    const eerieNotes = [146.83, 155.56, 174.61, 138.59, 130.81, 146.83, 116.54, 130.81];
+    let noteIdx = 0;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!bgmTimer) {
+        bgmTimer = setInterval(() => {
+          if (!audioOn || !audioCtx || document.getElementById('overlay').style.display !== 'none') return;
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = eerieNotes[noteIdx % eerieNotes.length];
+          noteIdx++;
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.45);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 1.5);
+        }, 1550);
       }
     }
 
-    async function openAdminModal(pass, pass2) {
-      try {
-        const r = await fetch('/admin/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, pass2 }) });
-        const d = await r.json();
-        if (!d.ok) return false;
-        currentAdminPass = pass; currentAdminPass2 = pass2;
-        document.getElementById('adm-title').textContent = d.role === 'main' ? '👑 Trạm Kỹ Sư (Admin Chính — Full 12 Mô-đun)' : '🛡️ Trạm Kỹ Sư (Admin Phụ)';
-        document.getElementById('adm-stats').innerHTML = `• <b>Trực tuyến:</b> ${d.cluster.online} | <b>Tổng khách:</b> ${d.cluster.totalUsers} | <b>API Key:</b> ${d.cluster.keysCount} | <b>RAM:</b> ${d.cluster.memMB} MB | <b>Độ trễ TB:</b> ${d.cluster.avgMs} ms`;
-        document.getElementById('adm-creator').value = d.config.creator || '';
-        document.getElementById('adm-model').value = d.config.preferredModel || 'auto';
-        document.getElementById('adm-bcast').value = d.config.broadcastMsg || '';
-        document.getElementById('adm-banned').value = d.config.bannedWords || '';
-        document.getElementById('adm-prompt').value = d.config.prompt || '';
-        document.getElementById('adm-maint').checked = Boolean(d.config.maintenanceMode);
-        document.getElementById('adm-maint-msg').value = d.config.maintenanceMsg || '';
-        document.getElementById('adm-sub-on').checked = Boolean(d.config.subAdminEnabled);
-        document.getElementById('adm-sub-name').value = d.config.subAdminName || '';
-        document.getElementById('adm-sub-pass').value = (d.config.subAdminPass || 'minhnhat2014') + ' / ' + (d.config.subAdminPass2 || 'minhnhat');
-        document.getElementById('adm-chat-box').innerHTML = (d.config.adminChat || []).map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
-        document.getElementById('adm-logs-box').innerHTML = (d.config.recentLogs || []).map(l => `<div>[${l.time}] (${l.ms}ms) ${l.q}</div>`).join('');
-        document.getElementById('admin-modal').style.display = 'flex';
-        return true;
-      } catch (e) {
-        alert('⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi thử lại nhé!');
-        return false;
+    function playSfx(freq, dur) {
+      if (!audioOn) return;
+      initAudio();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }
+
+    function toggleAudio() {
+      audioOn = !audioOn;
+      document.getElementById('hud-snd-btn').textContent = audioOn ? '🔊 Nhạc: BẬT' : '🔇 Nhạc: TẮT';
+      document.getElementById('menu-snd-btn').textContent = audioOn ? '🔊 ÂM THANH: ĐANG BẬT' : '🔇 ÂM THANH: ĐANG TẮT';
+      if (audioOn) initAudio();
+    }
+
+    // 2. BẢN ĐỒ & TRẠNG THÁI GAME + LƯU TIẾN TRÌNH
+    const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+    function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+        const baseMapStr = [
+      "111111111111111111",
+      "100000000000000001",
+      "105000050000000301",
+      "100000000000000001",
+      "111111121111111111",
+      "106000000006000061",
+      "100060000000060001",
+      "100000060000000001",
+      "106000000060000601",
+      "111111141111111111",
+      "100000000000000001",
+      "105000000000000501",
+      "100000000000000001",
+      "111111171111111111",
+      "100000000000000001",
+      "105000000000000501",
+      "100000000000000001",
+      "111111181111111111"
+    ];
+    let map = baseMapStr.map(r => r.split('').map(Number));
+    const player = { x: 5.5, y: 1.5, dir: Math.PI / 2, pitch: 0, z: 0, vz: 0 };
+    let chapter = 1, hasNotebook = false, hasKey1 = false, door1Open = false, hasCode = false, hasCard = false, door2Open = false, rescued = false;
+    let handSwing = 0, walkBob = 0, currentTarget = null, stamina = 100, exhausted = false, animTick = 0;
+
+    const items = [
+      { id: 'notebook', name: '📕 Quyển sổ rách', desc: 'Trang giấy sờn rách viết vội: "Trời sập tối, cánh cửa đã sập khóa. Hãy tìm chìa khóa đồng trên chiếc bàn đối diện!"', label: '🖐️ [E] Nhặt Quyển sổ rách', x: 2.5, y: 2.5, onTable: true, done: false },
+      { id: 'key1', name: '🗝️ Chìa khóa đồng thật', desc: 'Chiếc chìa khóa đồng nặng trĩu, răng chìa khắc hoa văn cổ dùng để mở cửa hành lang phía trước.', label: '🗝️ [E] Lấy Chìa khóa đồng', x: 8.5, y: 2.5, onTable: true, done: false },
+      { id: 'door1', label: '🚪 [E] Dùng chìa khóa mở Cửa', x: 5.5, y: 3.5, isWall: true, done: false },
+      { id: 'codepaper', name: '📜 Mảnh giấy mật mã (739)', desc: 'Mảnh giấy nhàu nát ghi 3 con số rõ nét: 7 - 3 - 9.', label: '📜 [E] Nhặt Mảnh giấy mật mã', x: 1.5, y: 5.5, onTable: true, done: false },
+      { id: 'safe', label: '🔐 [E] Nhập mã 739 mở Két sắt', x: 10.5, y: 5.5, isWall: true, done: false },
+      { id: 'card', name: '💳 Thẻ từ giải cứu', desc: 'Thẻ từ an ninh lấy từ két sắt, dùng mở cánh cửa thép cuối hành lang.', label: '', x: 0, y: 0, hidden: true, done: true },
+      { id: 'door2', label: '💳 [E] Quẹt thẻ mở Phòng cuối', x: 5.5, y: 7.5, isWall: true, done: false },
+      { id: 'rescue', label: '🤝 [E] Giải cứu người bạn bị lạc', x: 5.5, y: 9.5, onFloor: true, done: false }
+    ];
+
+    function saveGame() {
+      localStorage.setItem('ttn3d_save', JSON.stringify({ px: player.x, py: player.y, pdir: player.dir, chapter, hasNotebook, hasKey1, door1Open, hasCode, hasCard, door2Open, rescued }));
+      document.getElementById('btn-continue').style.display = 'inline-block';
+    }
+    if (localStorage.getItem('ttn3d_save')) document.getElementById('btn-continue').style.display = 'inline-block';
+        function startWithLoader(isContinue) {
+      try { initAudio(); } catch(e) {}
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('loader-screen').style.display = 'none';
+      map = baseMapStr.map(r => r.split('').map(Number));
+      player.x = 4.5; player.y = 1.5; player.dir = Math.PI / 2; player.pitch = 0; player.z = 0; player.hp = 100;
+      chapter = 1; keyShards = 0; hasSword = false; enemiesKilled = 0; hasCastleKey = false; hasFinalKey = false; cutsceneTimer = 0;
+      bagItems = []; enemies = [];
+      items.forEach(it => it.done = false);
+      document.getElementById('hp-bar').style.width = '100%'; document.getElementById('hp-txt').textContent = '100%';
+      updateQuest();
+      try { if (cv.requestPointerLock) cv.requestPointerLock(); } catch(e) {}
+    }
+
+    function pauseToMenu() {
+      saveGame();
+      if (document.pointerLockElement) document.exitPointerLock();
+      document.getElementById('overlay').style.display = 'flex';
+    }
+
+        function openBag() {
+      if (document.pointerLockElement) document.exitPointerLock();
+      const box = document.getElementById('bag-items');
+      box.innerHTML = bagItems.map((it, idx) => `<div class="bag-slot" onclick="document.getElementById('bag-detail').textContent=bagItems[${idx}].desc"><b>${it.name}</b><div style="font-size:11px;color:#94a3b8">Bấm để xem</div></div>`).join('') || '<div style="grid-column:1/3;color:#94a3b8">Balo đang trống.</div>';
+      document.getElementById('bag-modal').style.display = 'flex';
+    }
+
+    const keys = {};
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Tab') {
+        e.preventDefault();
+        if (document.getElementById('bag-modal').style.display === 'flex') closeBag();
+        else if (document.getElementById('overlay').style.display === 'none') openBag();
+        return;
       }
-    }
-    async function saveAdminCfg(resetDefault) {
-      pgTemp = parseFloat(document.getElementById('adm-temp').value);
-      pgTopP = parseFloat(document.getElementById('adm-topp').value);
-      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        pass: currentAdminPass, pass2: currentAdminPass2, resetDefault,
-        creator: document.getElementById('adm-creator').value,
-        preferredModel: document.getElementById('adm-model').value,
-        broadcastMsg: document.getElementById('adm-bcast').value,
-        bannedWords: document.getElementById('adm-banned').value,
-        prompt: document.getElementById('adm-prompt').value,
-        maintenanceMode: document.getElementById('adm-maint').checked,
-        maintenanceMsg: document.getElementById('adm-maint-msg').value,
-        subAdminEnabled: document.getElementById('adm-sub-on').checked,
-        subAdminName: document.getElementById('adm-sub-name').value,
-        subAdminPass: document.getElementById('adm-sub-pass').value.split('/')[0].trim(), subAdminPass2: (document.getElementById('adm-sub-pass').value.split('/')[1] || 'minhnhat').trim()
-      })});
-      alert(resetDefault ? '🚀 Đã khôi phục toàn bộ cấu hình mặc định!' : '✅ Đã lưu thành công 12 cấu hình hệ thống!');
-      openAdminModal(currentAdminPass);
-    }
-    async function clearAdminLogs() {
-      await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, clearLogs: true }) });
-      document.getElementById('adm-logs-box').innerHTML = '';
-    }
-    async function clearAdminChat() {
-      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, clear: true }) });
-      const d = await r.json(); if (d.ok) document.getElementById('adm-chat-box').innerHTML = '';
-    }
-    async function sendAdminChat() {
-      const inpA = document.getElementById('adm-chat-inp'), text = inpA.value.trim(); if (!text) return;
-      inpA.value = '';
-      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: currentAdminPass, pass2: currentAdminPass2, text }) });
-      const d = await r.json();
-      if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div style="margin-bottom:4px"><b>${m.sender}</b> <span style="font-size:10.5px;color:#94a3b8">(${m.time})</span>: ${m.text}</div>`).join('');
-    }
-    const chat = document.getElementById('chat'), form = document.getElementById('form'), inp = document.getElementById('inp');
-    const threadList = document.getElementById('thread-list'), plusMenu = document.getElementById('plus-menu');
-    let threads = JSON.parse(localStorage.getItem('nova_threads') || '[]');
-    let curId = null, history = [], pendingImg = null;
+      keys[e.code] = true; keys[e.key] = true;
+      if (e.code === 'KeyE') triggerInteract();
+      if (e.code === 'Space' && player.z === 0) { player.vz = 0.13; playSfx(220, 0.1); }
+    });
+    document.addEventListener('keyup', e => { keys[e.code] = false; keys[e.key] = false; });
 
-    function toggleMenu() { plusMenu.style.display = (plusMenu.style.display === 'block') ? 'none' : 'block'; }
-    document.addEventListener('click', e => { if (!e.target.closest('.bar-wrap')) plusMenu.style.display = 'none'; });
-
-    function pickImage() {
-      plusMenu.style.display = 'none';
-      const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
-      f.onchange = () => {
-        if (!f.files || !f.files[0]) return;
-        const r = new FileReader();
-        r.onload = () => {
-          pendingImg = r.result;
-          document.getElementById('prev-thumb').src = pendingImg;
-          document.getElementById('img-preview').style.display = 'flex';
-        };
-        r.readAsDataURL(f.files[0]);
-      };
-      f.click();
-    }
-
-    function clearImage() { pendingImg = null; document.getElementById('img-preview').style.display = 'none'; }
-
-    function fmt(t) {
-      let s = String(t || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').trim();
-      const bt = String.fromCharCode(96, 96, 96);
-      if ((s.split(bt).length - 1) % 2 === 1) s += '\n' + bt;
-      const blocks = []; let st = s.indexOf(bt);
-      while (st !== -1) {
-        let en = s.indexOf(bt, st + 3); if (en === -1) break;
-        let raw = s.slice(st + 3, en), nl = raw.indexOf('\n'), code = nl !== -1 ? raw.slice(nl + 1) : raw;
-        let safe = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="navigator.clipboard.writeText(this.parentElement.previousElementSibling.textContent);this.textContent=\'✅ Đã chép\'">📋 Sao chép</button></div></div>');
-        s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
+    cv.onclick = () => {
+      if (document.getElementById('overlay').style.display === 'none' && document.getElementById('bag-modal').style.display !== 'flex') {
+        try { if (cv.requestPointerLock) cv.requestPointerLock(); } catch(e) {}
       }
-      s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-      blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
-      return s;
-    }
-
-    function saveThreads() { localStorage.setItem('nova_threads', JSON.stringify(threads)); renderThreads(); }
-
-    function renderThreads() {
-      threadList.innerHTML = threads.map(th => '<div class="thread-item ' + (th.id === curId ? 'active' : '') + '" onclick="loadThread(\'' + th.id + '\')"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + th.title.replace(/</g,'&lt;') + '</span><span onclick="event.stopPropagation();delThread(\'' + th.id + '\')" style="opacity:.6;padding:0 4px">✕</span></div>').join('');
-    }
-
-    function delThread(id) {
-      threads = threads.filter(x => x.id !== id);
-      if (threads.length === 0) {
-        newThread();
-      } else {
-        saveThreads();
-        if (curId === id) loadThread(threads[0].id);
-      }
-    }
-
-    function loadThread(id) {
-      const th = threads.find(x => x.id === id);
-      if (!th) return;
-      curId = th.id; history = th.history || [];
-      chat.innerHTML = '';
-      if (!history.length) {
-        chat.innerHTML = '<div class="welcome-clean"><span>✨</span><span>Xin chào, bạn cần giúp gì?</span></div>';
-      } else {
-        history.forEach(m => {
-          const d = document.createElement('div');
-          d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
-          const txt = (m.parts || []).map(p => p.text || '').join('\n');
-          if (m.role === 'user') d.textContent = txt; else d.innerHTML = fmt(txt);
-          chat.appendChild(d);
-        });
-      }
-      renderThreads();
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    function newThread() {
-      const emptyOne = threads.find(x => !x.history || x.history.length === 0);
-      if (emptyOne) { loadThread(emptyOne.id); return; }
-      curId = 't_' + Date.now(); history = [];
-      threads.unshift({ id: curId, title: 'Cuộc trò chuyện mới', history });
-      chat.innerHTML = '<div class="welcome-clean"><span>✨</span><span>Xin chào, bạn cần giúp gì?</span></div>';
-      saveThreads();
-    }
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const q = inp.value.trim();
-      if (!q && !pendingImg) return;
-      inp.value = '';
-      if (q.toLowerCase() === 'admin2014' || q.toLowerCase() === 'minhnhat2014') { askPass2(q); return; }
-
-      const wel = chat.querySelector('.welcome-clean');
-      if (wel) wel.remove();
-
-      const uDiv = document.createElement('div');
-      uDiv.className = 'msg user';
-      uDiv.textContent = q || '[Hình ảnh]';
-      if (pendingImg) {
-        const im = document.createElement('img');
-        im.src = pendingImg; im.style.cssText = 'max-width:220px;border-radius:10px;display:block;margin-top:6px';
-        uDiv.appendChild(im);
-      }
-      chat.appendChild(uDiv);
-
-      const parts = [];
-      if (q) parts.push({ text: q });
-      if (pendingImg) {
-        const m = pendingImg.match(/^data:([^;]+);base64,(.+)$/);
-        if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
-      }
-      clearImage();
-
-      history.push({ role: 'user', parts });
-      const curTh = threads.find(x => x.id === curId);
-      if (curTh) {
-        curTh.history = history;
-        if (curTh.title === 'Cuộc trò chuyện mới') curTh.title = (q || 'Hình ảnh').slice(0, 28);
-      }
-      saveThreads();
-
-      const wait = document.createElement('div');
-      wait.className = 'wait-clean';
-      wait.innerHTML = '<div class="snow-wait"><span>❄️</span><span>❄️</span><span>❄️</span></div>';
-      chat.appendChild(wait);
-      chat.scrollTop = chat.scrollHeight;
-
-      try {
-        const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history, temp: pgTemp, topP: pgTopP, isAdmin: Boolean(currentAdminPass) }) });
-        const raw = await r.text();
-        const d = JSON.parse(raw);
-        wait.className = 'msg ai';
-        wait.innerHTML = fmt(d.reply);
-        history.push({ role: 'model', parts: [{ text: d.reply }] });
-        if (curTh) curTh.history = history;
-        saveThreads();
-      } catch (err) {
-        wait.className = 'msg ai';
-        wait.textContent = '⏳ Máy chủ đang khởi động lại, bạn đợi 10 giây rồi gửi lại nhé!';
-      }
-      chat.scrollTop = chat.scrollHeight;
     };
+    document.addEventListener('mousemove', e => {
+      if (document.pointerLockElement === cv) {
+        player.dir = normAngle(player.dir + e.movementX * 0.0026);
+        player.pitch = Math.max(-230, Math.min(230, player.pitch - e.movementY * 0.55));
+      }
+    });
 
-    newThread();
+    function drawRealisticItem(id, sx, baseY, sz) {
+      ctx.save(); ctx.translate(sx, baseY);
+      const bounce = Math.sin(animTick * 0.1) * 7;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 0.65 + bounce);
+      ctx.lineTo(-sz * 0.22, -sz * 1.05 + bounce);
+      ctx.lineTo(sz * 0.22, -sz * 1.05 + bounce);
+      ctx.closePath(); ctx.fill();
+
+      if (id === 'notebook') {
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-sz * 0.55, -sz * 0.22, sz * 1.1, sz * 0.42);
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.48, -sz * 0.18); ctx.lineTo(sz * 0.45, -sz * 0.18);
+        ctx.lineTo(sz * 0.35, -sz * 0.05); ctx.lineTo(sz * 0.48, sz * 0.06);
+        ctx.lineTo(sz * 0.38, sz * 0.16); ctx.lineTo(-sz * 0.48, sz * 0.16);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-sz * 0.3, -sz * 0.06); ctx.lineTo(sz * 0.2, -sz * 0.06); ctx.stroke();
+      } else if (id === 'key1') {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = Math.max(3, sz * 0.11);
+        ctx.beginPath(); ctx.arc(-sz * 0.28, 0, sz * 0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-sz * 0.08, -sz * 0.05, sz * 0.62, sz * 0.1);
+        ctx.fillRect(sz * 0.32, sz * 0.05, sz * 0.09, sz * 0.16);
+        ctx.fillRect(sz * 0.46, sz * 0.05, sz * 0.09, sz * 0.16);
+      } else if (id === 'codepaper') {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(-sz * 0.42, -sz * 0.22, sz * 0.84, sz * 0.42);
+        ctx.fillStyle = '#dc2626'; ctx.font = 'bold ' + Math.max(11, Math.floor(sz * 0.26)) + 'px monospace';
+        ctx.textAlign = 'center'; ctx.fillText('739', 0, sz * 0.07);
+      } else if (id === 'rescue') {
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(-sz * 0.28, -sz * 0.2, sz * 0.56, sz * 0.65);
+        ctx.fillStyle = '#fdba74'; ctx.beginPath(); ctx.arc(0, -sz * 0.42, sz * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, -sz * 0.48, sz * 0.24, Math.PI, 0); ctx.fill();
+      }
+      ctx.restore();
+    }
+    function render3D() {
+      const W = cv.width, H = cv.height, jumpOff = player.z * 260;
+      const hor = Math.round(H / 2 + player.pitch + jumpOff);
+      ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, Math.max(0, hor));
+      const flGrad = ctx.createLinearGradient(0, hor, 0, H);
+      flGrad.addColorStop(0, '#172033'); flGrad.addColorStop(1, '#293548');
+      ctx.fillStyle = flGrad; ctx.fillRect(0, Math.max(0, hor), W, H);
+
+      const fov = Math.PI / 3, numRays = Math.floor(W / 4), zBuf = new Array(numRays);
+      for (let i = 0; i < numRays; i++) {
+        const rayAngle = (player.dir - fov / 2) + (i / numRays) * fov;
+        const sin = Math.sin(rayAngle), cos = Math.cos(rayAngle);
+        let dist = 0, hit = 0, side = 0, wallX = 0;
+        while (hit === 0 && dist < 15) {
+          dist += 0.05;
+          const wx = player.x + cos * dist, wy = player.y + sin * dist;
+          const tx = Math.floor(wx), ty = Math.floor(wy);
+          if (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length) { hit = 1; break; }
+          if (map[ty][tx] > 0) {
+            hit = map[ty][tx];
+            const fx = wx - tx, fy = wy - ty;
+            side = (Math.min(fx, 1 - fx) < Math.min(fy, 1 - fy)) ? 1 : 0;
+            wallX = side ? fy : fx;
+          }
+        }
+        const corrDist = Math.max(0.1, dist * Math.cos(rayAngle - player.dir));
+        zBuf[i] = corrDist;
+        const wallH = Math.min(H * 1.5, H / corrDist);
+        const texStripe = (Math.floor(wallX * 8) % 2 === 0) ? 1.0 : 0.9;
+        const shade = Math.max(0.18, 1 - corrDist / 13) * (side ? 0.78 : 1) * texStripe;
+        let r = 48, g = 60, b = 80;
+        if (hit === 2) { r = 160; g = 75; b = 15; }
+        else if (hit === 3) { r = 90; g = 105; b = 125; }
+        else if (hit === 4) { r = 175; g = 25; b = 25; }
+        else if (hit === 5) { r = 135; g = 58; b = 14; }
+        ctx.fillStyle = `rgb(${Math.floor(r*shade)},${Math.floor(g*shade)},${Math.floor(b*shade)})`;
+        if (hit === 5) {
+          const tableH = wallH * 0.42;
+          ctx.fillRect(i * 4, hor + wallH / 2 - tableH, 5, tableH);
+        } else {
+          ctx.fillRect(i * 4, hor - wallH / 2, 5, wallH);
+        }
+      }
+
+      items.forEach(it => {
+        if (it.done || it.isWall || it.hidden) return;
+        const dx = it.x - player.x, dy = it.y - player.y, dist = Math.hypot(dx, dy);
+        const angle = normAngle(Math.atan2(dy, dx) - player.dir);
+        if (Math.abs(angle) < fov * 0.7 && dist > 0.25) {
+          const sx = (0.5 + angle / fov) * W, rayIdx = Math.floor(sx / 4);
+          if (rayIdx >= 0 && rayIdx < zBuf.length && (it.onTable ? dist <= zBuf[rayIdx] + 0.6 : dist < zBuf[rayIdx])) {
+            const wallH = Math.min(H * 1.5, H / dist);
+            const sz = Math.min(180, (H / dist) * (it.onFloor ? 0.55 : 0.28));
+            const baseY = it.onTable ? (hor + wallH * 0.08 - sz * 0.25) : (hor + wallH * 0.2);
+            drawRealisticItem(it.id, sx, baseY, sz);
+          }
+        }
+      });
+
+      const swingX = Math.sin(handSwing * Math.PI) * 90, swingY = Math.sin(handSwing * Math.PI) * 70;
+      const hx = W - 210 - swingX + Math.cos(walkBob) * 10, hy = H - 170 - swingY + Math.abs(Math.sin(walkBob)) * 12;
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.35 - Math.sin(handSwing * Math.PI) * 0.45);
+      ctx.fillStyle = '#fdba74'; ctx.fillRect(0, 0, 68, 190);
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(50, 0, 18, 190);
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(-4, 115, 76, 95);
+      ctx.restore();
+    }
+
+    function loop() {
+      animTick++;
+      if (document.getElementById('overlay').style.display === 'none' && document.getElementById('bag-modal').style.display !== 'flex') {
+        let moving = false;
+        if (keys['ArrowLeft']) player.dir = normAngle(player.dir - 0.04);
+        if (keys['ArrowRight']) player.dir = normAngle(player.dir + 0.04);
+        if (keys['ArrowUp']) player.pitch = Math.max(-230, Math.min(230, player.pitch + 6));
+        if (keys['ArrowDown']) player.pitch = Math.max(-230, Math.min(230, player.pitch - 6));
+
+        if (player.z > 0 || player.vz !== 0) {
+          player.z += player.vz; player.vz -= 0.008;
+          if (player.z <= 0) { player.z = 0; player.vz = 0; }
+        }
+
+        const wantSprint = (keys['ShiftLeft'] || keys['ShiftRight'] || keys['Shift']) && !exhausted && stamina > 0;
+        const curSpeed = wantSprint ? 0.115 : 0.055;
+        let nx = player.x, ny = player.y;
+        const kW = keys['KeyW'] || keys['w'] || keys['W'] || keys['ư'] || keys['Ư'];
+        const kS = keys['KeyS'] || keys['s'] || keys['S'];
+        const kA = keys['KeyA'] || keys['a'] || keys['A'] || keys['ă'] || keys['Ă'] || keys['â'] || keys['Â'];
+        const kD = keys['KeyD'] || keys['d'] || keys['D'] || keys['đ'] || keys['Đ'];
+
+        if (kW) { nx += Math.cos(player.dir) * curSpeed; ny += Math.sin(player.dir) * curSpeed; moving = true; }
+        if (kS) { nx -= Math.cos(player.dir) * curSpeed; ny -= Math.sin(player.dir) * curSpeed; moving = true; }
+        if (kA) { nx += Math.sin(player.dir) * curSpeed; ny -= Math.cos(player.dir) * curSpeed; moving = true; }
+        if (kD) { nx -= Math.sin(player.dir) * curSpeed; ny += Math.cos(player.dir) * curSpeed; moving = true; }
+
+        const pad = 0.22;
+        const canWalk = (x, y) => {
+          const y1 = Math.floor(y - pad), y2 = Math.floor(y + pad), x1 = Math.floor(x - pad), x2 = Math.floor(x + pad);
+          if (y1 < 0 || y2 >= map.length || x1 < 0 || x2 >= map[0].length) return false;
+          return map[y1][x1] === 0 && map[y1][x2] === 0 && map[y2][x1] === 0 && map[y2][x2] === 0;
+        };
+        if (canWalk(nx, player.y)) player.x = nx;
+        if (canWalk(player.x, ny)) player.y = ny;
+
+        if (moving && wantSprint) { stamina = Math.max(0, stamina - 0.55); if (stamina === 0) exhausted = true; }
+        else { stamina = Math.min(100, stamina + 0.35); if (stamina >= 30) exhausted = false; }
+        const sBar = document.getElementById('stam-bar'), sTxt = document.getElementById('stam-txt');
+        sBar.style.width = Math.round(stamina) + '%';
+        sBar.style.background = exhausted ? '#ef4444' : 'linear-gradient(90deg,#22d3ee,#38bdf8)';
+        sTxt.textContent = Math.round(stamina) + '%';
+
+        if (moving && player.z === 0) walkBob += wantSprint ? 0.24 : 0.13;
+        if (handSwing > 0) handSwing = Math.max(0, handSwing - 0.06);
+
+        currentTarget = null;
+        for (const it of items) {
+          if (it.done || it.hidden) continue;
+          const dx = it.x - player.x, dy = it.y - player.y, d = Math.hypot(dx, dy);
+          const ang = normAngle(Math.atan2(dy, dx) - player.dir);
+          if (d < 1.3 && Math.abs(ang) < 0.5) { currentTarget = it; break; }
+        }
+        const btn = document.getElementById('interact-btn');
+        if (currentTarget) { btn.style.display = 'block'; btn.textContent = currentTarget.label; } else { btn.style.display = 'none'; }
+      }
+      render3D();
+      requestAnimationFrame(loop);
+    }
+
+    updateQuest();
+    loop();
   </script>
-    <div id="pass2-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:100;align-items:center;justify-content:center;padding:12px">
-    <div style="background:#fff;border-radius:16px;width:360px;max-width:94vw;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center">
-      <div style="font-size:28px;margin-bottom:6px">🔐</div>
-      <b style="font-size:16px;color:#0f172a" id="p2-title">Xác Thực Mật Khẩu Cấp 2</b>
-      <p style="font-size:13px;color:#64748b;margin:6px 0 12px">Nhập mật khẩu cấp 2 (Admin Chính: <b>ai hỏi</b> | Admin Phụ: <b>minhnhat</b>)</p>
-      <input id="p2-inp" type="password" placeholder="Nhập mật khẩu thứ 2..." style="width:100%;padding:10px;border:1.5px solid #38bdf8;border-radius:10px;font-size:14px;outline:none;margin-bottom:10px" />
-      <div style="display:flex;gap:8px">
-        <button type="button" onclick="document.getElementById('pass2-modal').style.display='none'" style="flex:1;padding:9px;border:none;background:#f1f5f9;border-radius:8px;font-weight:700;cursor:pointer">Hủy</button>
-        <button type="button" onclick="submitPass2()" style="flex:1;padding:9px;border:none;background:#0284c7;color:#fff;border-radius:8px;font-weight:700;cursor:pointer">Mở khóa</button>
-      </div>
-    </div>
-  </div>
-  <div id="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99;align-items:center;justify-content:center;padding:12px">
-    <div style="background:#fff;border-radius:18px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
-        <b style="font-size:17px;color:#0284c7" id="adm-title">🛠️ Trạm Kỹ Sư Nova AI</b>
-        <button type="button" onclick="document.getElementById('admin-modal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700">✕ Đóng</button>
-      </div>
-      <div id="adm-stats" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px;line-height:1.6"></div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-        <label style="font-size:12.5px;font-weight:700;color:#475569">Người tạo ra Nova AI:</label>
-        <input id="adm-creator" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px" />
-        <label style="font-size:12.5px;font-weight:700;color:#475569">Thông báo chạy trên đầu trang (để trống nếu tắt):</label>
-        <input id="adm-bcast" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px" />
-        <button type="button" onclick="saveAdminCfg()" style="background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:700;cursor:pointer">💾 Lưu cấu hình</button>
-      </div>
-      <div style="border-top:1px solid #e2e8f0;padding-top:12px">
-        <b style="font-size:13.5px;color:#334155">💬 Kênh liên lạc nội bộ Admin:</b>
-        <div id="adm-chat-box" style="height:130px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin:8px 0;font-size:13px"></div>
-        <div style="display:flex;gap:6px">
-          <input id="adm-chat-inp" placeholder="Nhắn tin nội bộ..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px" />
-          <button type="button" onclick="sendAdminChat()" style="background:#4f46e5;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700;cursor:pointer">Gửi</button>
-        </div>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
+
+
 
 
 
