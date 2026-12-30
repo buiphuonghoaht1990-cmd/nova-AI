@@ -188,7 +188,7 @@ app.post('/ask', async (req, res) => {
     if (listRes.ok) {
       const listData = await listRes.json();
       const liveModels = (listData.models || [])
-        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !/embed|imagen|veo|tts|robotics|computer/i.test(m.name))
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !/embed|imagen|veo|tts|robotics|computer|antigravity|gemma|learnlm|aqa/i.test(m.name))
         .map(m => m.name.replace('models/', ''))
         .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
       models = [...new Set([...models, ...liveModels])];
@@ -287,6 +287,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
