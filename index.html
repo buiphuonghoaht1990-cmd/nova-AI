@@ -266,6 +266,11 @@
         blocks.push('<div class="gray-code"><pre>' + safe + '</pre><div class="gray-foot"><span>Hãy thận trọng khi sử dụng mã.</span><button type="button" class="gray-copy" onclick="navigator.clipboard.writeText(this.parentElement.previousElementSibling.textContent);this.textContent=\'✅ Đã chép\'">📋 Sao chép</button></div></div>');
         s = s.slice(0, st) + '___CB_' + (blocks.length - 1) + '___' + s.slice(en + 3); st = s.indexOf(bt);
       }
+            s = s.replace(/\$\$([\s\S]+?)\$\$/g, '$1').replace(/\$([^$\n]+?)\$/g, '$1');
+      s = s.replace(/\\rightarrow|\\to/g, '→').replace(/\\leftarrow/g, '←').replace(/\\leftrightarrow/g, '↔');
+      s = s.replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\pm/g, '±');
+      s = s.replace(/\\leq/g, '≤').replace(/\\geq/g, '≥').replace(/\\neq/g, '≠').replace(/\\approx/g, '≈');
+      s = s.replace(/\\sqrt\{([^}]+)\}/g, '√($1)').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1/$2)');
       s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
       blocks.forEach((b, i) => { s = s.replace('___CB_' + i + '___', b); });
       return s;
@@ -327,6 +332,7 @@
   </script>
 </body>
 </html>
+
 
 
 
