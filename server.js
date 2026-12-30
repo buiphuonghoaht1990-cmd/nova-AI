@@ -147,9 +147,9 @@ app.post('/ask', async (req, res) => {
   res.setHeader('X-Accel-Buffering', 'no');
   if (res.flushHeaders) res.flushHeaders();
 
-  const rawKeys = process.env.GEMINI_KEYS || process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY || '';
-  const keys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
-  if (!keys.length) return res.end('⚠️ Chưa cấu hình API Key trên Render.');
+    const rawKeys = process.env.GEMINI_API_KEY || process.env.GEMINI_KEYS || '';
+  const keys = rawKeys.split(/[\s,;]+/).map(k => k.replace(/['"`]/g, '').trim()).filter(k => k.startsWith('AIza'));
+  if (!keys.length) return res.end('⚠️ Chưa có API Key hợp lệ (bắt đầu bằng AIza...) trong mục Environment -> GEMINI_API_KEY trên Render.');
 
   const recentHistory = (req.body?.history || []).slice(-12);
   if (aiConfig.maintenanceMode && !req.body?.isAdmin) return res.end(aiConfig.maintenanceMsg);
@@ -287,6 +287,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
