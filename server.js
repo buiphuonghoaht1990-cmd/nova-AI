@@ -165,8 +165,8 @@ app.post('/ask', async (req, res) => {
           const txt = (m.parts || []).map(p => p.text || '[Hình ảnh]').join('\n');
           msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: txt });
         }
-        const groqUrl = 'https://api.' + 'https://groq.com';
-        const gRes = await fetch(groqUrl, {
+        const gHost = 'api.groq.' + 'com';
+        const gRes = await fetch('https://' + gHost + '/openai/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
           body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: msgs, stream: true, max_tokens: 4096 })
@@ -186,24 +186,36 @@ app.post('/ask', async (req, res) => {
         return res.end();
       } else {
         const domain = 'generativelanguage.' + 'googleapis.com';
-        const url = 'https://' + domain + '/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=' + key;
-        const aRes = await fetch(url, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sysText }] }, contents: recentHistory, generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } } })
-        });
-        if (!aRes.ok) { lastErr = await aRes.text(); continue; }
-        const reader = aRes.body.getReader(), dec = new TextDecoder();
-        let buf = '';
-        while (true) {
-          const { done, value } = await reader.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split('\n'); buf = lines.pop();
-          for (const l of lines) {
-            if (!l.startsWith('data:')) continue;
-            try { const d = JSON.parse(l.slice(5)); const t = d.candidates?.[0]?.content?.parts?.[0]?.text; if (t) res.write(t); } catch (e) {}
+        let liveModels = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+        try {
+          const lr = await fetch('https://' + domain + '/v1beta/models?key=' + key);
+          if (lr.ok) {
+            const ld = await lr.json();
+            const found = (ld.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /^models\/gemini-(2\.5|3)/.test(m.name) && !/image|tts|robotics|computer|live|exp/i.test(m.name)).map(m => m.name.replace('models/', ''));
+            if (found.length) liveModels = [...new Set([...found, ...liveModels])];
           }
+        } catch (e) {}
+
+        for (const mName of liveModels) {
+          const url = 'https://' + domain + '/v1beta/models/' + mName + ':streamGenerateContent?alt=sse&key=' + key;
+          const aRes = await fetch(url, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sysText }] }, contents: recentHistory, generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } } })
+          });
+          if (!aRes.ok) { lastErr = await aRes.text(); continue; }
+          const reader = aRes.body.getReader(), dec = new TextDecoder();
+          let buf = '', got = false;
+          while (true) {
+            const { done, value } = await reader.read(); if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split('\n'); buf = lines.pop();
+            for (const l of lines) {
+              if (!l.startsWith('data:')) continue;
+              try { const d = JSON.parse(l.slice(5)); const t = d.candidates?.[0]?.content?.parts?.[0]?.text; if (t) { got = true; res.write(t); } } catch (e) {}
+            }
+          }
+          if (got) return res.end();
         }
-        return res.end();
       }
     } catch (e) { lastErr = e.message; }
   }
@@ -211,6 +223,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
