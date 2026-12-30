@@ -143,7 +143,75 @@ app.post('/admin/save', (req, res) => {
 
 
 
+app.post('/ask', async (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  if (res.flushHeaders) res.flushHeaders();
+
+  const rawKeys = process.env.GEMINI_API_KEY || process.env.GEMINI_KEYS || process.env.GROQ_API_KEY || '';
+  const keys = rawKeys.split(/[\s,;]+/).map(k => k.replace(/['"`]/g, '').trim()).filter(k => k.length > 20);
+  if (!keys.length) return res.end('⚠️ Chưa có API Key trong Environment -> GEMINI_API_KEY trên Render.');
+
+  const recentHistory = (req.body?.history || []).slice(-12);
+  const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const sysText = aiConfig.prompt + `\n(THỜI GIAN VIỆT NAM: ${vnNow}. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026.)`;
+
+  let lastErr = '';
+  for (const key of keys) {
+    try {
+      if (key.startsWith('gsk_')) {
+        const msgs = [{ role: 'system', content: sysText }];
+        for (const m of recentHistory) {
+          const txt = (m.parts || []).map(p => p.text || '[Hình ảnh]').join('\n');
+          msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: txt });
+        }
+        const groqUrl = 'https://api.' + 'https://groq.com';
+        const gRes = await fetch(groqUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: msgs, stream: true, max_tokens: 4096 })
+        });
+        if (!gRes.ok) { lastErr = await gRes.text(); continue; }
+        const reader = gRes.body.getReader(), dec = new TextDecoder();
+        let buf = '';
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          for (const l of lines) {
+            if (!l.startsWith('data: ') || l.includes('[DONE]')) continue;
+            try { const d = JSON.parse(l.slice(6)); const t = d.choices?.[0]?.delta?.content; if (t) res.write(t); } catch (e) {}
+          }
+        }
+        return res.end();
+      } else {
+        const domain = 'generativelanguage.' + 'googleapis.com';
+        const url = 'https://' + domain + '/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=' + key;
+        const aRes = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sysText }] }, contents: recentHistory, generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } } })
+        });
+        if (!aRes.ok) { lastErr = await aRes.text(); continue; }
+        const reader = aRes.body.getReader(), dec = new TextDecoder();
+        let buf = '';
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          for (const l of lines) {
+            if (!l.startsWith('data:')) continue;
+            try { const d = JSON.parse(l.slice(5)); const t = d.candidates?.[0]?.content?.parts?.[0]?.text; if (t) res.write(t); } catch (e) {}
+          }
+        }
+        return res.end();
+      }
+    } catch (e) { lastErr = e.message; }
+  }
+  res.end('⚠️ Lỗi kết nối AI: ' + (lastErr.slice(0, 140) || 'Kiểm tra lại API Key trên Render!'));
+});
+
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
