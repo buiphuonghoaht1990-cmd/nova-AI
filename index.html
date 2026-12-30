@@ -35,6 +35,9 @@
     .gray-code pre{padding:14px;overflow-x:auto;margin:0;white-space:pre}
     .gray-foot{background:#1e293b;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1}
     .gray-copy{background:#38bdf8;color:#0f172a;border:none;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
+    .ai-actions{display:flex;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0}
+    .act-btn{border:1px solid #cbd5e1;background:#fff;color:#475569;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+    .act-btn:hover{background:#f1f5f9;color:#0284c7;border-color:#38bdf8}
     .bar-wrap{position:relative;max-width:840px;width:95%;margin:10px auto 16px}
     .bar{display:flex;align-items:center;gap:8px;background:#f0f4f9;border-radius:26px;padding:6px 10px;border:1px solid #dde3ea}
     .bar input{flex:1;border:none;background:transparent;padding:8px;font-size:15px;outline:none;color:#0f172a}
@@ -216,6 +219,41 @@
       const d = await r.json(); if (d.ok) document.getElementById('adm-chat-box').innerHTML = d.messages.map(m => `<div><b>${m.sender}:</b> ${m.text}</div>`).join('');
     }
 
+        function addAiActions(div, rawText) {
+      if (div.querySelector('.ai-actions')) return;
+      const bar = document.createElement('div');
+      bar.className = 'ai-actions';
+      bar.innerHTML = `
+        <button type="button" class="act-btn" onclick="copyAiMsg(this)">📋 Sao chép</button>
+        <button type="button" class="act-btn" onclick="shareAiMsg(this)">📤 Chia sẻ</button>
+        <button type="button" class="act-btn" onclick="regenAiMsg()">🔄 Tạo lại</button>
+      `;
+      bar.dataset.raw = rawText;
+      div.appendChild(bar);
+    }
+    window.copyAiMsg = function(btn) {
+      const txt = btn.parentElement.dataset.raw || btn.closest('.ai').innerText;
+      navigator.clipboard.writeText(txt);
+      btn.textContent = '✅ Đã sao chép';
+      setTimeout(() => btn.textContent = '📋 Sao chép', 2000);
+    };
+    window.shareAiMsg = async function(btn) {
+      const txt = btn.parentElement.dataset.raw || btn.closest('.ai').innerText;
+      if (navigator.share) { try { await navigator.share({ title: 'Nova AI', text: txt }); return; } catch (e) {} }
+      navigator.clipboard.writeText(txt);
+      btn.textContent = '✅ Đã chép link/nội dung chia sẻ';
+      setTimeout(() => btn.textContent = '📤 Chia sẻ', 2200);
+    };
+    window.regenAiMsg = function() {
+      if (history.length < 2) return;
+      if (history[history.length - 1].role === 'model') history.pop();
+      const lastUser = history[history.length - 1];
+      const q = (lastUser?.parts || []).map(p => p.text || '').join(' ');
+      if (chat.lastElementChild?.classList.contains('ai')) chat.lastElementChild.remove();
+      history.pop();
+      inp.value = q;
+      form.dispatchEvent(new Event('submit'));
+    };
     function fmt(t) {
       let s = String(t || '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').trim();
       const bt = String.fromCharCode(96, 96, 96);
@@ -239,7 +277,7 @@
     function loadThread(id) {
       const th = threads.find(x => x.id === id); if (!th) return; curId = th.id; history = th.history || []; chat.innerHTML = '';
       if (!history.length) chat.innerHTML = '<div class="welcome-clean"><span>✨</span><span>Xin chào, bạn cần giúp gì?</span></div>';
-      else history.forEach(m => { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai'); const txt = (m.parts || []).map(p => p.text || '').join('\n'); if (m.role === 'user') d.textContent = txt; else d.innerHTML = fmt(txt); chat.appendChild(d); });
+      else history.forEach(m => { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai'); const txt = (m.parts || []).map(p => p.text || '').join('\n'); if (m.role === 'user') d.textContent = txt; else { d.innerHTML = fmt(txt); addAiActions(d, txt); } chat.appendChild(d); });
       renderThreads(); chat.scrollTop = chat.scrollHeight;
     }
     function newThread() {
@@ -276,7 +314,7 @@
           chat.scrollTop = chat.scrollHeight;
         }
         if (!acc.trim()) { acc = '⏳ Hệ thống đang khởi động, bạn gửi lại nhé!'; wait.textContent = acc; }
-        history.push({ role: 'model', parts: [{ text: acc }] });
+        addAiActions(wait, acc); history.push({ role: 'model', parts: [{ text: acc }] });
         if (curTh) curTh.history = history;
         saveThreads();
       } catch (err) {
@@ -289,6 +327,7 @@
   </script>
 </body>
 </html>
+
 
 
 
