@@ -178,9 +178,22 @@ app.post('/ask', async (req, res) => {
     + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
     + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết". 3. BẢN QUYỀN ÂM NHẠC: Không tự bịa hoặc chép nguyên văn toàn bộ lời bài hát có bản quyền; hãy nêu rõ tên bài hát, tác giả/ca sĩ, tóm tắt nội dung và chỉ trích dẫn 1-2 câu điệp khúc chính xác.)`;
 
-  const models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
-    ? [aiConfig.preferredModel, 'gemini-2.5-flash', 'gemini-3.5-flash-lite']
-    : ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+    const domain = 'generativelanguage.' + 'googleapis.com';
+  let models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
+    ? [aiConfig.preferredModel, 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro']
+    : ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+
+  try {
+    const listRes = await fetch('https://' + domain + '/v1beta/models?key=' + keys[0]);
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const liveModels = (listData.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !/embed|imagen|veo|tts|robotics|computer/i.test(m.name))
+        .map(m => m.name.replace('models/', ''))
+        .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
+      models = [...new Set([...models, ...liveModels])];
+    }
+  } catch (e) {}
 
   const temp = typeof req.body?.temp === 'number' ? req.body.temp : 0.45;
   const topP = typeof req.body?.topP === 'number' ? req.body.topP : 0.95;
@@ -189,8 +202,6 @@ app.post('/ask', async (req, res) => {
   let lastErr = '';
   let workHistory = JSON.parse(JSON.stringify(recentHistory));
   const t0 = Date.now();
-  const domain = 'generativelanguage.' + 'googleapis.com';
-
   for (let loop = 0; loop < 4; loop++) {
     let chunkAdded = '';
     let gotStream = false;
@@ -276,6 +287,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
