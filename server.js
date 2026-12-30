@@ -176,7 +176,7 @@ app.post('/ask', async (req, res) => {
   const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
   const sysText = aiConfig.prompt + webContext
     + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
-    + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
+    + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết". 3. BẢN QUYỀN ÂM NHẠC: Không tự bịa hoặc chép nguyên văn toàn bộ lời bài hát có bản quyền; hãy nêu rõ tên bài hát, tác giả/ca sĩ, tóm tắt nội dung và chỉ trích dẫn 1-2 câu điệp khúc chính xác.)`;
 
   const models = (aiConfig.preferredModel && aiConfig.preferredModel !== 'auto')
     ? [aiConfig.preferredModel, 'gemini-2.5-flash', 'gemini-3.5-flash-lite']
@@ -276,6 +276,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
