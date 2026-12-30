@@ -54,7 +54,7 @@ function callGemini(apiKey, modelName, sysText, contents, temp, topP) {
         { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
         { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
       ],
-      generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
+      generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } }
     });
 
     const apiReq = https.request({
@@ -216,7 +216,7 @@ app.post('/ask', async (req, res) => {
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysText }] },
               contents: workHistory, tools: [{ googleSearch: {} }],
-              generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
+              generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } }
             })
           });
 
@@ -238,7 +238,7 @@ app.post('/ask', async (req, res) => {
               const obj = JSON.parse(jsonStr);
               const parts = obj.candidates?.[0]?.content?.parts || [];
               for (const p of parts) {
-                if (p.text) {
+                if (p.text && !p.thought) {
                   gotStream = true;
                   chunkAdded += p.text;
                   fullReply += p.text;
@@ -287,6 +287,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
