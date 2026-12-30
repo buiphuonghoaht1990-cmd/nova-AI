@@ -160,8 +160,21 @@ app.post('/ask', async (req, res) => {
     if (bads.some(w => lastText.toLowerCase().includes(w))) return res.end('🛡️ Tin nhắn chứa từ khóa bị hạn chế.');
   }
 
+    let webContext = '';
+  const urlMatch = lastText.match(/https?:\/\/[^\s"'<>]+/i);
+  if (urlMatch) {
+    try {
+      const pageRes = await fetch(urlMatch[0], { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (pageRes.ok) {
+        const html = await pageRes.text();
+        const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        const cleanTxt = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4500);
+        webContext = `\n[NỘI DUNG TRANG WEB NGƯỜI DÙNG GỬI (${urlMatch[0]}): Tiêu đề: "${titleM ? titleM[1].trim() : ''}" | Nội dung: ${cleanTxt}]`;
+      }
+    } catch (e) {}
+  }
   const vnNow = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-  const sysText = aiConfig.prompt
+  const sysText = aiConfig.prompt + webContext
     + `\n(THỜI GIAN VIỆT NAM: ${vnNow}.)`
     + `\n(QUY TẮC DANH TÍNH: 1. Chỉ khi được hỏi trực tiếp "ai tạo ra bạn" mới trả lời là do ${aiConfig.creator} tạo ra, ngày 21/12/2026. Không nhắc tuổi hay lớp. 2. Nếu không biết nguồn gốc vật/game bên ngoài, trả lời "Tôi không biết".)`;
 
@@ -191,7 +204,7 @@ app.post('/ask', async (req, res) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysText }] },
-              contents: workHistory,
+              contents: workHistory, tools: [{ googleSearch: {} }],
               generationConfig: { temperature: temp, topP: topP, maxOutputTokens: 8192 }
             })
           });
@@ -263,6 +276,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
