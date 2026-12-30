@@ -148,7 +148,7 @@ app.post('/ask', async (req, res) => {
   if (res.flushHeaders) res.flushHeaders();
 
     const rawKeys = process.env.GEMINI_API_KEY || process.env.GEMINI_KEYS || '';
-  const keys = rawKeys.split(/[\s,;]+/).map(k => k.replace(/['"`]/g, '').trim()).filter(k => k.startsWith('AIza'));
+  const keys = rawKeys.split(/[\s,;]+/).map(k => k.replace(/['"`]/g, '').trim()).filter(k => k.length > 20);
   if (!keys.length) return res.end('⚠️ Chưa có API Key hợp lệ (bắt đầu bằng AIza...) trong mục Environment -> GEMINI_API_KEY trên Render.');
 
   const recentHistory = (req.body?.history || []).slice(-12);
@@ -287,6 +287,7 @@ app.post('/ask', async (req, res) => {
 });
 
 app.listen(process.env.PORT || 4000, () => console.log('NOVA AI V4 ROCK SOLID READY'));
+
 
 
 
